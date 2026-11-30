@@ -1,0 +1,13 @@
+# A release must be 3 days old (4320 minutes) before pnpm installs it.
+minimumReleaseAge: 4320
+allowBuilds:
+  esbuild: true
+  lefthook: true
+  workerd: true
+  sharp: true
+overrides:
+  basic-ftp: ^6.2.1
+  fflate: 0.7.5
+  glob@^13: ^14.0.2
+  katex: ^0.18.2
+  minimatch@^10: ^11.0.1
