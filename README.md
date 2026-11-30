@@ -4,34 +4,34 @@ My personal site and blog, set out as a quiet retro desktop. It's built with Ast
 
 ## Running it
 
-You need Node 24 or later and npm 11 or later. `packageManager` pins npm 11.19.1 for Corepack and Cloudflare Workers Builds.
+You need Node 24 or later and pnpm 12.23 or later. `packageManager` pins pnpm 12.23.0 for Corepack and Cloudflare Workers Builds.
 
 ```sh
 git clone https://github.com/mooship/fieldnotes.git
 cd fieldnotes
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 The dev server runs at http://localhost:4321.
 
 ## Scripts
 
-| Script                     | What it does                                                        |
-| -------------------------- | ------------------------------------------------------------------- |
-| `npm run dev`              | Local dev server                                                    |
-| `npm run build`            | Type check, then production build                                   |
-| `npm run lint`             | Biome and ESLint with auto-fix (code, CSS, Markdown)                |
-| `npm run lint:check`       | The same lint without auto-fix (what CI runs)                       |
-| `npm run preview`          | Build, then serve the build with `astro preview` and local bindings |
-| `npm run deploy`           | Build, then `cf deploy` to Cloudflare Workers                       |
-| `npm run deploy:ci`        | Apply the D1 migrations, then `cf deploy` (what Cloudflare runs)    |
-| `npm run db:migrate:local` | Apply `migrations/` to the local D1 database                        |
-| `npm run format`           | Biome format (not `.astro` files)                                   |
-| `npm test`                 | Vitest unit tests                                                   |
-| `npm run test:coverage`    | Check 100% coverage in `src/lib`                                    |
-| `npm run test:e2e`         | Browser regressions and axe scans against the built Worker          |
-| `npm run lighthouse`       | Lighthouse CI against the built site (blocking in CI)               |
+| Script                      | What it does                                                        |
+| --------------------------- | ------------------------------------------------------------------- |
+| `pnpm run dev`              | Local dev server                                                    |
+| `pnpm run build`            | Type check, then production build                                   |
+| `pnpm run lint`             | Biome and ESLint with auto-fix (code, CSS, Markdown)                |
+| `pnpm run lint:check`       | The same lint without auto-fix (what CI runs)                       |
+| `pnpm run preview`          | Build, then serve the build with `astro preview` and local bindings |
+| `pnpm run deploy`           | Build, then `cf deploy` to Cloudflare Workers                       |
+| `pnpm run deploy:ci`        | Apply the D1 migrations, then `cf deploy` (what Cloudflare runs)    |
+| `pnpm run db:migrate:local` | Apply `migrations/` to the local D1 database                        |
+| `pnpm run format`           | Biome format (not `.astro` files)                                   |
+| `pnpm test`                 | Vitest unit tests                                                   |
+| `pnpm run test:coverage`    | Check 100% coverage in `src/lib`                                    |
+| `pnpm run test:e2e`         | Browser regressions and axe scans against the built Worker          |
+| `pnpm run lighthouse`       | Lighthouse CI against the built site (blocking in CI)               |
 
 ## Layout of the repo
 
@@ -58,7 +58,7 @@ e2e/                Playwright seed and desktop accessibility checks
 1. Home windows come from `src/sections/`. About me is `intro.md`, Projects combines `opensource.md` and `support.md`, and Personal is `personal.md`. Writing lists the four latest posts. `src/pages/index.astro` maps sections to windows.
 2. `/now`, `/work`, `/uses` and `/colophon` read the markdown file of the same name in `src/sections/`. The Work page is a short CV, not a second record of employment details.
 3. Posts go in `src/content/blog/`. Frontmatter takes `title`, `description`, `pubDate`, `updatedDate`, `draft` and `tags` (an array). `draft: true` keeps a post out of the blog index, all three feeds, the sitemap and `llms.txt`.
-4. Run `npm run lint`, `npm test` and `npm run build` before pushing.
+4. Run `pnpm run lint`, `pnpm test` and `pnpm run build` before pushing.
 
 ### Styles
 
@@ -82,7 +82,7 @@ Ink on paper is 12.03:1 and petrol on paper is 6.25:1. Petrol on the desktop col
 - TypeScript 7.1 beta, with `@astrojs/ts-content-mapper` so `tsc` type-checks `.astro` files
 - Biome for formatting, linting and import sorting, plus ESLint for Baseline-only CSS and Markdown
 - Vitest with happy-dom
-- A Lefthook pre-commit hook that formats and lints staged files (`npm install` sets it up); unit tests run separately and in CI
+- A Lefthook pre-commit hook that formats and lints staged files (`pnpm install` sets it up); unit tests run separately and in CI
 - `@astrojs/sitemap` and `astro-pagefind` for the sitemap and search
 - Share images drawn with `satori` and `sharp` in the site's own VT323 and IBM Plex Mono
 - RSS, Atom and JSON feeds
@@ -94,15 +94,15 @@ The build would run on most Astro hosts, but this repo is set up for Cloudflare 
 ## Before a big push
 
 ```sh
-npm run lint
-npm test
-npm run build
-npm run test:e2e
+pnpm run lint
+pnpm test
+pnpm run build
+pnpm run test:e2e
 ```
 
 The browser checks cover keyboard controls, main and skip-link focus, footer clearance, the plain-view preference, mobile reflow, reduced motion, content without JavaScript, and WCAG A and AA axe scans at phone and desktop widths in light and dark. They also run in CI with lint, builds and unit tests on Node 24. They don't prove full accessibility; screen-reader, zoom and touch checks still have to be done by hand.
 
-Pushes to `main` deploy automatically through Cloudflare, so run these checks before you push. Don't run `npm run deploy`, `npm run deploy:ci` or any `cf` command that touches the production database or secrets by hand without asking first.
+Pushes to `main` deploy automatically through Cloudflare, so run these checks before you push. Don't run `pnpm run deploy`, `pnpm run deploy:ci` or any `cf` command that touches the production database or secrets by hand without asking first.
 
 ## Licence
 

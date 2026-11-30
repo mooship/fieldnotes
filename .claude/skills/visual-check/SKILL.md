@@ -11,9 +11,9 @@ The model that does this check must be able to read images. Claude models can; f
 
 ## 1. Start the site
 
-1. Install the browser once if it is missing: `npx --no-install playwright install chromium`.
+1. Install the browser once if it is missing: `pnpm exec playwright install chromium`.
 2. Pick a port nobody uses (say 5190) and check that nothing listens on it: `Get-NetTCPConnection -LocalPort 5190 -State Listen` in PowerShell (an error means none), `lsof -nP -iTCP:5190 -sTCP:LISTEN` elsewhere. Another agent may have a server running, so never reuse a taken port.
-3. Run `npm run preview -- --port 5190 --host 127.0.0.1` in the background. It builds the site, then serves the built Worker and assets with `astro preview`. Wait for its ready line, run the listener check again and write down the PID: the port was free, so that process is yours. Load the home page once and let it finish.
+3. Run `pnpm run preview --port 5190 --host 127.0.0.1` in the background. It builds the site, then serves the built Worker and assets with `astro preview`. Wait for its ready line, run the listener check again and write down the PID: the port was free, so that process is yours. Load the home page once and let it finish.
 
 ## 2. Take the screenshots
 
@@ -31,7 +31,7 @@ Save every image under `.tmp-visual/` (ignored by git), named for size, scheme, 
 - Use the Playwright CLI from the repository root:
 
 ```bash
-npx --no-install playwright screenshot --viewport-size=390,844 --color-scheme=dark --wait-for-timeout=2000 "http://127.0.0.1:5190/?view=desktop" .tmp-visual/phone-dark-desktop-home.png
+pnpm exec playwright screenshot --viewport-size=390,844 --color-scheme=dark --wait-for-timeout=2000 "http://127.0.0.1:5190/?view=desktop" .tmp-visual/phone-dark-desktop-home.png
 ```
 
 If a state needs clicks or key presses, use a short script in `.tmp-visual/` and run it with `node .tmp-visual/shot.mjs` (import `chromium` from `playwright`; set the viewport and `colorScheme` on the context). Read each image; do not assume it is right because it was produced.

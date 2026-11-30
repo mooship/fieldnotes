@@ -11,7 +11,7 @@
       "!**/.astro",
       "!**/dist",
       "!**/node_modules",
-      "!package-lock.json",
+      "!pnpm-lock.yaml",
       "!src/schemas/json",
       "!public/_headers",
       "!.claude",

@@ -3,31 +3,26 @@
   "version": "1.0.0",
   "license": "MIT",
   "type": "module",
-  "packageManager": "npm@11.19.1",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "astro": "astro",
-    "build": "npm run types && npm run typecheck && astro build",
-    "deploy": "npm run build && cf deploy",
+    "build": "pnpm run types && pnpm run typecheck && astro build",
+    "deploy": "pnpm run build && cf deploy",
     "deploy:ci": "cf d1 migrations apply 730f141e-9d36-4418-8033-8795e3f09aba --dir migrations && cf deploy",
     "db:migrate:local": "cf d1 migrations apply 730f141e-9d36-4418-8033-8795e3f09aba --dir migrations --local",
-    "dev": "npm run types && astro dev",
+    "dev": "pnpm run types && astro dev",
     "format": "biome format --write .",
     "lighthouse": "lhci autorun",
     "lint": "biome check --write --error-on-warnings . && eslint --fix --max-warnings 0 .",
     "lint:check": "biome check --error-on-warnings . && eslint --max-warnings 0 .",
     "prepare": "lefthook install --force",
     "preview": "astro build && astro preview",
-    "start": "npm run types && astro dev",
+    "start": "pnpm run types && astro dev",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "types": "cf workers types --include-runtime=false",
     "typecheck": "astro sync && tsc --noEmit --runExternalCode"
-  },
-  "allowScripts": {
-    "esbuild": true,
-    "lefthook": true,
-    "workerd": true
   },
   "devDependencies": {
     "@astrojs/cloudflare": "15.0.0-beta.6",
@@ -72,13 +67,6 @@
   },
   "engines": {
     "node": "^24.22.1 || ^26.12.0",
-    "npm": ">=11.0.0"
-  },
-  "overrides": {
-    "basic-ftp": "^6.2.1",
-    "fflate": "0.7.5",
-    "glob@^13": "^14.0.2",
-    "katex": "^0.18.2",
-    "minimatch@^10": "^11.0.1"
+    "pnpm": ">=12.23.0"
   }
 }

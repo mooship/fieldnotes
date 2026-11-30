@@ -9,23 +9,23 @@ Timothy Brits is a personal site and blog built with Astro, hosted on Cloudflare
 ## Commands
 
 ```bash
-npm run dev           # start dev server (cf workers types, then astro dev)
-npm run build         # cf workers types, typecheck, then astro build
-npm run typecheck     # astro sync, then tsc with the Astro content mapper (checks .astro files too)
-npm run lint          # biome check --write, then ESLint --fix for CSS and Markdown
-npm run lint:check    # the same checks without writing: what CI runs
-npm run format        # biome format --write (.astro files are not formatted, see Conventions)
-npm run preview       # build, then `astro preview`: the built Worker and static assets in workerd, with local bindings
-npm run deploy        # build, then `cf deploy`: never run without the user's explicit go-ahead, see Safety
-npm run deploy:ci     # apply the D1 migrations, then `cf deploy`: what Workers Builds runs, see Deployment
-npm run db:migrate:local # apply migrations/ to the local D1 database (.cloudflare/state)
-npm test              # run Vitest unit tests
-npm run test:coverage # run Vitest with coverage: CI fails under 100% lines/branches/functions/statements in src/lib
-npm run test:e2e      # run Playwright against the built Worker (`npm run preview` on port 8788, or `E2E_PORT`); also runs in CI
-npm run lighthouse    # run Lighthouse CI against the built site (median of 3 runs; blocking in CI, see CI)
+pnpm run dev           # start dev server (cf workers types, then astro dev)
+pnpm run build         # cf workers types, typecheck, then astro build
+pnpm run typecheck     # astro sync, then tsc with the Astro content mapper (checks .astro files too)
+pnpm run lint          # biome check --write, then ESLint --fix for CSS and Markdown
+pnpm run lint:check    # the same checks without writing: what CI runs
+pnpm run format        # biome format --write (.astro files are not formatted, see Conventions)
+pnpm run preview       # build, then `astro preview`: the built Worker and static assets in workerd, with local bindings
+pnpm run deploy        # build, then `cf deploy`: never run without the user's explicit go-ahead, see Safety
+pnpm run deploy:ci     # apply the D1 migrations, then `cf deploy`: what Workers Builds runs, see Deployment
+pnpm run db:migrate:local # apply migrations/ to the local D1 database (.cloudflare/state)
+pnpm test             # run Vitest unit tests
+pnpm run test:coverage # run Vitest with coverage: CI fails under 100% lines/branches/functions/statements in src/lib
+pnpm run test:e2e      # run Playwright against the built Worker (`pnpm run preview` on port 8788, or `E2E_PORT`); also runs in CI
+pnpm run lighthouse    # run Lighthouse CI against the built site (median of 3 runs; blocking in CI, see CI)
 ```
 
-`npm run build` regenerates Cloudflare binding types (`cf workers types --include-runtime=false` into `.cloudflare/types/index.d.ts`), type-checks, then builds. The Cloudflare Vite plugin rewrites that file on every sync and build, so `astro.config.mjs` also passes `types: { includeRuntime: false }`. The full runtime type set is switched off because it pulls in Cloudflare's `HTMLRewriter` `Element` type, which collides with DOM's `Element.append` and breaks type-checking on every client-side `<script>` block. `Env` is still generated from `cloudflare.config.ts`, secrets included (the guestbook API route uses it), and `cloudflare:workers`'s minimal type is declared by hand in `src/environment.d.ts`.
+`pnpm run build` regenerates Cloudflare binding types (`cf workers types --include-runtime=false` into `.cloudflare/types/index.d.ts`), type-checks, then builds. The Cloudflare Vite plugin rewrites that file on every sync and build, so `astro.config.mjs` also passes `types: { includeRuntime: false }`. The full runtime type set is switched off because it pulls in Cloudflare's `HTMLRewriter` `Element` type, which collides with DOM's `Element.append` and breaks type-checking on every client-side `<script>` block. `Env` is still generated from `cloudflare.config.ts`, secrets included (the guestbook API route uses it), and `cloudflare:workers`'s minimal type is declared by hand in `src/environment.d.ts`.
 
 TypeScript is 7.1 beta, pinned to the exact version (a caret range resolves to nightly builds). `@astrojs/ts-content-mapper` is registered in `tsconfig.json` and `--runExternalCode` lets `tsc` run it, so frontmatter and template expressions in `.astro` files are type-checked without `astro check`. Do not bring back `astro check` or typescript-eslint. Move to the stable 7.1 release when it ships.
 
@@ -43,7 +43,7 @@ TypeScript is 7.1 beta, pinned to the exact version (a caret range resolves to n
 
 Use [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) for every commit: `<type>[optional scope][!]: <description>`. Types are lowercase: `feat` for new features, `fix` for bug fixes, and `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `style` and `chore`. Mark breaking changes with `!` before the colon or a `BREAKING CHANGE: <description>` footer and explain the impact; a visual redesign alone is not a breaking API change.
 
-- Use an optional short scope such as `desktop` or `deps` and a concise imperative description, for example `feat(desktop): add accessible reading windows` or `chore(deps): update compatible npm dependencies`.
+- Use an optional short scope such as `desktop` or `deps` and a concise imperative description, for example `feat(desktop): add accessible reading windows` or `chore(deps): update compatible dependencies`.
 - Separate an optional body and footers from the subject with a blank line. Explain why a change was needed rather than listing every edited file.
 - Keep commits focused when practical. Do not rewrite published history just to adopt this convention.
 
@@ -60,23 +60,23 @@ Use [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ### Dependencies and lockfiles
 
-- **Never install or upgrade to a package version published less than 7 days ago.** `.npmrc` sets `min-release-age=7` and Dependabot has a 7-day cooldown; do not work around either. A fix that exists only in a newer release goes to the owner first.
-- A release under 7 days old (an urgent security fix, say) needs the owner's approval in the conversation first; an agent never decides this alone. With approval, install it with `npm install <package>@<version> --min-release-age=0`, or exempt one package with `--min-release-age-exclude=<package>`, and leave `.npmrc` alone.
-- **Use npm 11 throughout.** Node 24 and npm 11 are minimums. `packageManager` pins npm 11.19.1 for Corepack and Cloudflare Workers Builds, and CI installs that same version.
-- **Run a real `npm install` after a `package.json` change** and commit the lockfile with it. Do not use `--package-lock-only`: it can keep stale nested entries when a range or override changes. If `npm ls` prints `invalid`, delete the stale nested lockfile entries and install again; never edit versions by hand.
-- **Check with a real `npm ci` in a clean clone** under npm 11, not `--dry-run`: a dry run accepted a lockfile that a real install rejected.
+- **Never install or upgrade to a package version published less than 3 days ago.** `pnpm-workspace.yaml` sets `minimumReleaseAge: 4320` (minutes) and Dependabot has a 3-day cooldown; do not work around either. A fix that exists only in a newer release goes to the owner first.
+- A release under 3 days old (an urgent security fix, say) needs the owner's approval in the conversation first; an agent never decides this alone. With approval, install it with `pnpm add <package>@<version> --config.minimumReleaseAge=0`, or exempt one version with `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, and leave `minimumReleaseAge` alone.
+- **Use pnpm 12 throughout.** Node 24 and pnpm 12.23 are minimums. `packageManager` pins pnpm 12.23.0 for Corepack and Cloudflare Workers Builds, and CI's `pnpm/action-setup` reads that same version. Install-script permissions (`allowBuilds`) and overrides live in `pnpm-workspace.yaml`.
+- **Run a real `pnpm install` after a `package.json` or `pnpm-workspace.yaml` change** and commit `pnpm-lock.yaml` with it. Never edit versions in the lockfile by hand.
+- **Check with a real `pnpm install --frozen-lockfile` in a clean clone**, not a dry run.
 - **Prerelease pins are exact.** `typescript` is `7.1.0-beta` because `^7.1.0-beta` resolves to nightly builds, and a prerelease does not satisfy a plain peer range such as `>=2.9`, which is why the old import-sorting plugin could not install.
-- **Dependabot writes its own lockfile changes.** Only fix what a real `npm ci` rejects, and do it on its branch.
+- **Dependabot writes its own lockfile changes.** Only fix what a real `pnpm install --frozen-lockfile` rejects, and do it on its branch.
 - **Install only in a working tree you own;** use a throwaway clone when another process may be using this one.
 
 ## Definition of done
 
 Run the checks for what you changed, read the output, and say so if any failed or were skipped.
 
-- Any code or config change: `npm run lint:check`, `npm run build` (it includes the typecheck) and `npm test`.
-- `src/lib` or shared types: also `npm run test:coverage`, which holds the 100% gate.
-- Pages, layouts, components and styles: also `npm run test:e2e` (desktop shell, plain view and axe scans), and compare the built HTML if you restructured a template.
-- Dependency or lockfile change: follow Dependencies and lockfiles under Conventions, and finish with a real `npm ci` under npm 11 in a clean clone.
+- Any code or config change: `pnpm run lint:check`, `pnpm run build` (it includes the typecheck) and `pnpm test`.
+- `src/lib` or shared types: also `pnpm run test:coverage`, which holds the 100% gate.
+- Pages, layouts, components and styles: also `pnpm run test:e2e` (desktop shell, plain view and axe scans), and compare the built HTML if you restructured a template.
+- Dependency or lockfile change: follow Dependencies and lockfiles under Conventions, and finish with a real `pnpm install --frozen-lockfile` in a clean clone.
 - A change to what the site shows is also looked at with the `visual-check` skill (phone, tablet and desktop, both colour schemes, desktop and plain views), and a change to behaviour or layout gets a `fresh-eyes-review` before it is pushed. Browser tests are written and healed with the `playwright-tests` skill.
 
 ## Hand-off
@@ -86,7 +86,7 @@ Finish with one report, each part filled or "none": **Checks** (each command and
 ## Safety
 
 - **Shipping.** Work goes straight to `main`: commit each finished task, and push once the checks in "Definition of done" pass; no pull request is needed. Use a branch and a pull request instead for a migration or anything you want a second look at before it is live. A push to `main` deploys to production through Cloudflare Workers Builds, so say afterwards what was pushed. The repository ruleset lets the owner's account bypass its pull request and status-check rules, so a direct push reports "Bypassed rule violations"; that is expected.
-- **Ask first, and wait for confirmation, before** running `cf deploy`/`npm run deploy`/`npm run deploy:ci`, merging someone else's PR, or doing anything else that changes the live Worker or its production data directly, including `cf d1 migrations apply` without `--local` (it targets the production D1 database) and any `cf workers secrets` command.
+- **Ask first, and wait for confirmation, before** running `cf deploy`/`pnpm run deploy`/`pnpm run deploy:ci`, merging someone else's PR, or doing anything else that changes the live Worker or its production data directly, including `cf d1 migrations apply` without `--local` (it targets the production D1 database) and any `cf workers secrets` command.
 
 ## Sub-agents
 
@@ -100,7 +100,7 @@ Where the tool has sub-agents, use them for wide searches, independent changes i
 
 ## Tooling
 
-Use a command-line tool where one does the job, and commit no MCP server configuration: `gh` for GitHub, `npx --no-install cf` (local runs, logs, D1, zones, DNS and other account resources; `cf cli search <words>` finds a command) for Cloudflare, and `npx --no-install playwright cli` for the browser (see the `playwright-tests` skill). No Cloudflare skills are vendored; `--help` and developers.cloudflare.com are the reference. Run project binaries through `npm run` or `npx --no-install`: a bare `npx biome` fetched an unrelated package called `biome` when the local binary was missing.
+Use a command-line tool where one does the job, and commit no MCP server configuration: `gh` for GitHub, `pnpm exec cf` (local runs, logs, D1, zones, DNS and other account resources; `cf cli search <words>` finds a command) for Cloudflare, and `pnpm exec playwright cli` for the browser (see the `playwright-tests` skill). No Cloudflare skills are vendored; `--help` and developers.cloudflare.com are the reference. Run project binaries through `pnpm run` or `pnpm exec`: a bare `npx biome` fetched an unrelated package called `biome` when the local binary was missing.
 
 ## Content authoring
 
@@ -116,31 +116,31 @@ Posts are sorted newest-`pubDate`-first. Reading time, feed entries, and the pos
 
 Tests use Vitest with happy-dom. Test files live next to the source files they test (`*.test.ts`), one for each `src/lib` module. `guestbook-database.test.ts` runs against a fake object implementing D1's `prepare`/`bind`/`all`/`run` chain, and `turnstile.test.ts` against a fake `fetch` (and, for the no-verifier path, `vi.stubGlobal("fetch", ...)`), so no real binding is needed.
 
-Browser regressions live in `e2e/desktop.spec.ts`; extend it rather than duplicating a regression elsewhere. It covers keyboard move/close/reopen and focus restoration, click movement, Escape dismissing action menus first, skip-link focus, desktop/footer clearance, plain-view persistence, mobile stacking/touch targets, reduced motion, dark colour scheme and no-JavaScript content. Axe scans cover desktop/plain home, blog index, a post and standalone pages at 320px/1280px in both light and dark colour schemes using WCAG A/AA tags through 2.2. Read the design system and accessibility paragraphs under Architecture before shell changes, and run `npm run test:e2e` after them. Automated scans do not establish full compliance; manually check screen-reader announcements, keyboard-only navigation, zoom/reflow and touch too.
+Browser regressions live in `e2e/desktop.spec.ts`; extend it rather than duplicating a regression elsewhere. It covers keyboard move/close/reopen and focus restoration, click movement, Escape dismissing action menus first, skip-link focus, desktop/footer clearance, plain-view persistence, mobile stacking/touch targets, reduced motion, dark colour scheme and no-JavaScript content. Axe scans cover desktop/plain home, blog index, a post and standalone pages at 320px/1280px in both light and dark colour schemes using WCAG A/AA tags through 2.2. Read the design system and accessibility paragraphs under Architecture before shell changes, and run `pnpm run test:e2e` after them. Automated scans do not establish full compliance; manually check screen-reader announcements, keyboard-only navigation, zoom/reflow and touch too.
 
 `astro:content` is a virtual Astro module that doesn't exist outside the Astro runtime. Tests that import from `src/lib/blog.ts` use `vi.hoisted` + `vi.mock` to intercept it. The alias in `vitest.config.ts` resolves it to `src/__mocks__/astro-content.ts` so Vite can find the module during test runs.
 
-**Coverage:** `vitest.config.ts` configures `@vitest/coverage-v8` scoped to `src/lib/**/*.ts`, with lines/branches/functions/statements thresholds all set to 100. Vitest 4's v8 provider reports on every file matching `include` by default (a new file with no test shows up as 0% rather than being silently excluded), so no `all: true` flag is needed. Test files are already excluded from coverage by Vitest's own default (it appends the `test.include` glob to `coverage.exclude` automatically), so `vitest.config.ts` doesn't repeat that exclusion. `npm run test:coverage` runs it locally; CI runs it in the `ci` job, on Node 24 only. Astro components, pages, and layouts are deliberately out of scope, they need the Astro/browser runtime to execute meaningfully, which is what manual browser verification and Lighthouse are for, not Vitest. Keep coverage at 100% by writing the missing test case, not by carving out an exclusion or reaching for a `/* v8 ignore */` comment: those should stay rare enough to need justifying on sight.
+**Coverage:** `vitest.config.ts` configures `@vitest/coverage-v8` scoped to `src/lib/**/*.ts`, with lines/branches/functions/statements thresholds all set to 100. Vitest 4's v8 provider reports on every file matching `include` by default (a new file with no test shows up as 0% rather than being silently excluded), so no `all: true` flag is needed. Test files are already excluded from coverage by Vitest's own default (it appends the `test.include` glob to `coverage.exclude` automatically), so `vitest.config.ts` doesn't repeat that exclusion. `pnpm run test:coverage` runs it locally; CI runs it in the `ci` job, on Node 24 only. Astro components, pages, and layouts are deliberately out of scope, they need the Astro/browser runtime to execute meaningfully, which is what manual browser verification and Lighthouse are for, not Vitest. Keep coverage at 100% by writing the missing test case, not by carving out an exclusion or reaching for a `/* v8 ignore */` comment: those should stay rare enough to need justifying on sight.
 
 ## Lefthook and CI
 
-Lefthook runs a pre-commit hook on the staged files: `biome check --write` (format, lint fixes and import sorting) and, for CSS and Markdown, `eslint --fix`. Configuration is in `lefthook.yml`. Files the hook changes are re-staged automatically. `npm install` installs the hooks (the `prepare` script runs `lefthook install --force`, which works even with a global `core.hooksPath`).
+Lefthook runs a pre-commit hook on the staged files: `biome check --write` (format, lint fixes and import sorting) and, for CSS and Markdown, `eslint --fix`. Configuration is in `lefthook.yml`. Files the hook changes are re-staged automatically. `pnpm install` installs the hooks (the `prepare` script runs `lefthook install --force`, which works even with a global `core.hooksPath`).
 
-`.github/workflows/ci.yml` runs on every push and PR to `main`: `lint:check` (no autofix), `build` + `test:coverage` on Node 24, the `e2e` job (installs Chromium, runs `npm run test:e2e` on Node 24, so keep browser regressions and axe scans green too), and a blocking Lighthouse run (`lighthouserc.json`, median of 3 runs per page, report uploaded as an artifact). The gate requires 100 for accessibility, best practices and SEO, which the site meets. Performance is a floor of 75 as a regression guard because the pages currently measure 83 to 88; the target is 95, so raise the floor as performance improves and never lower it to get green. `test:coverage` fails the job if coverage in `src/lib` drops below 100% on any metric: see Tests. The hook covers format and lint locally, not unit tests, the typecheck or coverage, so run `npm run build` and `npm run test:coverage` before pushing if you've touched types or `src/lib`, or a failure will only surface in CI.
+`.github/workflows/ci.yml` runs on every push and PR to `main`: `lint:check` (no autofix), `build` + `test:coverage` on Node 24, the `e2e` job (installs Chromium, runs `pnpm run test:e2e` on Node 24, so keep browser regressions and axe scans green too), and a blocking Lighthouse run (`lighthouserc.json`, median of 3 runs per page, report uploaded as an artifact). The gate requires 100 for accessibility, best practices and SEO, which the site meets. Performance is a floor of 75 as a regression guard because the pages currently measure 83 to 88; the target is 95, so raise the floor as performance improves and never lower it to get green. `test:coverage` fails the job if coverage in `src/lib` drops below 100% on any metric: see Tests. The hook covers format and lint locally, not unit tests, the typecheck or coverage, so run `pnpm run build` and `pnpm run test:coverage` before pushing if you've touched types or `src/lib`, or a failure will only surface in CI.
 
-Dependabot (`.github/dependabot.yml`) has one npm entry, because Dependabot rejects the file if two entries share a directory. npm checks weekly on Tuesdays and opens at most two PRs: `astro` and `zod` in one group, everything else in another. GitHub Actions check weekly on Fridays. Every repo has its own day and time so the PRs do not all arrive together.
+Dependabot (`.github/dependabot.yml`) has one npm entry (the `npm` ecosystem also reads pnpm lockfiles), because Dependabot rejects the file if two entries share a directory. npm checks weekly on Tuesdays and opens at most two PRs: `astro` and `zod` in one group, everything else in another. GitHub Actions check weekly on Fridays. Every repo has its own day and time so the PRs do not all arrive together.
 
 ## Deployment
 
-The site is hosted on **Cloudflare Workers** (`@astrojs/cloudflare` adapter, migrated off Cloudflare Pages). `cloudflare.config.ts` at the project root is the source of truth. Deployment **is** Git-integrated via Cloudflare Workers Builds: **a push to `main` automatically builds and deploys to production**, and a push to any other branch (including a PR branch) gets its own isolated preview deployment at a `<hash>-fieldnotes.timothybrits.workers.dev` URL, posted as a PR comment by the `cloudflare-workers-and-pages` bot. `npm run deploy` (build, then `cf deploy`) still works as a manual CLI alternative, but **a push to `main` is itself a production deploy**: see Safety. Production domain: `timothybrits.co.za` (`site` in `astro.config.mjs`).
+The site is hosted on **Cloudflare Workers** (`@astrojs/cloudflare` adapter, migrated off Cloudflare Pages). `cloudflare.config.ts` at the project root is the source of truth. Deployment **is** Git-integrated via Cloudflare Workers Builds: **a push to `main` automatically builds and deploys to production**, and a push to any other branch (including a PR branch) gets its own isolated preview deployment at a `<hash>-fieldnotes.timothybrits.workers.dev` URL, posted as a PR comment by the `cloudflare-workers-and-pages` bot. `pnpm run deploy` (build, then `cf deploy`) still works as a manual CLI alternative, but **a push to `main` is itself a production deploy**: see Safety. Production domain: `timothybrits.co.za` (`site` in `astro.config.mjs`).
 
 The `@astrojs/cloudflare` adapter (15, a beta, pinned exactly) hands the Worker entrypoint and the assets directory to the Cloudflare Vite plugin 2.0, which reads `cloudflare.config.ts`. `astro build` (and `cf build`, which runs it) writes Cloudflare Build Output to `.cloudflare/output/v1/workers/default/` (`assets/` holds the static files, `_headers` included, `bundle/` the Worker). That directory, not `dist/`, is what `cf deploy` uploads and what Lighthouse serves; it is git-ignored. Do not edit it by hand.
 
-The Cloudflare dashboard (Workers & Pages, fieldnotes, Settings, Build) uses build command `npm run build`, deploy command `npm run deploy:ci` (applies the D1 migrations, then `cf deploy`) and preview command `npx --no-install cf previews deploy` for non-production branches.
+The Cloudflare dashboard (Workers & Pages, fieldnotes, Settings, Build) uses build command `pnpm run build`, deploy command `pnpm run deploy:ci` (applies the D1 migrations, then `cf deploy`) and preview command `pnpm exec cf previews deploy` for non-production branches.
 
 **Bindings** (all declared in `cloudflare.config.ts`, typed by `cf workers types` into `.cloudflare/types/index.d.ts`, accessed in server code via `import { env } from "cloudflare:workers"`):
 
-- `DB`, a D1 database (`fieldnotes-guestbook`, provisioned in the `weur` region) backing the guestbook. Schema lives in `migrations/`; apply with `npm run db:migrate:local` (dev) or, for production, `cf d1 migrations apply <DATABASE_ID> --dir migrations` (production data, treat like a deploy, see Safety; `npm run deploy:ci` runs it). `cf d1 migrations` takes the database ID from `cloudflare.config.ts`, not its name or binding.
+- `DB`, a D1 database (`fieldnotes-guestbook`, provisioned in the `weur` region) backing the guestbook. Schema lives in `migrations/`; apply with `pnpm run db:migrate:local` (dev) or, for production, `cf d1 migrations apply <DATABASE_ID> --dir migrations` (production data, treat like a deploy, see Safety; `pnpm run deploy:ci` runs it). `cf d1 migrations` takes the database ID from `cloudflare.config.ts`, not its name or binding.
 - `GUESTBOOK_RATE_LIMITER`: Cloudflare's native Rate Limiting binding, capping guestbook POSTs at 5 per client IP per 60-second window (the only supported period granularity is 10 or 60 seconds).
 - `ASSETS`: the static assets binding serving everything under `.cloudflare/output/v1/workers/default/assets`.
 - `TURNSTILE_SECRET_KEY`: a Cloudflare Turnstile secret, used server-side to verify guestbook submissions aren't bots. Declared in `cloudflare.config.ts` with `bindings.secret()`, which holds no value: set it locally in `.dev.vars` (gitignored), in production via `cf workers secrets update TURNSTILE_SECRET_KEY`. The matching public site key is `PUBLIC_TURNSTILE_SITE_KEY`, a build-time Astro env var (`.env` / `.env.production`, both gitignored) rendered into the guestbook page's Turnstile widget.
@@ -149,7 +149,7 @@ Two adapter features are deliberately turned off in `astro.config.mjs` rather th
 
 **Observability:** `cloudflare.config.ts` sets `observability.enabled: true` (Workers Logs, and live tailing with `cf` once deployed). There is no Smart Placement: the guestbook makes one or two D1 queries per request, and Cloudflare reported too few invocations for it to ever take effect.
 
-`public/_headers` is unchanged from the Pages days, Workers with static assets supports `_headers`/`_redirects` natively, same syntax. It sets security headers (a strict CSP, HSTS, frame/referrer/permissions policy) and cache rules for every response, plus long cache lifetimes for `/_astro/*`, `/og/*`, and static image types. **If you add a new external resource**, a script, font, image, or API call from a new origin: the CSP's `default-src 'self'` will silently block it in production even though it works fine in `npm run dev`. Update the matching `-src` directive in `public/_headers` at the same time.
+`public/_headers` is unchanged from the Pages days, Workers with static assets supports `_headers`/`_redirects` natively, same syntax. It sets security headers (a strict CSP, HSTS, frame/referrer/permissions policy) and cache rules for every response, plus long cache lifetimes for `/_astro/*`, `/og/*`, and static image types. **If you add a new external resource**, a script, font, image, or API call from a new origin: the CSP's `default-src 'self'` will silently block it in production even though it works fine in `pnpm run dev`. Update the matching `-src` directive in `public/_headers` at the same time.
 
 ## Architecture
 
