@@ -39,7 +39,8 @@ The dev server runs at http://localhost:4321.
 src/
   pages/            Routes: home, /now, /work, /uses, /colophon, 404, feeds,
                     robots.txt, llms.txt, the blog and tags, OG images,
-                    the /1999 experiment and its guestbook API
+                    the /1999 experiment and its guestbook API,
+                    /health
   sections/         Markdown for the home windows and the standalone pages
   content/blog/     Blog posts
   components/       DesktopWindow, Icon, PostListItem, TagList
@@ -78,7 +79,7 @@ Ink on paper is 12.03:1 and petrol on paper is 6.25:1. Petrol on the desktop col
 
 ## Stack
 
-- Astro with static output, plus one on-demand API route for the guestbook
+- Astro with static output, plus on-demand routes for the guestbook API and a `/health` liveness check
 - TypeScript 7.1 beta, with `@astrojs/ts-content-mapper` so `tsc` type-checks `.astro` files
 - Biome for formatting, linting and import sorting, plus ESLint for Baseline-only CSS and Markdown
 - Vitest with happy-dom
