@@ -369,6 +369,7 @@ across navigations the same way `initReadingProgress` does.
 
   .post-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "title"
       "rail"
@@ -381,7 +382,7 @@ across navigations the same way `initReadingProgress` does.
     }
 
     .post-grid {
-      grid-template-columns: 220px 1fr;
+      grid-template-columns: 220px minmax(0, 1fr);
       grid-template-areas:
         "title title"
         "rail  body";
@@ -397,6 +398,7 @@ across navigations the same way `initReadingProgress` does.
 
   .post-title {
     grid-area: title;
+    overflow-wrap: anywhere;
     font-size: 2.75rem;
     margin: 0 0 var(--s8) 0;
     line-height: 1.05;

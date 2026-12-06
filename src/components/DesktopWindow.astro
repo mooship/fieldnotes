@@ -40,53 +40,11 @@ const {
       class="window-title"
       data-window-title
       aria-describedby="window-hint"
-      title="Arrow keys move the window. Escape closes it."
+      title="Escape closes this window."
     >
       {label}
     </button>
-    <details class="window-actions">
-      <summary
-        aria-label={`Window actions for ${title}`}
-        title="Window actions"
-      >
-        +
-      </summary>
-      {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add its own border and legend styling to the move controls */}
-      <div class="move-controls" role="group" aria-label={`Move ${title}`}>
-        <button
-          type="button"
-          data-move="left"
-          aria-label="Move left"
-          title="Move left"
-        >
-          <Icon name="arrow-left" />
-        </button>
-        <button
-          type="button"
-          data-move="up"
-          aria-label="Move up"
-          title="Move up"
-        >
-          <Icon name="arrow-up" />
-        </button>
-        <button
-          type="button"
-          data-move="down"
-          aria-label="Move down"
-          title="Move down"
-        >
-          <Icon name="arrow-down" />
-        </button>
-        <button
-          type="button"
-          data-move="right"
-          aria-label="Move right"
-          title="Move right"
-        >
-          <Icon name="arrow-right" />
-        </button>
-      </div>
-    </details>
+    <span class="window-signal" aria-hidden="true"></span>
   </div>
   {info && <p class="window-info">{info}</p>}
   <div class="window-content">

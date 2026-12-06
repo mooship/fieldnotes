@@ -1,6 +1,6 @@
 # Timothy Brits
 
-My personal site and blog, set out as a quiet retro desktop. It's built with Astro, TypeScript 7 and plain CSS. Content sits in windows you can drag and focus, and a visible **Skip the OS** link switches to ordinary reading. There are tags, full-text search, three feeds and generated share images. The repository and the Cloudflare resources still use the old `fieldnotes` name.
+My personal site and blog, set out as a Metal Gear Solid codec screen. It's built with Astro, TypeScript 7 and plain CSS. Content sits in codec-style panels you can close and reopen, and a visible **Skip the OS** link switches to ordinary reading. There are tags, full-text search, three feeds and generated share images. The repository and the Cloudflare resources still use the old `fieldnotes` name.
 
 ## Running it
 
@@ -73,7 +73,7 @@ Type is VT323 for display and IBM Plex Mono for body and code, served locally th
 
 `?view=plain` shows the same content in normal flow and `?view=desktop` brings the windows back. The menu-bar link switches the current route, and `fieldnotes-view` stores the choice locally. Without JavaScript the site defaults to plain. Below 761px the windows stack and touch scrolling stays native. Print includes all content without the chrome.
 
-Focus a window's title bar and use the arrow keys to move it, or use the directional buttons in its actions menu. Escape on the title bar closes the actions menu if it's open, and otherwise closes the window. Escape inside the window body (the blog search field, for example) is left alone. Closing returns focus to the launcher, and reopening brings the window back. Focus brings a window forward without trapping the keyboard. Reduced motion removes transitions.
+Escape on a window's title bar closes the window. Escape inside the window body (the blog search field, for example) is left alone. Closing returns focus to the launcher, and reopening brings the window back. Focus never traps the keyboard. Reduced motion removes transitions.
 
 Ink on paper is 13.02:1 and signal on paper is 10.17:1; signal on the desktop colour is 11.86:1. Desktop targets are at least 24px and phone close boxes 44px. Run the browser checks after changing focus, controls or layout.
 

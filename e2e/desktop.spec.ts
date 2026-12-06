@@ -13,7 +13,7 @@ async function gotoReady(page: Page, path: string) {
   await page.evaluate(() => globalThis.document.fonts.ready);
 }
 
-test("keyboard users can move, close and reopen a window", async ({ page }) => {
+test("keyboard users can close and reopen a window", async ({ page }) => {
   await gotoReady(page, "/?view=desktop");
   const panel = page.getByRole("region", { name: "About me", exact: true });
   const title = panel.getByRole("button", { name: "About me", exact: true });
@@ -22,12 +22,6 @@ test("keyboard users can move, close and reopen a window", async ({ page }) => {
     .getByRole("button", { name: "About me", exact: true });
   await title.focus();
   await expect(panel).toHaveClass(/is-active/);
-  await title.press("ArrowRight");
-  await expect(panel).toHaveAttribute("data-x", "16");
-  await title.press("ArrowLeft");
-  await expect(panel).toHaveAttribute("data-x", "0");
-  await title.press("ArrowLeft");
-  await expect(panel).toHaveAttribute("data-x", "0");
   await title.press("Escape");
   await expect(panel).toBeHidden();
   await expect(launcher).toBeFocused();
@@ -53,40 +47,7 @@ test("Escape inside window content leaves the window open", async ({
   await expect(reader).toBeVisible();
 });
 
-test("actions provide click movement, clamp to workspace bounds and dismiss before the window", async ({
-  page,
-}) => {
-  await gotoReady(page, "/?view=desktop");
-  const panel = page.getByRole("region", { name: "About me", exact: true });
-  await panel.locator("summary").click();
-  const left = panel.getByRole("button", { name: "Move left", exact: true });
-  const right = panel.getByRole("button", { name: "Move right", exact: true });
-  const up = panel.getByRole("button", { name: "Move up", exact: true });
-  await left.click();
-  await expect(panel).toHaveAttribute("data-x", "0");
-  await up.click();
-  await expect(panel).toHaveAttribute("data-y", "-8");
-  await up.click();
-  await expect(panel).toHaveAttribute("data-y", "-8");
-  await right.click();
-  await expect(panel).toHaveAttribute("data-x", "16");
-  await right.press("Escape");
-  await expect(panel.locator("details")).not.toHaveAttribute("open");
-  await expect(panel).toBeVisible();
-
-  const writing = page.locator("#window-writing");
-  await page
-    .getByRole("navigation", { name: "Desktop" })
-    .getByRole("button", { name: "Writing", exact: true })
-    .click();
-  await writing.locator("summary").click();
-  await writing
-    .getByRole("button", { name: "Move right", exact: true })
-    .click();
-  await expect(writing).toHaveAttribute("data-x", "0");
-});
-
-test("desktop cascades windows, keeps icons clear and reveals focused content above the footer", async ({
+test("desktop puts About me on top above two columns, keeps icons clear and reveals focused content above the footer", async ({
   page,
 }) => {
   await gotoReady(page, "/?view=desktop");
@@ -112,9 +73,9 @@ test("desktop cascades windows, keeps icons clear and reveals focused content ab
         ].map((id) =>
           document.querySelector(`#${id}`)!.getBoundingClientRect()
         );
-        const controls = [
-          ...document.querySelectorAll("[data-close], .window-actions summary"),
-        ].map((item) => item.getBoundingClientRect());
+        const controls = [...document.querySelectorAll("[data-close]")].map(
+          (item) => item.getBoundingClientRect()
+        );
 
         return {
           noHorizontalOverflow:
@@ -128,12 +89,13 @@ test("desktop cascades windows, keeps icons clear and reveals focused content ab
               item.right <= workspace.right &&
               item.bottom + 8 <= footer.top
           ),
-          verticalCascade: windows.every(
-            (item, index) => index === 0 || item.top > windows[index - 1].top
-          ),
-          staggeredColumns:
-            windows[0].left < windows[1].left &&
-            windows[2].left < windows[3].left,
+          aboutOnTop: windows
+            .slice(1)
+            .every((item) => item.top >= windows[0].bottom + 8),
+          writingBesideProjects: windows[1].right <= windows[2].left,
+          personalBelowWriting:
+            windows[3].top >= windows[1].bottom + 8 &&
+            windows[3].left === windows[1].left,
           targetsAtLeast28px: controls.every(
             (item) => item.width >= 28 && item.height >= 28
           ),
@@ -144,8 +106,9 @@ test("desktop cascades windows, keeps icons clear and reveals focused content ab
       noHorizontalOverflow: true,
       iconsLeftOfWorkspace: true,
       windowsInsideWorkspace: true,
-      verticalCascade: true,
-      staggeredColumns: true,
+      aboutOnTop: true,
+      writingBesideProjects: true,
+      personalBelowWriting: true,
       targetsAtLeast28px: true,
     });
 
@@ -159,19 +122,15 @@ test("desktop cascades windows, keeps icons clear and reveals focused content ab
   await expect
     .poll(() =>
       page.evaluate(() => {
-        const { document, innerHeight, getComputedStyle } = globalThis;
+        const { document, innerHeight } = globalThis;
         const active = document.querySelectorAll("[data-window].is-active");
         const personal = document.querySelector("#window-personal")!;
-        const zIndices = [...document.querySelectorAll("[data-window]")].map(
-          (item) => Number(getComputedStyle(item).zIndex) || 0
-        );
         const bounds = personal
           .querySelector("[data-window-title]")!
           .getBoundingClientRect();
         return (
           active.length === 1 &&
           active[0] === personal &&
-          Number(getComputedStyle(personal).zIndex) === Math.max(...zIndices) &&
           bounds.top >= 0 &&
           bounds.bottom <= innerHeight
         );
@@ -188,29 +147,6 @@ test("skip link focuses the main landmark", async ({ page }) => {
   ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
-});
-
-test("pointer dragging moves a window, clamps at workspace edges and releases cleanly", async ({
-  page,
-}) => {
-  await gotoReady(page, "/?view=desktop");
-  const panel = page.getByRole("region", { name: "About me", exact: true });
-  const title = panel.getByRole("button", { name: "About me", exact: true });
-  const bounds = await title.boundingBox();
-  expect(bounds).not.toBeNull();
-  const startX = bounds!.x + bounds!.width / 2;
-  const startY = bounds!.y + bounds!.height / 2;
-  await page.mouse.move(startX, startY);
-  await page.mouse.down();
-  await page.mouse.move(startX + 32, startY + 32, { steps: 4 });
-  await page.mouse.up();
-  await expect(panel).toHaveAttribute("data-x", "32");
-  await expect(panel).toHaveAttribute("data-y", "32");
-  await expect(panel).not.toHaveClass(/is-dragging/);
-
-  await page.setViewportSize({ width: 800, height: 700 });
-  await expect(panel).not.toHaveAttribute("data-x");
-  await expect(panel).not.toHaveAttribute("data-y");
 });
 
 test("intermediate desktop width keeps windows inside the workspace", async ({
@@ -287,6 +223,20 @@ test("plain view persists through navigation, stacks sections without chrome and
   await expect(page.locator("html")).toHaveAttribute("data-view", "plain");
   await page.getByRole("link", { name: "Back to desktop" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-view", "desktop");
+});
+
+test("a blog post with a code block does not overflow a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await gotoReady(page, "/blog/remark-smartypants?view=desktop");
+  await expect(page.locator("article pre").first()).toBeVisible();
+  expect(
+    await page.evaluate(
+      () =>
+        globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth
+    )
+  ).toBe(true);
 });
 
 test("phone windows stack without overflow and allow title-bar scrolling", async ({

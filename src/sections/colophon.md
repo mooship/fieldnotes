@@ -9,7 +9,7 @@
 
 ## Design
 
-A small codec-style terminal: overlapping windows with scanlined title bars, square corners and a faint phosphor glow. The icons are drawn by hand on a 16 by 16 pixel grid, one colour plus the window surface. The palette is near-black green with mint ink and a cyan accent, the same for every system colour preference.
+A small codec-style terminal: framed panels with corner brackets, scanlined title bars, square corners and a faint phosphor glow. The icons are drawn by hand on a 16 by 16 pixel grid, one colour plus the window surface. The palette is near-black green with mint ink and a cyan accent, the same for every system colour preference.
 
 The menu bar's **Skip the OS** link switches to a conventional reading view. That preference is stored locally in your browser, not sent to a server. On phones, windows stack in a simple vertical flow. Without JavaScript, the site defaults to the conventional view.
 
