@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { WALLPAPER_BLOCKERS } from "../src/lib/ambient";
 
@@ -276,5 +277,133 @@ test.describe("wallpaper", () => {
       return globalThis.document.querySelectorAll(".wallpaper-ripple").length;
     });
     expect(made).toBe(0);
+  });
+});
+
+const bell = (page: Page) =>
+  page.getByRole("button", { name: /^Notifications/ });
+const popover = (page: Page) => page.locator("#notif-popover");
+
+async function openDesktop(page: Page) {
+  await page.goto("/?view=desktop");
+  await expect(html(page)).toHaveAttribute("data-view", "desktop");
+  await expect(bell(page)).toBeVisible();
+}
+
+test.describe("notifications", () => {
+  test("shows one update on a first visit and lists it as writing", async ({
+    page,
+  }) => {
+    await openDesktop(page);
+    await expect(bell(page)).toHaveAccessibleName("Notifications 1 update");
+    await expect(page.locator("[data-notif-count]")).toHaveText("1");
+    await expect(bell(page)).toHaveAttribute("aria-expanded", "false");
+    await bell(page).click();
+    await expect(bell(page)).toHaveAttribute("aria-expanded", "true");
+    await expect(popover(page)).toBeVisible();
+    const items = popover(page).getByRole("link", { name: /^Writing: / });
+    await expect(items).toHaveCount(1);
+    await expect(items.first()).toHaveAttribute("href", /^\/blog\/[^/]+$/);
+  });
+
+  test("Escape closes it and returns focus to the bell", async ({ page }) => {
+    await openDesktop(page);
+    await bell(page).click();
+    await expect(popover(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(popover(page)).toBeHidden();
+    await expect(bell(page)).toBeFocused();
+    await expect(bell(page)).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("Mark all as read clears the badge and the choice survives a reload", async ({
+    page,
+  }) => {
+    await openDesktop(page);
+    await page.evaluate(() =>
+      globalThis.localStorage.setItem("timothybrits-seen-posts", "[]")
+    );
+    await page.reload();
+    await expect(bell(page)).toHaveAccessibleName(/Notifications \d+ updates/);
+    await bell(page).click();
+    await popover(page)
+      .getByRole("button", { name: "Mark all as read" })
+      .click();
+    await expect(popover(page)).toContainText("You are up to date.");
+    await expect(page.locator("[data-notif-count]")).toBeHidden();
+    await expect(bell(page)).toHaveAccessibleName("Notifications");
+    await expect(page.locator("[data-desktop-status]")).toHaveText(
+      "All updates marked as read"
+    );
+    await page.reload();
+    await expect(bell(page)).toHaveAccessibleName("Notifications");
+    await expect(page.locator("[data-notif-count]")).toBeHidden();
+    await bell(page).click();
+    await expect(popover(page)).toContainText("You are up to date.");
+  });
+
+  test("following an update marks it as seen", async ({ page }) => {
+    await openDesktop(page);
+    await bell(page).click();
+    const link = popover(page).getByRole("link", { name: /^Writing: / });
+    const href = (await link.getAttribute("href")) ?? "";
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(html(page)).toHaveAttribute("data-view", "desktop");
+    const stored = await page.evaluate(() =>
+      globalThis.localStorage.getItem("timothybrits-seen-posts")
+    );
+    expect(stored).toContain(href.replace("/blog/", ""));
+    await expect(page.locator("[data-notif-count]")).toBeHidden();
+  });
+
+  test("works when storage throws", async ({ page }) => {
+    await page.addInitScript(() => {
+      const fail = () => {
+        throw new Error("storage is off");
+      };
+      Object.defineProperty(globalThis, "localStorage", {
+        get: () => ({ getItem: fail, setItem: fail, removeItem: fail }),
+      });
+    });
+    await page.goto("/?view=desktop");
+    await expect(bell(page)).toBeVisible();
+    await expect(bell(page)).toHaveAccessibleName("Notifications 1 update");
+    await bell(page).click();
+    await popover(page)
+      .getByRole("button", { name: "Mark all as read" })
+      .click();
+    await expect(popover(page)).toContainText("You are up to date.");
+    await expect(bell(page)).toHaveAccessibleName("Notifications");
+  });
+
+  test("has no accessibility violations with the popover open", async ({
+    page,
+  }) => {
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await openDesktop(page);
+      await bell(page).click();
+      await expect(popover(page)).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(results.violations).toEqual([]);
+    }
+  });
+
+  test("is a 44px target on a phone and the panel does not overflow", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDesktop(page);
+    const box = await bell(page).boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    const overflow = await page.evaluate(
+      () =>
+        globalThis.document.documentElement.scrollWidth - globalThis.innerWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 });

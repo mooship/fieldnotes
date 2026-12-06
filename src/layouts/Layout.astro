@@ -13,7 +13,13 @@ import DesktopWindow from "../components/DesktopWindow.astro";
 import ProgramWindows from "../components/ProgramWindows.astro";
 import Icon from "../components/Icon.astro";
 import { APPS, CATEGORIES } from "../lib/apps";
-import { SITE_AUTHOR, SITE_TITLE } from "../lib/blog";
+import {
+  formatDate,
+  getBlogPosts,
+  getPostSlug,
+  SITE_AUTHOR,
+  SITE_TITLE,
+} from "../lib/blog";
 
 /**
 Props for the site-wide layout: page `<title>`, meta tags, and JSON-LD.
@@ -54,6 +60,13 @@ const {
   windowInfo,
 } = Astro.props;
 
+const notificationPosts = JSON.stringify(
+  (await getBlogPosts()).slice(0, 5).map((post) => ({
+    slug: getPostSlug(post.id),
+    title: post.data.title,
+    date: formatDate(post.data.pubDate),
+  }))
+);
 const url = Astro.url;
 const pathname = url.pathname;
 const canonical = canonicalProperty ?? url.origin + url.pathname;
@@ -314,6 +327,12 @@ const jsonLd = {
       </div>
       <p class="menu-empty" role="status" data-menu-status></p>
     </section>
+    <section class="notif-popover no-print" id="notif-popover" aria-labelledby="notif-title" tabindex="-1" hidden>
+      <h2 class="notif-title" id="notif-title">Updates</h2>
+      <ul class="notif-list" data-notif-list></ul>
+      <p class="notif-empty" data-notif-empty>You are up to date.</p>
+      <button type="button" class="notif-mark" data-notif-mark hidden>Mark all as read</button>
+    </section>
     <footer class="os-panel no-print">
       <button
         type="button"
@@ -332,6 +351,11 @@ const jsonLd = {
       <div class="panel-windows" role="group" aria-label="Open windows" data-window-list></div>
       <!-- biome-ignore lint/a11y/useSemanticElements: same as the window list, a plain layout group -->
       <div class="panel-tray" role="group" aria-label="System">
+        <button type="button" class="panel-button panel-notif" data-notif-toggle data-posts={notificationPosts} aria-expanded="false" aria-controls="notif-popover" title="Notifications" hidden>
+          <Icon name="bell" size={20} />
+          <span class="notif-count" data-notif-count aria-hidden="true" hidden></span>
+          <span class="visually-hidden">Notifications<span data-notif-sr></span></span>
+        </button>
         <button type="button" class="panel-button" data-sound-toggle aria-pressed="false" aria-label="Sound" title="Sound is off" hidden>
           <span data-sound-on hidden><Icon name="speaker" size={20} /></span>
           <span data-sound-off><Icon name="speaker-off" size={20} /></span>
@@ -348,6 +372,7 @@ const jsonLd = {
       import "../scripts/email";
       import "../scripts/idle-dog";
       import "../scripts/wallpaper";
+      import "../scripts/notifications";
       import "../scripts/sound-toggle";
     </script>
   </body>
