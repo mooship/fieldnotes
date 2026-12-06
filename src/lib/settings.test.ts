@@ -124,6 +124,8 @@ describe("parsers", () => {
   it("fall back to the default for anything else", () => {
     expect(parseAccent(null)).toBe("rain");
     expect(parseAccent("pink")).toBe("rain");
+    expect(parseAccent("sage")).toBe("rain");
+    expect(parseAccent("petrol")).toBe("rain");
     expect(parseTextSize(null)).toBe("default");
     expect(parseTextSize("huge")).toBe("default");
     expect(parseMotion(null)).toBe("system");

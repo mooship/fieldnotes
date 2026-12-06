@@ -38,7 +38,7 @@ If a state needs clicks or key presses, use a short script in `.tmp-visual/` and
 
 ## 3. Judge and fix
 
-Judge against the design system in `AGENTS.md` ("Architecture", Design system and Accessibility). Look for overlap or clipping, windows hiding the footer, weak contrast (petrol is not for small text on the desktop colour), touch targets that are too small, a layout that shifts or differs between schemes, hard-coded colours, gradients, blur or decoration, and anything out of keeping with the rest of the site. Write down each problem with its image name. Fix what is in scope, take the affected images again, and repeat until none remain. Mention a problem outside the change under **Follow-ups**.
+Judge against the design system in `AGENTS.md` ("Architecture", Design system and Accessibility). Look for overlap or clipping, windows hiding the footer, weak contrast (the accent colours are not for small text on the wallpaper), touch targets that are too small, a layout that shifts or differs between schemes, hard-coded colours, gradients, blur or decoration, and anything out of keeping with the rest of the site. Write down each problem with its image name. Fix what is in scope, take the affected images again, and repeat until none remain. Mention a problem outside the change under **Follow-ups**.
 
 ## 4. Clean up and report
 

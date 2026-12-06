@@ -881,7 +881,7 @@ body .astro-code span {
     margin-bottom: var(--s3);
   }
 
-  /* 14 icons: 5, 5 and 4 on narrow phones, two full rows of 7 once 7 labels fit. */
+  /* With 14 icons today: 5, 5 and 4 on narrow phones, two full rows of 7 once 7 labels fit. */
   @media (min-width: 441px) {
     .desktop-icons {
       grid-template-columns: repeat(auto-fill, minmax(max(3.6rem, 13%), 1fr));
