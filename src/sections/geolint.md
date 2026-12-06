@@ -21,7 +21,7 @@ Each check is a rule with its own id and severity. Among them:
 
 ## How it works
 
-The linter reads a file as a stream, one feature at a time, so memory follows the largest feature and not the size of the file. Each rule is a pure function from a feature to a list of findings. A finding names the file, severity, rule, how sure the rule is, a JSON pointer to the place and a short sentence:
+The linter reads a file as a stream, one feature at a time, so a large file does not need a large amount of memory. What it holds is the feature being read and the findings so far. Each rule is a pure function from a feature to a list of findings. A finding names the file, severity, rule, how sure the rule is, a JSON pointer to the place and a short sentence:
 
 ```text
 parcels.geojson: error self-intersection (high confidence) /features/12/geometry/coordinates/0 Ring crosses itself at 18.4, -33.9.

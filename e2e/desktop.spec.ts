@@ -2392,10 +2392,9 @@ for (const project of PROJECT_PAGES) {
     });
     await expect(source).toHaveAttribute("href", project.repo);
     await expect(source).toHaveAttribute("rel", "noopener noreferrer");
-    await expect(page.getByRole("link", { name: /Back/ })).toHaveAttribute(
-      "href",
-      "/"
-    );
+    await expect(
+      page.getByRole("link", { name: "Back", exact: true })
+    ).toHaveAttribute("href", "/");
   });
 
   test(`${project.title} page reads in the plain view`, async ({ page }) => {

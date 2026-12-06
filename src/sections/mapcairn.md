@@ -16,7 +16,7 @@ A map renderer draws a map and leaves everything around it to you: search, zoom 
 
 The map is one custom element. Everything it talks to (search, routing, geolocation, storage, the clipboard, the map engine) sits behind a small interface, and each interface has an in-memory fake. That lets the whole interface be tested without WebGL or a network, and lets a host swap in its own provider.
 
-A layer is data: one definition describes a feed, a set of raster or vector tiles, a heatmap or a query for what is in view, and the SDK draws it, builds its key and validates it. Apart from the basemap, nothing is requested until a person asks, so a layer loads when it is switched on and a search when it is submitted. The SDK has no accounts and no tracking.
+A layer is data: one definition describes a feed, a set of raster or vector tiles, a heatmap or a query for what is in view, and the SDK draws it, builds its key and validates it. Apart from the basemap, nothing is requested until a person asks, so a layer loads when it is switched on and a search when it is submitted. The one exception is optional search suggestions, which a host can turn on and which send the text typed so far. The SDK has no accounts and no tracking.
 
 The SDK is split into five packages: `core`, `map`, `theme`, the MapLibre adapter and the `sdk` package that bundles them. Most apps install only `@mapcairn/sdk`.
 
