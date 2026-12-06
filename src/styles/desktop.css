@@ -1196,7 +1196,7 @@ body .astro-code span {
   }
 }
 
-@container panel (max-width: 29.75em) {
+@container panel (max-width: 27em) {
   .panel-clock {
     display: none;
   }
