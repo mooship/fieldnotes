@@ -1,5 +1,51 @@
 /* Small touches on top of the desktop: the pretend deletion, wallpaper moods and ripples, the sleeping dog and the notification bell. */
 
+/* Wallpaper moods swap the two colours the wallpaper gradient reads. Without the attribute the day colours from tokens.css apply. */
+html[data-time="dawn"] {
+  --desktop: var(--desktop-dawn);
+  --desktop-glow: var(--desktop-glow-dawn);
+}
+
+html[data-time="dusk"] {
+  --desktop: var(--desktop-dusk);
+  --desktop-glow: var(--desktop-glow-dusk);
+}
+
+html[data-time="night"] {
+  --desktop: var(--desktop-night);
+  --desktop-glow: var(--desktop-glow-night);
+}
+
+/* One soft ring where the bare wallpaper was tapped. The script skips it in plain view and under reduced motion. */
+@keyframes ripple-out {
+  from {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(0.1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.wallpaper-ripple {
+  position: fixed;
+  z-index: var(--z-ripple);
+  width: 160px;
+  height: 160px;
+  border: 2px solid color-mix(in srgb, var(--icon-white) 45%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: ripple-out 900ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .wallpaper-ripple {
+    display: none;
+  }
+}
+
 /* The pretend deletion. Everything here is a class on the root or a short-lived element, so nothing real changes. */
 .os-panel {
   transition: background-color 600ms;

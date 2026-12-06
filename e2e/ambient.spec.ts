@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { WALLPAPER_BLOCKERS } from "../src/lib/ambient";
 
 async function openTerminal(page: Page) {
   await page.goto("/?view=desktop");
@@ -186,5 +187,94 @@ test.describe("Mico", () => {
     await expect(html(page)).toHaveAttribute("data-view", "desktop");
     await page.clock.runFor(70_000);
     await expect(page.locator(".sleeping-dog")).toHaveCount(0);
+  });
+});
+
+async function bareWallpaperPoint(page: Page) {
+  return page.evaluate((blockers) => {
+    for (let y = 40; y < globalThis.innerHeight - 60; y += 20) {
+      for (let x = 20; x < globalThis.innerWidth - 20; x += 20) {
+        const hit = globalThis.document.elementFromPoint(x, y);
+        if (hit && !hit.closest(blockers)) {
+          return { x, y };
+        }
+      }
+    }
+    return null;
+  }, WALLPAPER_BLOCKERS);
+}
+
+test.describe("wallpaper", () => {
+  test("takes a mood from the local hour and re-reads it every ten minutes", async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date(2026, 11, 6, 6, 0) });
+    await page.goto("/?view=desktop");
+    await expect(html(page)).toHaveAttribute("data-view", "desktop");
+    await expect(html(page)).toHaveAttribute("data-time", "dawn");
+    await expect(html(page)).toHaveCSS("background-color", "rgb(29, 68, 64)");
+    await page.clock.runFor(2 * 60 * 60 * 1000 + 11 * 60 * 1000);
+    await expect(html(page)).toHaveAttribute("data-time", "day");
+    await expect(html(page)).toHaveCSS("background-color", "rgb(18, 63, 59)");
+    await page.clock.runFor(10 * 60 * 60 * 1000);
+    await expect(html(page)).toHaveAttribute("data-time", "dusk");
+    await page.clock.runFor(3 * 60 * 60 * 1000);
+    await expect(html(page)).toHaveAttribute("data-time", "night");
+    await expect(html(page)).toHaveCSS("background-color", "rgb(12, 43, 42)");
+  });
+
+  test("a tap on the bare wallpaper makes one ripple, a tap on a window none", async ({
+    page,
+  }) => {
+    await page.goto("/?view=desktop");
+    await expect(html(page)).toHaveAttribute("data-view", "desktop");
+    const ripples = page.locator(".wallpaper-ripple");
+    const about = await page.locator("#window-welcome").boundingBox();
+    expect(about).not.toBeNull();
+    await page.mouse.click((about?.x ?? 0) + 30, (about?.y ?? 0) + 60);
+    await expect(ripples).toHaveCount(0);
+    const point = await bareWallpaperPoint(page);
+    expect(point).not.toBeNull();
+    await page.mouse.click(point?.x ?? 0, point?.y ?? 0);
+    await expect(ripples).toHaveCount(1);
+    await expect(ripples.first()).toHaveCSS("pointer-events", "none");
+    await expect(ripples).toHaveCount(0);
+  });
+
+  test("never keeps more than six ripples alive", async ({ page }) => {
+    await page.goto("/?view=desktop");
+    await expect(html(page)).toHaveAttribute("data-view", "desktop");
+    const alive = await page.evaluate(() => {
+      for (let i = 0; i < 9; i += 1) {
+        globalThis.document.body.dispatchEvent(
+          new MouseEvent("click", {
+            bubbles: true,
+            clientX: 300 + i,
+            clientY: 300,
+          })
+        );
+      }
+      return globalThis.document.querySelectorAll(".wallpaper-ripple").length;
+    });
+    expect(alive).toBe(6);
+  });
+
+  test("makes no ripple in plain view or under reduced motion", async ({
+    page,
+  }) => {
+    await page.goto("/?view=plain");
+    await expect(html(page)).toHaveAttribute("data-view", "plain");
+    await page.mouse.click(5, 300);
+    await expect(page.locator(".wallpaper-ripple")).toHaveCount(0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/?view=desktop");
+    await expect(html(page)).toHaveAttribute("data-view", "desktop");
+    const made = await page.evaluate(() => {
+      globalThis.document.body.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, clientX: 300, clientY: 300 })
+      );
+      return globalThis.document.querySelectorAll(".wallpaper-ripple").length;
+    });
+    expect(made).toBe(0);
   });
 });
