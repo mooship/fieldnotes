@@ -640,6 +640,11 @@ body button {
   left: max(var(--s4), calc(50% - 248px));
 }
 
+.os-window.window-digsite {
+  top: calc(var(--s12) + var(--s8));
+  left: max(var(--s4), calc(50% - 280px));
+}
+
 .os-window.is-program.is-active {
   z-index: calc(var(--z-program) + 1);
 }

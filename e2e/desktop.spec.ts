@@ -502,7 +502,7 @@ test("Menu categories filter the app list", async ({ page }) => {
 
   await all.click();
   await menu.getByRole("searchbox").fill("");
-  await expect(names).toHaveCount(18);
+  await expect(names).toHaveCount(19);
 });
 
 test("an app in the Menu opens its window in place and closes the Menu", async ({

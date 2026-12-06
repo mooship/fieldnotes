@@ -25,6 +25,7 @@ export const ICON_NAMES = [
   "heart",
   "settings",
   "gauge",
+  "dig",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
