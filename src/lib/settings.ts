@@ -84,11 +84,11 @@ export const ACCENTS = [
   },
 ] as const;
 
+/** The scale is the root font size as a percentage, so a browser default still counts. tokens.css holds it. */
 export const TEXT_SIZES = [
   { id: "default", name: "Default", scale: "100%" },
   { id: "large", name: "Large", scale: "112.5%" },
   { id: "larger", name: "Larger", scale: "125%" },
-  // The scale is the root font size as a percentage, so a browser default still counts. tokens.css holds it.
 ] as const;
 
 export const MOTIONS = [

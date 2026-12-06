@@ -285,11 +285,14 @@ describe("early appearance script", () => {
   });
 
   it("uses the same ids, keys and defaults as settings.ts", () => {
+    const listed = [...source.matchAll(/\[([^\]]*)\]/g)].map((match) =>
+      [...match[1].matchAll(/"([^"]*)"/g)].map((id) => id[1])
+    );
     const ids = (list: readonly { id: string }[]) =>
-      JSON.stringify(list.map((option) => option.id)).replaceAll(",", ", ");
-    expect(source).toContain(ids(ACCENTS));
-    expect(source).toContain(ids(TEXT_SIZES));
-    expect(source).toContain(ids(MOTIONS));
+      list.map((option) => option.id);
+    expect(listed).toContainEqual(ids(ACCENTS));
+    expect(listed).toContainEqual(ids(TEXT_SIZES));
+    expect(listed).toContainEqual(ids(MOTIONS));
     for (const key of Object.values(STORAGE_KEYS)) {
       expect(source).toContain(`"${key}"`);
     }
