@@ -134,6 +134,28 @@ test("the Projects link works in plain view", async ({ page }) => {
   await expect(page.locator("#window-projects")).toBeInViewport();
 });
 
+test("a soft navigation keeps the desktop view at the moment of the swap", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (globalThis as { __swapViews?: string[] }).__swapViews = seen;
+    document.addEventListener("astro:after-swap", () => {
+      seen.push(document.documentElement.dataset.view ?? "none");
+    });
+  });
+  await page
+    .getByRole("navigation", { name: "Start here" })
+    .getByRole("link", { name: "Writing" })
+    .click();
+  await expect(page).toHaveURL(/\/blog/);
+  const seen = await page.evaluate(
+    () => (globalThis as { __swapViews?: string[] }).__swapViews
+  );
+  expect(seen).toEqual(["desktop"]);
+});
+
 test("the Work link navigates to the CV from the keyboard", async ({
   page,
 }) => {
