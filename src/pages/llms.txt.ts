@@ -29,6 +29,8 @@ export async function GET(context: APIContext) {
     `- [Work](${site}/work): Software engineering experience, skills, education and contact details.`,
     `- [Uses](${site}/uses): The tools, hardware, and software I use daily.`,
     `- [Colophon](${site}/colophon): How this site is built, designed, and hosted.`,
+    `- [MapCairn](${site}/projects/mapcairn): An open source SDK that puts a finished map interface on MapLibre GL JS.`,
+    `- [geolint](${site}/projects/geolint): A GeoJSON linter, a command and a library, that finds mistakes a schema check misses.`,
     "",
     "## Posts",
     "",

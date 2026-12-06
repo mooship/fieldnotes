@@ -1113,6 +1113,8 @@ for (const width of [320, 1280]) {
     "/work",
     "/uses",
     "/colophon",
+    "/projects/mapcairn",
+    "/projects/geolint",
   ]) {
     test(`WCAG A/AA scan at ${width}px: ${path}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -1729,6 +1731,8 @@ const PHONE_PATHS = [
   "/work",
   "/uses",
   "/colophon",
+  "/projects/mapcairn",
+  "/projects/geolint",
   "/nope",
 ];
 
@@ -2218,3 +2222,57 @@ test.describe("Menu width", () => {
     });
   }
 });
+
+const PROJECT_PAGES = [
+  {
+    slug: "mapcairn",
+    title: "MapCairn",
+    repo: "https://github.com/MapCairn/mapcairn",
+  },
+  {
+    slug: "geolint",
+    title: "geolint",
+    repo: "https://github.com/MapCairn/geolint",
+  },
+] as const;
+
+for (const project of PROJECT_PAGES) {
+  test(`${project.title} has a project page with a source link`, async ({
+    page,
+  }) => {
+    await gotoReady(page, `/projects/${project.slug}`);
+    await expect(
+      page.getByRole("heading", { level: 1, name: project.title, exact: true })
+    ).toBeVisible();
+    const source = page.getByRole("link", {
+      name: `${project.title} on GitHub`,
+      exact: true,
+    });
+    await expect(source).toHaveAttribute("href", project.repo);
+    await expect(source).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(page.getByRole("link", { name: /Back/ })).toHaveAttribute(
+      "href",
+      "/"
+    );
+  });
+
+  test(`${project.title} page reads in the plain view`, async ({ page }) => {
+    await gotoReady(page, `/projects/${project.slug}?view=plain`);
+    await expect(
+      page.getByRole("heading", { level: 1, name: project.title, exact: true })
+    ).toBeVisible();
+    await expect(page.locator(".plain-nav")).toBeVisible();
+  });
+
+  test(`the Projects window links to the ${project.title} write-up`, async ({
+    page,
+  }) => {
+    await gotoReady(page, "/?view=desktop");
+    const link = windowByTitle(page, "Projects").locator(
+      `a[href="/projects/${project.slug}"]`
+    );
+    await expect(link).toHaveText("Read more");
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`/projects/${project.slug}$`));
+  });
+}

@@ -9,6 +9,7 @@
     <p class="app-actions">
       <a class="app-button" href="https://mapcairn.timothybrits.co.za">Open MapCairn</a>
       <a href="https://github.com/MapCairn/mapcairn">Source</a>
+      <a href="/projects/mapcairn">Read more</a>
     </p>
   </li>
   <li class="app-card">
@@ -18,6 +19,7 @@
     </p>
     <p class="app-actions">
       <a class="app-button" href="https://github.com/MapCairn/geolint">View geolint</a>
+      <a href="/projects/geolint">Read more</a>
     </p>
   </li>
 </ul>
