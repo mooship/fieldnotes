@@ -703,7 +703,9 @@ test("phone desktop icons form a compact grid without the feeds", async ({
 }) => {
   for (const [width, columns] of [
     [320, 5],
-    [390, 6],
+    [360, 5],
+    [390, 5],
+    [480, 7],
   ] as const) {
     await page.setViewportSize({ width, height: 700 });
     await gotoReady(page, "/?view=desktop");
@@ -716,6 +718,7 @@ test("phone desktop icons form a compact grid without the feeds", async ({
             const box = icon.getBoundingClientRect();
             return {
               left: Math.round(box.left),
+              top: Math.round(box.top),
               height: box.height,
               clipped:
                 icon.querySelector("span")!.scrollWidth > icon.clientWidth,
@@ -727,6 +730,10 @@ test("phone desktop icons form a compact grid without the feeds", async ({
     expect(boxes.some((box) => box.clipped)).toBe(false);
     const grid = await shell(page).icons.boundingBox();
     expect(grid!.height).toBeLessThan(200);
+    const tops = [...new Set(boxes.map((box) => box.top))];
+    expect(tops).toHaveLength(columns === 7 ? 2 : 3);
+    const lastRow = boxes.filter((box) => box.top === Math.max(...tops));
+    expect(lastRow).toHaveLength(columns === 7 ? 7 : 4);
     await expect(
       shell(page).icons.getByRole("link", { name: "RSS", exact: true })
     ).toBeHidden();
