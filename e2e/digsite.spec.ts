@@ -649,7 +649,7 @@ test.describe("Dig Site on small touch screens", () => {
     const after = await measure();
     expect(after.scrollTop).toBe(150);
     expect(after.top).toBe(after.contentTop);
-    expect(after.background).toBe("rgb(244, 244, 242)");
+    expect(after.background).toBe("rgb(246, 242, 234)");
     await expect(
       win.getByRole("button", { name: "Flag mode" })
     ).toBeInViewport();

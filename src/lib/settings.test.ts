@@ -20,8 +20,9 @@ import {
   type TextSizeId,
 } from "./settings";
 
-const PAPER = "#f4f4f2";
-const PANEL = "#2b2b2b";
+const PAPER = "#f6f2ea";
+const PANEL = "#2a2622";
+const PAPER_DEEP = "#e9e3d7";
 const WHITE = "#ffffff";
 
 function fakeStorage(initial: Record<string, string> = {}) {
@@ -52,13 +53,13 @@ const blockedStorage: StorageLike = {
 };
 
 describe("ACCENTS", () => {
-  it("starts with Sage, Petrol and Clay and defaults to Sage", () => {
+  it("starts with Rain, Clay and Heather and defaults to Rain", () => {
     expect(ACCENTS.map((accent) => accent.name)).toEqual([
-      "Sage",
-      "Petrol",
+      "Rain",
       "Clay",
+      "Heather",
     ]);
-    expect(DEFAULT_APPEARANCE.accent).toBe("sage");
+    expect(DEFAULT_APPEARANCE.accent).toBe("rain");
   });
 
   it("gives every accent the same set of tokens", () => {
@@ -68,7 +69,7 @@ describe("ACCENTS", () => {
     }
   });
 
-  it("keeps the Sage accent equal to the values in tokens.css", () => {
+  it("keeps the Rain accent equal to the values in tokens.css", () => {
     const css = readFileSync("src/styles/tokens.css", "utf8");
     for (const [name, value] of Object.entries(ACCENTS[0].tokens)) {
       expect(css).toContain(`${name}: ${value};`);
@@ -97,6 +98,12 @@ describe("ACCENTS", () => {
         4.5
       );
       expect(contrastRatio(WHITE, tokens["--sage"])).toBeGreaterThanOrEqual(3);
+      expect(
+        contrastRatio(tokens["--link"], PAPER_DEEP)
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(tokens["--signal"], PAPER_DEEP)
+      ).toBeGreaterThanOrEqual(4.5);
     });
   }
 });
@@ -115,8 +122,8 @@ describe("parsers", () => {
   });
 
   it("fall back to the default for anything else", () => {
-    expect(parseAccent(null)).toBe("sage");
-    expect(parseAccent("pink")).toBe("sage");
+    expect(parseAccent(null)).toBe("rain");
+    expect(parseAccent("pink")).toBe("rain");
     expect(parseTextSize(null)).toBe("default");
     expect(parseTextSize("huge")).toBe("default");
     expect(parseMotion(null)).toBe("system");
@@ -126,12 +133,12 @@ describe("parsers", () => {
 
 describe("accentTokens and fontScale", () => {
   it("returns the tokens of one accent", () => {
-    expect(accentTokens("petrol")["--sage-btn"]).toBe(
+    expect(accentTokens("clay")["--sage-btn"]).toBe(
       ACCENTS[1].tokens["--sage-btn"]
     );
   });
 
-  it("falls back to Sage and the default size for an unknown id", () => {
+  it("falls back to Rain and the default size for an unknown id", () => {
     expect(accentTokens("nope" as AccentId)).toEqual(ACCENTS[0].tokens);
     expect(fontScale("nope" as TextSizeId)).toBe("100%");
   });
@@ -170,11 +177,11 @@ describe("readAppearance", () => {
 describe("saveChoice and resetAppearance", () => {
   it("stores each choice under its own key", () => {
     const storage = fakeStorage();
-    saveChoice(storage, "accent", "petrol");
+    saveChoice(storage, "accent", "clay");
     saveChoice(storage, "textSize", "large");
     saveChoice(storage, "motion", "reduce");
     expect(Object.fromEntries(storage.data)).toEqual({
-      "timothybrits-accent": "petrol",
+      "timothybrits-accent": "clay",
       "timothybrits-text-size": "large",
       "timothybrits-motion": "reduce",
     });

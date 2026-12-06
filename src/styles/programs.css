@@ -1,13 +1,13 @@
 /* The programs: Terminal, Files and Music. Console surfaces stay dark inside the light windows. */
-/* Terminal colours on #101b19: ink 15.41, sage 7.18, cyan 9.03, yellow 10.62, coral 8.59, dim 7.43. */
+/* Terminal colours on #0f1c21: ink 15.02, accent text 9.20 (Rain), 8.75 (Clay), 9.18 (Heather), cyan 8.91, yellow 10.48, coral 8.48, dim 7.58. */
 .term {
-  --term-bg: #101b19;
+  --term-bg: #0f1c21;
   --term-ink: var(--panel-ink);
   --term-sage: var(--sage-text);
   --term-cyan: #7fc4d6;
   --term-yellow: #e3c76f;
   --term-coral: #ff9a8a;
-  --term-dim: #a3aaa6;
+  --term-dim: #a3adb0;
   --term-ring: var(--icon-white);
   display: grid;
   gap: var(--s3);

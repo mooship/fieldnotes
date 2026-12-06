@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { contrastRatio, relativeLuminance } from "./contrast";
 
@@ -27,15 +28,44 @@ describe("contrastRatio", () => {
   });
 
   it("is 1 for a colour on itself", () => {
-    expect(contrastRatio("#7a9a58", "#7a9a58")).toBe(1);
+    expect(contrastRatio("#5b7fc4", "#5b7fc4")).toBe(1);
   });
 
   it("matches the ratios documented for the default Petrichor palette", () => {
-    expect(contrastRatio("#2b2b2b", "#f4f4f2")).toBeCloseTo(12.86, 1);
-    expect(contrastRatio("#34591d", "#f4f4f2")).toBeCloseTo(7.35, 1);
-    expect(contrastRatio("#3d6b22", "#f4f4f2")).toBeCloseTo(5.74, 1);
-    expect(contrastRatio("#8fb064", "#2b2b2b")).toBeCloseTo(5.77, 1);
-    expect(contrastRatio("#ffffff", "#4f6b33")).toBeCloseTo(6.03, 1);
+    expect(contrastRatio("#26231f", "#f6f2ea")).toBeCloseTo(14.01, 1);
+    expect(contrastRatio("#48433b", "#f6f2ea")).toBeCloseTo(8.78, 1);
+    expect(contrastRatio("#2b4a8c", "#f6f2ea")).toBeCloseTo(7.64, 1);
+    expect(contrastRatio("#3a5ca3", "#f6f2ea")).toBeCloseTo(5.81, 1);
+    expect(contrastRatio("#f2eee6", "#2a2622")).toBeCloseTo(12.97, 1);
+    expect(contrastRatio("#bdb5a8", "#2a2622")).toBeCloseTo(7.39, 1);
+    expect(contrastRatio("#a3bdf2", "#2a2622")).toBeCloseTo(7.95, 1);
+    expect(contrastRatio("#ffffff", "#3c5da6")).toBeCloseTo(6.35, 1);
+    expect(contrastRatio("#ffffff", "#b3392a")).toBeCloseTo(5.94, 1);
+  });
+
+  it("keeps white text above 4.5 on every wallpaper mood, worst case", () => {
+    const css = readFileSync("src/styles/tokens.css", "utf8");
+    const value = (name: string) =>
+      new RegExp(`${name}: (#[0-9a-f]{6});`).exec(css)?.[1] as string;
+    const channel = (hex: string, index: number) =>
+      Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
+    const underRing = (hex: string) =>
+      `#${[0, 1, 2]
+        .map((index) =>
+          Math.round(channel(hex, index) * 0.93 + 255 * 0.07)
+            .toString(16)
+            .padStart(2, "0")
+        )
+        .join("")}`;
+    for (const mood of ["", "-dawn", "-dusk", "-night"]) {
+      const base = value(`--desktop${mood}`);
+      const glow = value(`--desktop-glow${mood}`);
+      expect(contrastRatio("#ffffff", base)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio("#ffffff", glow)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio("#ffffff", underRing(glow))).toBeGreaterThanOrEqual(
+        4.5
+      );
+    }
   });
 
   it("keeps every Dig Site number readable on a dug tile", () => {
@@ -46,19 +76,19 @@ describe("contrastRatio", () => {
       "#5b2a8c",
       "#7a3d12",
       "#0b6470",
-      "#2b2b2b",
+      "#26231f",
       "#5a5a55",
     ];
     for (const digit of digits) {
-      expect(contrastRatio(digit, "#e6e6e3")).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(digit, "#e9e3d7")).toBeGreaterThanOrEqual(4.5);
     }
     expect(new Set(digits).size).toBe(8);
   });
 
   it("keeps Dig Site covered tiles and glyphs distinct enough to see", () => {
-    expect(contrastRatio("#b79b73", "#454540")).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio("#c9b08b", "#454540")).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio("#123f3b", "#b79b73")).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio("#2b2b2b", "#b79b73")).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio("#b79b73", "#48433b")).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio("#c9b08b", "#48433b")).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio("#0d3a45", "#b79b73")).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio("#26231f", "#b79b73")).toBeGreaterThanOrEqual(3);
   });
 });
