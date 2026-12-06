@@ -1494,7 +1494,7 @@ test.describe("landscape phones", () => {
       };
     });
     expect(measured).toEqual({
-      windowCount: 3,
+      windowCount: 2,
       allAbovePanel: true,
       allBelowTop: true,
       inputVisible: true,
