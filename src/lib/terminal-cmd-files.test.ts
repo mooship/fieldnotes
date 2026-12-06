@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { shell } from "../__mocks__/terminal-fixture";
+import { hangColumns } from "./terminal-output";
 
 describe("cd", () => {
   it("goes into every folder the owner saw listed, with and without a slash", () => {
@@ -99,6 +100,14 @@ describe("pwd and ls", () => {
     expect(shell({ cwd: "~/writing" }).text("pwd")).toBe(
       "/home/visitor/writing"
     );
+  });
+
+  it("hangs wrapped ls -l rows under the name column", () => {
+    const rows = shell().run("ls -l pages").lines;
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(hangColumns(row)).toBeGreaterThan(0);
+    }
   });
 
   it("lists a path and with -l", () => {
