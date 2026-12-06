@@ -445,6 +445,10 @@ test("Larger text makes no horizontal overflow at 320px", async ({ page }) => {
     .getByRole("button", { name: /^Settings/ })
     .click();
   const settings = page.getByRole("region", { name: "Settings", exact: true });
+  await expect(settings.locator("[data-settings]")).toHaveAttribute(
+    "data-ready",
+    "true"
+  );
   await expect(settings.getByRole("radio", { name: "Default" })).toBeChecked();
   await settings.getByRole("radio", { name: "Larger" }).check();
   await settings.getByRole("button", { name: "Close Settings" }).click();
