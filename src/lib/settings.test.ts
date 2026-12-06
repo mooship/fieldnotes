@@ -79,14 +79,14 @@ describe("ACCENTS", () => {
   for (const accent of ACCENTS) {
     it(`keeps ${accent.name} readable on the documented surfaces`, () => {
       const { tokens } = accent;
-      expect(contrastRatio(WHITE, tokens["--sage-btn"])).toBeGreaterThanOrEqual(
-        4.5
-      );
       expect(
-        contrastRatio(WHITE, tokens["--sage-btn-hover"])
+        contrastRatio(WHITE, tokens["--accent-btn"])
       ).toBeGreaterThanOrEqual(4.5);
       expect(
-        contrastRatio(tokens["--sage-text"], PANEL)
+        contrastRatio(WHITE, tokens["--accent-btn-hover"])
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(tokens["--accent-text"], PANEL)
       ).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(tokens["--link"], PAPER)).toBeGreaterThanOrEqual(
         4.5
@@ -97,7 +97,9 @@ describe("ACCENTS", () => {
       expect(contrastRatio(tokens["--signal"], PAPER)).toBeGreaterThanOrEqual(
         4.5
       );
-      expect(contrastRatio(WHITE, tokens["--sage"])).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(WHITE, tokens["--accent"])).toBeGreaterThanOrEqual(
+        3
+      );
       expect(
         contrastRatio(tokens["--link"], PAPER_DEEP)
       ).toBeGreaterThanOrEqual(4.5);
@@ -135,8 +137,8 @@ describe("parsers", () => {
 
 describe("accentTokens and fontScale", () => {
   it("returns the tokens of one accent", () => {
-    expect(accentTokens("clay")["--sage-btn"]).toBe(
-      ACCENTS[1].tokens["--sage-btn"]
+    expect(accentTokens("clay")["--accent-btn"]).toBe(
+      ACCENTS[1].tokens["--accent-btn"]
     );
   });
 

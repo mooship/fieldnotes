@@ -3,7 +3,7 @@
 .term {
   --term-bg: #0f1c21;
   --term-ink: var(--panel-ink);
-  --term-sage: var(--sage-text);
+  --term-accent: var(--accent-text);
   --term-cyan: #7fc4d6;
   --term-yellow: #e3c76f;
   --term-coral: #ff9a8a;
@@ -57,7 +57,7 @@
 .t-prompt,
 .t-ok,
 .t-exec {
-  color: var(--term-sage);
+  color: var(--term-accent);
 }
 
 .t-prompt,
@@ -104,7 +104,7 @@
 }
 
 .term-prompt {
-  color: var(--term-sage);
+  color: var(--term-accent);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -118,7 +118,7 @@
   background: transparent;
   color: var(--term-ink);
   font: inherit;
-  caret-color: var(--term-sage);
+  caret-color: var(--term-accent);
 }
 
 .term-form input::placeholder {
@@ -260,8 +260,8 @@
 
 .file-toolbar button[aria-pressed="true"],
 .track-list button[aria-pressed="true"] {
-  border-color: var(--sage-btn);
-  background: var(--sage-btn);
+  border-color: var(--accent-btn);
+  background: var(--accent-btn);
   color: var(--icon-white);
 }
 

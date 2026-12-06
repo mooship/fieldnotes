@@ -164,7 +164,7 @@ html.is-restoring .site-footer {
 }
 
 .wipe-panic::first-line {
-  color: var(--sage-text);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -196,7 +196,7 @@ html.is-restoring .site-footer {
   display: block;
   width: 0;
   height: 100%;
-  background: var(--sage-text);
+  background: var(--accent-text);
   animation: wipe-progress 2s linear forwards;
 }
 
@@ -206,7 +206,7 @@ html.is-restoring .site-footer {
   }
 }
 
-/* Notifications: a bell in the tray and a popover of the newest unread posts. Contrast on panel #2a2622: sage-text 7.95, panel-mute 7.39, white on the count badge #3c5da6 6.35. */
+/* Notifications: a bell in the tray and a popover of the newest unread posts. Contrast on panel #2a2622: accent-text 7.95, panel-mute 7.39, white on the count badge #3c5da6 6.35. */
 .panel-notif {
   position: relative;
   flex: none;
@@ -225,7 +225,7 @@ html.is-restoring .site-footer {
   box-sizing: border-box;
   padding: 0 var(--s1);
   border-radius: 8px;
-  background: var(--sage-btn);
+  background: var(--accent-btn);
   color: var(--icon-white);
   font: 600 0.6875rem / 16px var(--font-sans);
   text-align: center;
@@ -287,13 +287,13 @@ html.is-restoring .site-footer {
   min-height: 28px;
   padding: var(--s1) var(--s2);
   border-radius: var(--radius);
-  color: var(--sage-text);
+  color: var(--accent-text);
   text-decoration: underline;
 }
 
 .notif-list a:hover {
   background: var(--panel-hi);
-  color: var(--sage-text);
+  color: var(--accent-text);
 }
 
 .notif-date {
@@ -395,7 +395,7 @@ html.is-restoring .site-footer {
 
 .dog-z {
   fill: none;
-  stroke: var(--sage-text);
+  stroke: var(--accent-text);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.2;

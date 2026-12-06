@@ -8,9 +8,9 @@
   justify-content: center;
   min-height: 36px;
   padding: var(--s2) var(--s4);
-  border: 1px solid var(--sage-btn);
+  border: 1px solid var(--accent-btn);
   border-radius: var(--radius);
-  background: var(--sage-btn);
+  background: var(--accent-btn);
   color: var(--icon-white);
   font: 600 0.875rem / 1.35 var(--font-sans);
   text-align: center;
@@ -26,8 +26,8 @@
 
 .app-button:hover,
 .window-malak li a:hover {
-  border-color: var(--sage-btn-hover);
-  background: var(--sage-btn-hover);
+  border-color: var(--accent-btn-hover);
+  background: var(--accent-btn-hover);
   color: var(--icon-white);
 }
 
@@ -53,7 +53,7 @@
   gap: var(--s1) var(--s3);
   margin: 0 0 var(--s4);
   padding: var(--s2) var(--s4);
-  border-bottom: 3px solid var(--sage);
+  border-bottom: 3px solid var(--accent);
   border-radius: var(--radius);
   background: var(--paper-deep);
 }
@@ -94,7 +94,7 @@
 .app-card {
   padding: var(--s4);
   border: 1px solid var(--rule);
-  border-left: 4px solid var(--sage);
+  border-left: 4px solid var(--accent);
   border-radius: var(--radius);
   background: var(--paper);
 }
@@ -177,11 +177,11 @@
 
 .setting-option input {
   margin: 0;
-  accent-color: var(--sage-btn);
+  accent-color: var(--accent-btn);
 }
 
 .setting-option:has(input:checked) {
-  border-color: var(--sage-btn);
+  border-color: var(--accent-btn);
   background: var(--paper-deep);
   font-weight: 600;
 }
@@ -298,7 +298,7 @@
 .bar-fill {
   display: block;
   height: 100%;
-  background: var(--sage);
+  background: var(--accent);
 }
 
 @media (min-width: 1001px) {
