@@ -1899,10 +1899,17 @@ test.describe("desktop polish", () => {
   }) => {
     await gotoReady(page, "/blog?view=desktop");
     const found = await page.evaluate(async () => {
-      const pagefind = await import(
-        /* @vite-ignore */ new URL("/pagefind/pagefind.js", location.origin)
-          .href
-      );
+      type Hit = {
+        url: string;
+        excerpt: string;
+        meta: { title: string };
+      };
+      type Found = { results: { data: () => Promise<Hit> }[] };
+      const pagefind: { search: (query: string | null) => Promise<Found> } =
+        await import(
+          /* @vite-ignore */ new URL("/pagefind/pagefind.js", location.origin)
+            .href
+        );
       const everything = await pagefind.search(null);
       const hit = await pagefind.search("crossbowmen");
       const data = await Promise.all(hit.results.map((r) => r.data()));
@@ -1942,6 +1949,21 @@ test.describe("phone polish", () => {
     hasTouch: true,
     isMobile: true,
     viewport: { width: 390, height: 844 },
+  });
+
+  test("wrapped petal rows hang under their description", async ({ page }) => {
+    await gotoReady(page, "/?view=desktop");
+    await openProgram(page, "Terminal");
+    await page.locator("#term-input").fill("petal list");
+    await page.locator("#term-input").press("Enter");
+    const row = page.locator(".term-log p.t-hang").first();
+    await expect(row).toBeVisible();
+    const indent = await row.evaluate((item) => {
+      const style = getComputedStyle(item);
+      return [style.paddingLeft, style.textIndent];
+    });
+    expect(Number.parseFloat(indent[0])).toBeGreaterThan(0);
+    expect(Number.parseFloat(indent[1])).toBe(-Number.parseFloat(indent[0]));
   });
 
   test("the open Menu locks the page behind it and keeps the scroll position", async ({
