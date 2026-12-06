@@ -1,5 +1,6 @@
 html {
   background: var(--desktop);
+  scroll-padding-bottom: calc(var(--panel-height) + var(--s4));
   transition: none;
 }
 
@@ -36,7 +37,11 @@ body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--s1);
+}
+
+.desktop-icon svg {
+  width: 40px;
+  height: 40px;
 }
 
 .desktop-icon {
@@ -45,8 +50,8 @@ body {
   align-items: center;
   justify-content: flex-start;
   gap: var(--s1);
-  min-height: 84px;
-  padding: var(--s2) var(--s1);
+  min-height: 76px;
+  padding: var(--s1);
   border: 0;
   border-radius: var(--radius);
   background: none;
@@ -65,7 +70,10 @@ body {
 
 .desktop-workspace {
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: calc(100svh - var(--panel-height) - var(--s12));
 }
 
 .desktop-home {
@@ -105,7 +113,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   box-shadow: 0 10px 28px color-mix(in srgb, var(--shadow) 40%, transparent);
-  scroll-margin-top: var(--s4);
+  scroll-margin: var(--s4) 0 calc(var(--panel-height) + var(--s4));
 }
 
 .os-window[hidden] {
@@ -268,12 +276,16 @@ body {
   color: var(--ink-soft);
 }
 
+.desktop-workspace > main {
+  margin-bottom: var(--s8);
+}
+
 .site-footer {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--s3);
-  margin-top: var(--s8);
+  margin-top: auto;
   color: var(--icon-white);
   font: 400 0.8125rem / 1.5 var(--font-sans);
 }
@@ -293,6 +305,7 @@ body {
 /* Panel: the dark bar along the bottom edge. */
 .os-panel {
   position: fixed;
+  box-sizing: border-box;
   right: 0;
   bottom: 0;
   left: 0;
@@ -590,6 +603,21 @@ body button {
   overflow: auto;
 }
 
+.window-files {
+  top: calc(var(--s12) + var(--s6));
+  left: max(var(--s4), calc(50% - 296px));
+}
+
+.window-invaders {
+  top: calc(var(--s12) + var(--s12));
+  left: max(var(--s4), calc(50% - 272px));
+}
+
+.window-music {
+  top: calc(var(--s12) + var(--s12) + var(--s6));
+  left: max(var(--s4), calc(50% - 248px));
+}
+
 .os-window.is-program.is-active {
   z-index: calc(var(--z-program) + 1);
 }
@@ -713,6 +741,10 @@ html[data-view="plain"] {
   white-space: normal;
 }
 
+[data-view="plain"] .window-info {
+  padding-left: 0;
+}
+
 [data-view="plain"] .site-footer,
 [data-view="plain"] .site-footer a {
   color: var(--ink);
@@ -728,7 +760,7 @@ html[data-view="plain"] {
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
-  font: 600 0.75rem / 1 var(--font-sans);
+  font: 600 0.8125rem / 1 var(--font-sans);
   vertical-align: baseline;
   cursor: pointer;
 }
@@ -853,6 +885,7 @@ body .astro-code span {
 
   .os-menu {
     right: 0;
+    bottom: calc(var(--panel-height) + env(safe-area-inset-bottom));
     left: 0;
     width: auto;
     max-height: calc(100svh - var(--panel-height) - var(--s8));
@@ -875,8 +908,24 @@ body .astro-code span {
   }
 
   .menu-place {
-    width: 44px;
+    grid-auto-flow: column;
+    gap: var(--s2);
+    width: auto;
     height: 44px;
+    padding: 0 var(--s3);
+  }
+
+  .menu-place span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .desktop-posts a {
+    display: inline-block;
+    padding-block: var(--s2);
   }
 
   .menu-categories {
@@ -943,5 +992,11 @@ body .astro-code span {
   .site-footer,
   .site-footer a {
     color: var(--ink);
+  }
+}
+
+@media (max-width: 400px) {
+  .clock-date {
+    display: none;
   }
 }

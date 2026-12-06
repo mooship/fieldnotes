@@ -24,7 +24,7 @@ main h2 {
 .meta-label {
   display: block;
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: var(--letter-spacing-meta);
   text-transform: uppercase;
@@ -35,7 +35,7 @@ main h2 {
 .nav-link {
   display: inline-block;
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: var(--letter-spacing-meta);
   text-transform: uppercase;

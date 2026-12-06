@@ -51,7 +51,7 @@ test("keyboard users can close and reopen a window and focus returns to the open
   await expect(helloIcon).toBeFocused();
 
   await helloIcon.press("Enter");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/(\?view=desktop)?$/);
   await expect(about).toBeVisible();
   await expect(about).toBeFocused();
   await expect(aboutButton).toHaveAttribute("aria-pressed", "true");
@@ -128,9 +128,11 @@ test("desktop puts About me on top above two columns, keeps icons clear and the 
           const windows = ids.map((id) =>
             document.querySelector(`#${id}`)!.getBoundingClientRect()
           );
-          const controls = [...document.querySelectorAll("[data-close]")].map(
-            (item) => item.getBoundingClientRect()
-          );
+          const controls = [
+            ...document.querySelectorAll(
+              "[data-window]:not(.is-program) [data-close]"
+            ),
+          ].map((item) => item.getBoundingClientRect());
           return {
             noHorizontalOverflow:
               document.documentElement.scrollWidth <= innerWidth,
@@ -177,9 +179,9 @@ test("desktop puts About me on top above two columns, keeps icons clear and the 
         const footer = document
           .querySelector(".site-footer")!
           .getBoundingClientRect();
-        const windows = [...document.querySelectorAll("[data-window]")].map(
-          (item) => item.getBoundingClientRect()
-        );
+        const windows = [
+          ...document.querySelectorAll("[data-window]:not(.is-program)"),
+        ].map((item) => item.getBoundingClientRect());
         return (
           panel.height > 0 &&
           footer.bottom <= panel.top &&
@@ -270,7 +272,9 @@ test("intermediate desktop width keeps windows inside the workspace", async ({
           .getBoundingClientRect();
         return (
           document.documentElement.scrollWidth <= innerWidth &&
-          [...document.querySelectorAll("[data-window]")].every((item) => {
+          [
+            ...document.querySelectorAll("[data-window]:not(.is-program)"),
+          ].every((item) => {
             const bounds = item.getBoundingClientRect();
             return (
               bounds.left >= workspace.left &&
@@ -505,7 +509,7 @@ test("an app in the Menu opens its window in place and closes the Menu", async (
 
   await menuButton.click();
   await menu.getByRole("link", { name: /^Projects/ }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/(\?view=desktop)?$/);
   await expect(menu).toBeHidden();
   await expect(projects).toBeVisible();
   await expect(projects).toBeFocused();
@@ -574,7 +578,9 @@ test("plain view persists through navigation, stacks sections without chrome and
         const visible = (selector: string) =>
           getComputedStyle(document.querySelector(selector)!).display !==
           "none";
-        const panels = [...document.querySelectorAll("[data-window]")];
+        const panels = [
+          ...document.querySelectorAll("[data-window]:not(.is-program)"),
+        ];
         const rects = panels.map((item) => item.getBoundingClientRect());
         return (
           visible(".plain-nav") &&
@@ -640,12 +646,14 @@ test("phone windows stack without overflow and keep 44px touch targets", async (
     .poll(() =>
       page.evaluate(() => {
         const { document, innerWidth, getComputedStyle } = globalThis;
-        const panels = [...document.querySelectorAll("[data-window]")].map(
-          (item) => item.getBoundingClientRect()
-        );
-        const closes = [...document.querySelectorAll("[data-close]")].map(
-          (item) => item.getBoundingClientRect()
-        );
+        const panels = [
+          ...document.querySelectorAll("[data-window]:not(.is-program)"),
+        ].map((item) => item.getBoundingClientRect());
+        const closes = [
+          ...document.querySelectorAll(
+            "[data-window]:not(.is-program) [data-close]"
+          ),
+        ].map((item) => item.getBoundingClientRect());
         const hidden = (selector: string) =>
           [...document.querySelectorAll(selector)].every(
             (item) => getComputedStyle(item).display === "none"
@@ -806,7 +814,9 @@ test("print media exposes closed windows in static flow and hides interactive ch
     .poll(() =>
       page.evaluate(() => {
         const { document, getComputedStyle } = globalThis;
-        const panels = [...document.querySelectorAll("[data-window]")];
+        const panels = [
+          ...document.querySelectorAll("[data-window]:not(.is-program)"),
+        ];
         const noPrint = [...document.querySelectorAll(".no-print")];
         return (
           panels.every((item) => {
@@ -1093,3 +1103,130 @@ for (const width of [320, 1280]) {
     expect(results.violations).toEqual([]);
   });
 }
+
+async function openProgram(page: Page, name: string) {
+  const { menu, menuButton } = shell(page);
+  await menuButton.click();
+  await expect(menu).toBeVisible();
+  await menu.getByRole("button", { name: new RegExp(`^${name}`) }).click();
+  await expect(menu).toBeHidden();
+  await expect(windowByTitle(page, name)).toBeVisible();
+}
+
+test("programs stay out of the home page until they are opened", async ({
+  page,
+}) => {
+  const scripts: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("programs")) {
+      scripts.push(request.url());
+    }
+  });
+  await gotoReady(page, "/?view=desktop");
+  await page.waitForTimeout(500);
+  expect(scripts).toEqual([]);
+  await openProgram(page, "Terminal");
+  await expect.poll(() => scripts.length).toBeGreaterThan(0);
+});
+
+test("the Terminal runs commands and takes focus", async ({ page }) => {
+  await gotoReady(page, "/?view=desktop");
+  await openProgram(page, "Terminal");
+  const input = page.getByRole("textbox", { name: "Command" });
+  await expect(input).toBeFocused();
+  await input.fill("help");
+  await input.press("Enter");
+  await expect(
+    page.getByRole("log", { name: "Terminal output" })
+  ).toContainText("help");
+  await input.fill("open files");
+  await input.press("Enter");
+  await expect(windowByTitle(page, "Files")).toBeVisible();
+});
+
+test("Files sorts the posts", async ({ page }) => {
+  await gotoReady(page, "/?view=desktop");
+  await openProgram(page, "Files");
+  const files = windowByTitle(page, "Files");
+  await files.getByRole("button", { name: "Name", exact: true }).click();
+  await expect(
+    files.getByRole("button", { name: "Name", exact: true })
+  ).toHaveAttribute("aria-pressed", "true");
+  const names = await files
+    .locator("[data-files] li")
+    .evaluateAll((rows) =>
+      rows.map((row) => (row as HTMLElement).dataset.name ?? "")
+    );
+  expect(names).toEqual([...names].sort());
+});
+
+test("Invaders starts and Music plays and stops", async ({ page }) => {
+  await gotoReady(page, "/?view=desktop");
+  await openProgram(page, "Invaders");
+  const game = windowByTitle(page, "Invaders");
+  await game.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(game.locator("[data-game-text]")).not.toBeEmpty();
+  await game.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(game.getByRole("status")).toContainText("Paused");
+  await openProgram(page, "Music");
+  const music = windowByTitle(page, "Music");
+  await music.getByRole("button", { name: "Standby" }).click();
+  await expect(music.getByRole("status")).toContainText("Now playing");
+  await music.getByRole("button", { name: "Stop", exact: true }).click();
+  await expect(music.getByRole("status")).toContainText("Stopped");
+});
+
+test("closing a program from the Menu returns focus to the Menu button", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  await openProgram(page, "Files");
+  await windowByTitle(page, "Files")
+    .getByRole("button", { name: "Close Files" })
+    .click();
+  await expect(shell(page).menuButton).toBeFocused();
+});
+
+test("programs are hidden in plain view and on print", async ({ page }) => {
+  await gotoReady(page, "/?view=plain");
+  await expect(page.locator("#window-terminal")).toBeHidden();
+  await expect(page.locator("#window-invaders")).toBeHidden();
+  await gotoReady(page, "/?view=desktop");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("#window-music")).toBeHidden();
+});
+
+test("the sound toggle is off by default and remembers its choice", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const toggle = shell(page).panel.getByRole("button", { name: "Sound" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(
+    shell(page).panel.getByRole("button", { name: "Sound" })
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a focused control is never hidden behind the panel", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await gotoReady(page, "/?view=desktop");
+  for (let index = 0; index < 60; index += 1) {
+    await page.keyboard.press("Tab");
+    const clear = await page.evaluate(() => {
+      const { document } = globalThis;
+      const active = document.activeElement as HTMLElement | null;
+      const panel = document.querySelector("footer.os-panel");
+      if (!active || active === document.body || panel?.contains(active)) {
+        return true;
+      }
+      const box = active.getBoundingClientRect();
+      return (
+        box.height === 0 || box.bottom <= panel!.getBoundingClientRect().top
+      );
+    });
+    expect(clear).toBe(true);
+  }
+});

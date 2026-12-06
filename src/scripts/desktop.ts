@@ -169,10 +169,20 @@ function initialiseDesktop() {
     announce(`${titleOf(item)} closed`);
     if (returnFocus) {
       const opener = openers.get(item);
-      const fallback = document.querySelector<HTMLElement>(
-        ".desktop-icon:not([hidden])"
-      );
-      const target = opener?.isConnected ? opener : fallback;
+      const visible = (element: HTMLElement | undefined) =>
+        element?.isConnected && element.getClientRects().length > 0
+          ? element
+          : undefined;
+      const icon = opener?.dataset.app
+        ? document.querySelector<HTMLElement>(
+            `.desktop-icon[data-app="${CSS.escape(opener.dataset.app)}"]`
+          )
+        : null;
+      const target = opener
+        ? (visible(opener) ?? visible(icon ?? undefined) ?? menuToggle)
+        : visible(
+            document.querySelector<HTMLElement>(".desktop-icon") ?? undefined
+          );
       (target ?? menuToggle)?.focus();
     }
   }
@@ -242,7 +252,7 @@ function initialiseDesktop() {
       setMenu(false, false);
       openWindow(target, launcher);
     },
-    { signal }
+    { signal, capture: true }
   );
 
   function setMenu(open: boolean, returnFocus = true) {
@@ -371,10 +381,12 @@ function initialiseDesktop() {
   );
 
   const clock = document.querySelector<HTMLTimeElement>("[data-clock]");
-  const formatter = new Intl.DateTimeFormat("en-ZA", {
+  const dateFormatter = new Intl.DateTimeFormat("en-ZA", {
     weekday: "short",
     day: "numeric",
     month: "short",
+  });
+  const timeFormatter = new Intl.DateTimeFormat("en-ZA", {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -383,7 +395,10 @@ function initialiseDesktop() {
     if (clock) {
       const now = new Date();
       clock.dateTime = now.toISOString();
-      clock.textContent = formatter.format(now);
+      const date = document.createElement("span");
+      date.className = "clock-date";
+      date.textContent = `${dateFormatter.format(now)} `;
+      clock.replaceChildren(date, timeFormatter.format(now));
     }
   }
   tick();

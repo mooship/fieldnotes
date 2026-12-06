@@ -65,7 +65,7 @@ const R = null;
 /** Original loops written for this site. */
 export const TRACKS: Track[] = [
   {
-    title: "Codec Standby",
+    title: "Standby",
     bpm: 72,
     voices: [
       {

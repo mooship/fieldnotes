@@ -3,14 +3,10 @@ import Layout from "../layouts/Layout.astro";
 import { SITE_TITLE } from "../lib/blog";
 ---
 
-<Layout title={`Page not found · ${SITE_TITLE}`} robots="noindex">
+<Layout title={`Page not found · ${SITE_TITLE}`} robots="noindex" windowLabel="Not found">
   <div class="page">
     <h1 class="page-title">404</h1>
-    <p class="c64">
-      ?FILE NOT FOUND ERROR
-      <br />
-      READY.
-    </p>
+    <p>Nothing lives at this address.</p>
     <p data-role="404-message" hidden></p>
     <nav class="links" aria-label="Suggested pages">
       <ul>
