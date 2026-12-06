@@ -1894,6 +1894,26 @@ test.describe("desktop polish", () => {
     await expect(page.locator(".pf-key")).toHaveCount(0);
   });
 
+  test("search finds a post by the last word of a paragraph", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/blog?view=desktop");
+    const found = await page.evaluate(async () => {
+      interface Hit {
+        data(): Promise<{ url: string; excerpt: string }>;
+      }
+      const url = "/pagefind/pagefind.js";
+      const pagefind = (await import(/* @vite-ignore */ url)) as {
+        search(term: string): Promise<{ results: Hit[] }>;
+      };
+      const search = await pagefind.search("trade");
+      return Promise.all(search.results.map((hit) => hit.data()));
+    });
+    const post = found.find((hit) => hit.url.includes("remark-smartypants"));
+    expect(post).toBeDefined();
+    expect(post?.excerpt).toMatch(/<mark>trade\.?<\/mark>/);
+  });
+
   test("the blog search box uses the site's rounded font", async ({ page }) => {
     await gotoReady(page, "/blog?view=desktop");
     const input = page.locator("pagefind-searchbox input").first();
