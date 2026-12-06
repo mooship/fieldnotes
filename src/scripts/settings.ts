@@ -1,8 +1,5 @@
 import {
-  ACCENTS,
   type Appearance,
-  accentTokens,
-  fontScale,
   readAppearance,
   type StorageLike,
 } from "../lib/settings";
@@ -26,22 +23,18 @@ export function appearanceStorage(): StorageLike | undefined {
   }
 }
 
-/** Sets the accent tokens, the root font size and the motion flag on `<html>`. */
+/**
+Sets the accent, text size and motion attributes on `<html>`; tokens.css holds
+the values. The same attributes are set before first paint by
+`appearance-early.js`: this covers a choice made in Settings and a soft
+navigation, which replaces the root attributes.
+*/
 export function applyAppearance(
   appearance: Appearance = readAppearance(appearanceStorage())
 ) {
   const root = document.documentElement;
-  const tokens = accentTokens(appearance.accent);
-  for (const name of Object.keys(ACCENTS[0].tokens)) {
-    if (appearance.accent === ACCENTS[0].id) {
-      root.style.removeProperty(name);
-    } else {
-      root.style.setProperty(name, tokens[name]);
-    }
-  }
-  root.style.fontSize =
-    appearance.textSize === "default" ? "" : fontScale(appearance.textSize);
   root.dataset.accent = appearance.accent;
+  root.dataset.textSize = appearance.textSize;
   root.dataset.motion = appearance.motion;
 }
 

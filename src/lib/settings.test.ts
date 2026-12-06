@@ -1,12 +1,9 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { contrastRatio } from "./contrast";
 import {
   ACCENTS,
-  type AccentId,
-  accentTokens,
   DEFAULT_APPEARANCE,
-  fontScale,
   MOTIONS,
   parseAccent,
   parseMotion,
@@ -17,13 +14,25 @@ import {
   type StorageLike,
   saveChoice,
   TEXT_SIZES,
-  type TextSizeId,
 } from "./settings";
 
 const PAPER = "#f6f2ea";
 const PANEL = "#2a2622";
 const PAPER_DEEP = "#e9e3d7";
 const WHITE = "#ffffff";
+
+/** The declarations of the one rule with this exact selector. */
+function cssBlock(css: string, selector: string): Record<string, string> {
+  const start = css.indexOf(`${selector} {`);
+  expect(start).toBeGreaterThanOrEqual(0);
+  const body = css.slice(css.indexOf("{", start) + 1, css.indexOf("}", start));
+  return Object.fromEntries(
+    body
+      .split(";")
+      .map((line) => line.split(":").map((part) => part.trim()))
+      .filter((pair) => pair.length === 2)
+  );
+}
 
 function fakeStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -112,10 +121,24 @@ describe("ACCENTS", () => {
     }
   });
 
-  it("keeps the default accent equal to the values in tokens.css", () => {
+  it("keeps every accent equal to its block in tokens.css", () => {
     const css = readFileSync("src/styles/tokens.css", "utf8");
     for (const [name, value] of Object.entries(ACCENTS[0].tokens)) {
       expect(css).toContain(`${name}: ${value};`);
+    }
+    for (const accent of ACCENTS.slice(1)) {
+      expect(cssBlock(css, `html[data-accent="${accent.id}"]`)).toEqual(
+        accent.tokens
+      );
+    }
+  });
+
+  it("keeps every text size equal to its block in tokens.css", () => {
+    const css = readFileSync("src/styles/tokens.css", "utf8");
+    for (const size of TEXT_SIZES.slice(1)) {
+      expect(cssBlock(css, `html[data-text-size="${size.id}"]`)).toEqual({
+        "font-size": size.scale,
+      });
     }
   });
 
@@ -190,25 +213,6 @@ describe("parsers", () => {
   });
 });
 
-describe("accentTokens and fontScale", () => {
-  it("returns the tokens of one accent", () => {
-    expect(accentTokens("clay")["--accent-btn"]).toBe(
-      ACCENTS[2].tokens["--accent-btn"]
-    );
-  });
-
-  it("falls back to Fern and the default size for an unknown id", () => {
-    expect(accentTokens("nope" as AccentId)).toEqual(ACCENTS[0].tokens);
-    expect(fontScale("nope" as TextSizeId)).toBe("100%");
-  });
-
-  it("scales the root font size, never below the default", () => {
-    expect(fontScale("default")).toBe("100%");
-    expect(fontScale("large")).toBe("112.5%");
-    expect(fontScale("larger")).toBe("125%");
-  });
-});
-
 describe("readAppearance", () => {
   it("returns the defaults for empty storage", () => {
     expect(readAppearance(fakeStorage())).toEqual(DEFAULT_APPEARANCE);
@@ -264,5 +268,61 @@ describe("saveChoice and resetAppearance", () => {
     expect(() => saveChoice(blockedStorage, "accent", "clay")).not.toThrow();
     expect(() => resetAppearance(undefined)).not.toThrow();
     expect(() => resetAppearance(blockedStorage)).not.toThrow();
+  });
+});
+
+describe("early appearance script", () => {
+  const source = readFileSync("src/scripts/appearance-early.js", "utf8");
+  const run = () => new Function(source)();
+  const root = document.documentElement;
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+    for (const name of ["accent", "textSize", "motion"]) {
+      delete root.dataset[name];
+    }
+  });
+
+  it("uses the same ids, keys and defaults as settings.ts", () => {
+    const ids = (list: readonly { id: string }[]) =>
+      JSON.stringify(list.map((option) => option.id)).replaceAll(",", ", ");
+    expect(source).toContain(ids(ACCENTS));
+    expect(source).toContain(ids(TEXT_SIZES));
+    expect(source).toContain(ids(MOTIONS));
+    for (const key of Object.values(STORAGE_KEYS)) {
+      expect(source).toContain(`"${key}"`);
+    }
+    expect(source).toContain(`"${DEFAULT_APPEARANCE.accent}"`);
+    expect(source).toContain(`"${DEFAULT_APPEARANCE.textSize}"`);
+    expect(source).toContain(`"${DEFAULT_APPEARANCE.motion}"`);
+  });
+
+  it("applies saved choices to the root", () => {
+    localStorage.setItem(STORAGE_KEYS.accent, "rowan");
+    localStorage.setItem(STORAGE_KEYS.textSize, "large");
+    localStorage.setItem(STORAGE_KEYS.motion, "reduce");
+    run();
+    expect(root.dataset.accent).toBe("rowan");
+    expect(root.dataset.textSize).toBe("large");
+    expect(root.dataset.motion).toBe("reduce");
+  });
+
+  it("falls back to the defaults for nothing, junk or legacy ids", () => {
+    run();
+    expect(root.dataset.accent).toBe("fern");
+    localStorage.setItem(STORAGE_KEYS.accent, "petrol");
+    localStorage.setItem(STORAGE_KEYS.textSize, "huge");
+    localStorage.setItem(STORAGE_KEYS.motion, "none");
+    run();
+    expect(root.dataset.accent).toBe("fern");
+    expect(root.dataset.textSize).toBe("default");
+    expect(root.dataset.motion).toBe("system");
+  });
+
+  it("does not throw when storage is blocked", () => {
+    vi.stubGlobal("localStorage", blockedStorage);
+    expect(run).not.toThrow();
+    expect(root.dataset.accent).toBeUndefined();
   });
 });

@@ -6,8 +6,9 @@ export interface StorageLike {
 }
 
 /**
-The custom properties an accent changes. The values for Fern, the default, are the
-ones in `tokens.css`; a test keeps the two in step. Every pair meets the
+The custom properties an accent changes. `tokens.css` carries the same values
+(Fern in `:root`, the others under `html[data-accent]`); a test keeps the two
+in step. Every pair meets the
 contrast ratios listed in `tokens.css` (checked in `settings.test.ts`).
 */
 export const ACCENTS = [
@@ -87,6 +88,7 @@ export const TEXT_SIZES = [
   { id: "default", name: "Default", scale: "100%" },
   { id: "large", name: "Large", scale: "112.5%" },
   { id: "larger", name: "Larger", scale: "125%" },
+  // The scale is the root font size as a percentage, so a browser default still counts. tokens.css holds it.
 ] as const;
 
 export const MOTIONS = [
@@ -135,17 +137,6 @@ export function parseTextSize(raw: string | null): TextSizeId {
 
 export function parseMotion(raw: string | null): MotionId {
   return choose(MOTIONS, raw, DEFAULT_APPEARANCE.motion);
-}
-
-export function accentTokens(id: AccentId): Record<string, string> {
-  return {
-    ...(ACCENTS.find((accent) => accent.id === id) ?? ACCENTS[0]).tokens,
-  };
-}
-
-/** The root font size for a text size, as a percentage so a browser default still counts. */
-export function fontScale(id: TextSizeId): string {
-  return (TEXT_SIZES.find((size) => size.id === id) ?? TEXT_SIZES[0]).scale;
 }
 
 /** Saved choices, or the defaults when storage is missing, blocked or holds junk. */

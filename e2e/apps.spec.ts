@@ -167,11 +167,7 @@ test("Settings choices persist across a reload and Reset restores the defaults",
   await expect(html).toHaveAttribute("data-accent", "clay");
   await expect(html).toHaveAttribute("data-motion", "reduce");
   await expect(html).toHaveCSS("font-size", "20px");
-  await expect(
-    page.evaluate(() =>
-      globalThis.document.documentElement.style.getPropertyValue("--accent-btn")
-    )
-  ).resolves.toBe("#9b4a27");
+  expect(await accentButton(page)).toBe("#9b4a27");
   expect(
     await page.evaluate(() => ({
       accent: localStorage.getItem("timothybrits-accent"),
@@ -258,6 +254,71 @@ test("a visitor with Rain stored keeps blue", async ({ page }) => {
   await gotoReady(page);
   await expect(page.locator("html")).toHaveAttribute("data-accent", "rain");
   expect(await accentButton(page)).toBe("#3c5da6");
+});
+
+test("a stored accent and text size are applied before first paint and before the page-load scripts", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("timothybrits-accent", "rowan");
+    localStorage.setItem("timothybrits-text-size", "large");
+    localStorage.setItem("timothybrits-motion", "reduce");
+    const snap = () => {
+      const root = globalThis.document.documentElement;
+      const style = getComputedStyle(root);
+      return {
+        accent: root.dataset.accent,
+        motion: root.dataset.motion,
+        button: style.getPropertyValue("--accent-btn").trim(),
+        fontSize: style.fontSize,
+      };
+    };
+    const seen: Record<string, ReturnType<typeof snap>> = {};
+    Object.assign(globalThis, { seen });
+    globalThis.document.addEventListener("DOMContentLoaded", () => {
+      seen.contentLoaded = snap();
+    });
+    globalThis.document.addEventListener("astro:page-load", () => {
+      seen.firstPageLoad ??= snap();
+    });
+    globalThis.document.addEventListener("astro:after-swap", () => {
+      queueMicrotask(() => {
+        seen.afterSwap = snap();
+      });
+    });
+  });
+  await gotoReady(page);
+  const expected = {
+    accent: "rowan",
+    motion: "reduce",
+    button: "#a62b52",
+    fontSize: "18px",
+  };
+  const read = () =>
+    page.evaluate(
+      () => (globalThis as unknown as { seen: Record<string, unknown> }).seen
+    );
+  const hard = await read();
+  expect(hard.contentLoaded).toEqual(expected);
+  expect(hard.firstPageLoad).toEqual(expected);
+  await shell(page)
+    .icons.getByRole("link", { name: "Now", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/now$/);
+  expect((await read()).afterSwap).toEqual(expected);
+});
+
+test("storage that throws never blocks rendering", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(globalThis, "localStorage", {
+      get() {
+        throw new Error("blocked");
+      },
+    });
+  });
+  await gotoReady(page);
+  expect(await accentButton(page)).toBe("#3a7227");
+  await expect(page.locator("main")).toBeVisible();
 });
 
 test("choosing Rowan survives a reload and a soft navigation", async ({

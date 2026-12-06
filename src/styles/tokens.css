@@ -72,6 +72,59 @@
   --z-skip-link: 9999;
 }
 
+/* Saved appearance. src/scripts/appearance-early.js sets these attributes on the root before first paint. Fern is the :root set above; a test keeps each block here equal to src/lib/settings.ts. */
+html[data-accent="rain"] {
+  --accent: #5b7fc4;
+  --accent-text: #a3bdf2;
+  --accent-btn: #3c5da6;
+  --accent-btn-hover: #2f4b8a;
+  --link: #2b4a8c;
+  --link-hover: #1d3466;
+  --signal: #3a5ca3;
+  --icon-accent-light: #b9cdf5;
+}
+
+html[data-accent="clay"] {
+  --accent: #b86a42;
+  --accent-text: #eba98a;
+  --accent-btn: #9b4a27;
+  --accent-btn-hover: #803b1e;
+  --link: #8a3f1f;
+  --link-hover: #6b2f15;
+  --signal: #a04b27;
+  --icon-accent-light: #e6b799;
+}
+
+html[data-accent="heather"] {
+  --accent: #8e63a8;
+  --accent-text: #d2b0e6;
+  --accent-btn: #7a4a96;
+  --accent-btn-hover: #613a78;
+  --link: #69397f;
+  --link-hover: #4d2b5f;
+  --signal: #7d4d97;
+  --icon-accent-light: #dcc3ec;
+}
+
+html[data-accent="rowan"] {
+  --accent: #c2466b;
+  --accent-text: #f2a5ba;
+  --accent-btn: #a62b52;
+  --accent-btn-hover: #862141;
+  --link: #8c1f43;
+  --link-hover: #6a1733;
+  --signal: #a62b52;
+  --icon-accent-light: #f6bccb;
+}
+
+html[data-text-size="large"] {
+  font-size: 112.5%;
+}
+
+html[data-text-size="larger"] {
+  font-size: 125%;
+}
+
 /* Dig Site. Earth #b79b73 against the grid gaps (ink-soft) 3.71, covered-tile hover #c9b08b 4.70; desktop petrol on earth 4.65 and on hover 5.89; ink on earth 5.92. Digits on a dug tile (paper-deep #e9e3d7): 1 6.07, 2 5.16, 3 5.65, 4 7.63, 5 6.56, 6 5.35, 7 12.24, 8 5.43. */
 :root {
   --dig-earth: #b79b73;
