@@ -157,3 +157,63 @@ html.is-restoring .site-footer {
     display: none !important;
   }
 }
+
+/* A small dog that curls up above the clock after a minute without activity. */
+.sleeping-dog {
+  position: fixed;
+  bottom: calc(var(--panel-height) + env(safe-area-inset-bottom) - 2px);
+  z-index: var(--z-panel);
+  width: 28px;
+  height: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms;
+}
+
+.sleeping-dog.is-visible {
+  opacity: 1;
+}
+
+.sleeping-dog svg {
+  display: block;
+}
+
+.dog-fur {
+  fill: var(--icon-white);
+}
+
+.dog-ear {
+  fill: var(--icon-fold);
+}
+
+.dog-nose {
+  fill: var(--icon-dark);
+}
+
+.dog-line {
+  fill: none;
+  stroke: var(--icon-dark);
+  stroke-linecap: round;
+  stroke-width: 1;
+}
+
+.dog-tail {
+  fill: none;
+  stroke: var(--icon-white);
+  stroke-linecap: round;
+  stroke-width: 2.4;
+}
+
+.dog-z {
+  fill: none;
+  stroke: var(--sage-text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+}
+
+@media print {
+  .sleeping-dog {
+    display: none !important;
+  }
+}

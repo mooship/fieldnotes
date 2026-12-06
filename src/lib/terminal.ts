@@ -18,6 +18,7 @@ import {
   type TerminalContext,
   treeLines,
 } from "./terminal-fs";
+import { micoCommand } from "./terminal-mico";
 import { blank, type Line, plain, seg } from "./terminal-output";
 import { type ExternalTarget, petal } from "./terminal-petal";
 import { rm, type WipeAction } from "./terminal-rm";
@@ -229,6 +230,14 @@ export function runCommand(
   const cheat = CHEATS[collapsed.toLowerCase()];
   if (cheat) {
     return done(cheat.map(plain));
+  }
+  const mico = micoCommand(
+    collapsed.toLowerCase(),
+    session.history,
+    new Date(env.now).getUTCFullYear()
+  );
+  if (mico) {
+    return done(mico);
   }
   const [word, ...args] = collapsed.split(" ");
   const command = word.toLowerCase();

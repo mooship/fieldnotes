@@ -197,6 +197,16 @@ export const COMMAND_NAMES: readonly string[] = COMMANDS.flatMap((command) => [
   ...(command.aliases ?? []),
 ]);
 
+/** Words that work but stay out of help, man and typo suggestions. Tab still finishes them. */
+export const HIDDEN_COMMAND_NAMES: readonly string[] = [
+  "bed",
+  "couch",
+  "mico",
+  "pet",
+  "sit",
+  "treat",
+];
+
 export function findCommand(name: string): CommandInfo | undefined {
   return COMMANDS.find(
     (command) => command.name === name || command.aliases?.includes(name)

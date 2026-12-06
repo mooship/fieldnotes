@@ -127,3 +127,64 @@ test.describe("rm -rf", () => {
     await expect(log(page)).toContainText("those are staying");
   });
 });
+
+test.describe("Mico", () => {
+  test("mico prints the profile and the commands answer warmly", async ({
+    page,
+  }) => {
+    await openTerminal(page);
+    await run(page, "mico");
+    await expect(log(page)).toContainText("Pekingese and Maltese");
+    await expect(log(page)).toContainText(/about \d+ years old/);
+    await run(page, "pet mico");
+    await expect(log(page)).toContainText("His tail wags.");
+    await run(page, "pet mico");
+    await expect(log(page)).toContainText("He leans into it.");
+    await run(page, "sit");
+    await expect(log(page)).toContainText("couch");
+    await run(page, "good boy");
+    await expect(log(page)).toContainText("very much loved");
+  });
+
+  test("stays out of help but Tab finishes it", async ({ page }) => {
+    await openTerminal(page);
+    await run(page, "help");
+    await expect(log(page)).toContainText("Tab completes");
+    await expect(log(page)).not.toContainText("mico");
+    await input(page).fill("mi");
+    await input(page).press("Tab");
+    await expect(input(page)).toHaveValue("mico ");
+  });
+
+  test("a sleeping dog curls up after a minute of stillness and wakes on movement", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.goto("/?view=desktop");
+    await expect(html(page)).toHaveAttribute("data-view", "desktop");
+    await expect(page.locator(".sleeping-dog")).toHaveCount(0);
+    await page.clock.runFor(61_000);
+    const dog = page.locator(".sleeping-dog");
+    await expect(dog).toHaveCount(1);
+    await expect(dog).toHaveAttribute("aria-hidden", "true");
+    await expect(dog).toHaveCSS("pointer-events", "none");
+    await expect(dog).toHaveClass(/is-visible/);
+    await page.mouse.move(300, 300);
+    await expect(dog).toHaveCount(0);
+  });
+
+  test("the sleeping dog never comes in plain view or under reduced motion", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.goto("/?view=plain");
+    await expect(html(page)).toHaveAttribute("data-view", "plain");
+    await page.clock.runFor(70_000);
+    await expect(page.locator(".sleeping-dog")).toHaveCount(0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/?view=desktop");
+    await expect(html(page)).toHaveAttribute("data-view", "desktop");
+    await page.clock.runFor(70_000);
+    await expect(page.locator(".sleeping-dog")).toHaveCount(0);
+  });
+});

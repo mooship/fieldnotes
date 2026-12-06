@@ -122,6 +122,27 @@ describe("unknown commands", () => {
   });
 });
 
+describe("Mico", () => {
+  it("answers from the injected date and the session history", () => {
+    expect(text("mico")).toContain("about 7 years old");
+    expect(text("MICO")).toContain("Pekingese");
+    const pets: TerminalSession = {
+      cwd: "~",
+      history: ["pet mico", "pet mico"],
+    };
+    expect(text("pet mico", pets)).toContain("leans into it");
+    expect(text("good  boy")).toContain("best");
+  });
+
+  it("stays out of help, man and typo suggestions", () => {
+    for (const word of ["mico", "pet mico", "couch", "treat"]) {
+      expect(text("help")).not.toContain(word);
+    }
+    expect(text("man mico")).toContain("No manual entry");
+    expect(text("mic")).not.toContain("mico");
+  });
+});
+
 describe("petal", () => {
   it("runs through the command table and passes the action on", () => {
     expect(text("petal list")).toContain("mapcairn/projects");

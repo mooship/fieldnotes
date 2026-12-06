@@ -97,6 +97,15 @@ describe("complete arguments", () => {
     expect(complete("petal install no", "~", root).options).toEqual([]);
   });
 
+  it("completes the hidden words and pet's one argument", () => {
+    expect(complete("mi", "~", root).value).toBe("mico ");
+    expect(complete("cou", "~", root).value).toBe("couch ");
+    expect(complete("pet m", "~", root).value).toBe("pet mico");
+    expect(complete("pet ", "~", root).value).toBe("pet mico");
+    expect(complete("pet x", "~", root).value).toBe("pet x");
+    expect(complete("pet mico ", "~", root).value).toBe("pet mico ");
+  });
+
   it("does not guess for other commands or a missing folder", () => {
     expect(complete("echo he", "~", root)).toEqual({
       value: "echo he",

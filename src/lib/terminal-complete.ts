@@ -1,4 +1,4 @@
-import { COMMAND_NAMES } from "./terminal-commands";
+import { COMMAND_NAMES, HIDDEN_COMMAND_NAMES } from "./terminal-commands";
 import {
   displayName,
   type FsNode,
@@ -86,7 +86,9 @@ export function complete(
   const trailing = /\s$/.test(input);
   const tokens = input.trim().split(/\s+/);
   if (tokens.length === 1 && !trailing) {
-    const matches = COMMAND_NAMES.filter((name) => name.startsWith(tokens[0]));
+    const matches = [...COMMAND_NAMES, ...HIDDEN_COMMAND_NAMES].filter((name) =>
+      name.startsWith(tokens[0])
+    );
     return finish(input, "", matches, " ");
   }
   const command = tokens[0].toLowerCase();
@@ -106,6 +108,14 @@ export function complete(
       head,
       PETAL_SUBCOMMANDS.filter((word) => word.startsWith(current)),
       " "
+    );
+  }
+  if (command === "pet" && tokens.length === (trailing ? 1 : 2)) {
+    return finish(
+      input,
+      head,
+      ["mico"].filter((word) => word.startsWith(current)),
+      ""
     );
   }
   if (command === "man" || command === "help") {
