@@ -29,7 +29,7 @@ describe("countApps", () => {
       name: "A",
       blurb: "",
       category: "pages",
-      icon: "face",
+      icon: "dino",
       href: "/",
     },
     {
@@ -37,7 +37,7 @@ describe("countApps", () => {
       name: "B",
       blurb: "",
       category: "pages",
-      icon: "face",
+      icon: "dino",
       href: "/",
       window: "b",
     },
@@ -46,7 +46,7 @@ describe("countApps", () => {
       name: "C",
       blurb: "",
       category: "pages",
-      icon: "face",
+      icon: "dino",
       href: "/now",
     },
     {
