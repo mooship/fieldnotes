@@ -1,0 +1,159 @@
+/* Small touches on top of the desktop: the pretend deletion, wallpaper moods and ripples, the sleeping dog and the notification bell. */
+
+/* The pretend deletion. Everything here is a class on the root or a short-lived element, so nothing real changes. */
+.os-panel {
+  transition: background-color 600ms;
+}
+
+.os-panel > * {
+  transition: opacity 600ms;
+}
+
+html.is-crumbling .os-panel {
+  background: var(--shadow);
+}
+
+html.is-crumbling .os-panel > * {
+  opacity: 0.15;
+}
+
+@keyframes wipe-drop {
+  to {
+    opacity: 0;
+    transform: translateY(var(--s10)) rotate(2deg);
+  }
+}
+
+@keyframes wipe-return {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes wipe-progress {
+  to {
+    width: 100%;
+  }
+}
+
+html.is-crumbling .os-window:not(#window-terminal),
+html.is-crumbling .desktop-icon,
+html.is-crumbling .site-footer {
+  animation: wipe-drop 600ms ease-in both;
+}
+
+html.is-crumbling .desktop-icon:nth-child(6n + 2) {
+  animation-delay: 160ms;
+}
+
+html.is-crumbling .desktop-icon:nth-child(6n + 3) {
+  animation-delay: 320ms;
+}
+
+html.is-crumbling .desktop-icon:nth-child(6n + 4) {
+  animation-delay: 480ms;
+}
+
+html.is-crumbling .desktop-icon:nth-child(6n + 5) {
+  animation-delay: 640ms;
+}
+
+html.is-crumbling .desktop-icon:nth-child(6n) {
+  animation-delay: 800ms;
+}
+
+html.is-crumbling .os-window:nth-child(3n + 1) {
+  animation-delay: 900ms;
+}
+
+html.is-crumbling .os-window:nth-child(3n + 2) {
+  animation-delay: 1200ms;
+}
+
+html.is-crumbling .os-window:nth-child(3n) {
+  animation-delay: 1500ms;
+}
+
+html.is-restoring .os-window,
+html.is-restoring .desktop-icon,
+html.is-restoring .site-footer {
+  animation: wipe-return 700ms ease-out both;
+}
+
+.term-wipe {
+  display: block;
+}
+
+.wipe-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-wipe);
+  display: grid;
+  place-content: center;
+  padding: var(--s6);
+  background: var(--shadow);
+  color: var(--panel-ink);
+  font: 400 1rem / 1.5 var(--font-mono);
+  opacity: 0;
+  transition: opacity 500ms;
+}
+
+.wipe-screen[data-stage="panic"],
+.wipe-screen[data-stage="restore"] {
+  opacity: 1;
+}
+
+.wipe-screen[data-stage="recover"] {
+  transition-duration: 700ms;
+}
+
+.wipe-panic {
+  max-width: 60ch;
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wipe-panic::first-line {
+  color: var(--sage-text);
+  font-weight: 600;
+}
+
+.wipe-restore {
+  max-width: 60ch;
+  margin-top: var(--s6);
+  visibility: hidden;
+}
+
+.wipe-screen[data-stage="restore"] .wipe-restore,
+.wipe-screen[data-stage="recover"] .wipe-restore {
+  visibility: visible;
+}
+
+.wipe-restore p {
+  margin: 0 0 var(--s2);
+  color: var(--panel-ink);
+  font: inherit;
+}
+
+.wipe-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--panel-hi);
+}
+
+.wipe-bar span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--sage-text);
+  animation: wipe-progress 2s linear forwards;
+}
+
+@media print {
+  .wipe-screen {
+    display: none !important;
+  }
+}

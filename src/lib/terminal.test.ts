@@ -87,8 +87,27 @@ describe("runCommand basics", () => {
     expect(Object.keys(CHEATS).length).toBeGreaterThanOrEqual(10);
   });
 
-  it("refuses sudo", () => {
-    expect(text("sudo rm -rf /")).toContain("Nice try");
+  it("refuses sudo for anything but rm", () => {
+    expect(text("sudo ls")).toContain("Nice try");
+    expect(text("sudo")).toContain("Nice try");
+  });
+
+  it("starts the wipe for rm -rf / and its sudo form", () => {
+    expect(run("rm -rf /").action?.type).toBe("wipe");
+    const sudo = run("SUDO rm -rf /");
+    expect(sudo.action?.type).toBe("wipe");
+    expect(sudo.lines.map(lineText).join("\n")).toContain("[sudo] password");
+  });
+
+  it("only prints text under reduced motion", () => {
+    const result = run("rm -rf /", home, { reducedMotion: true });
+    expect(result.action).toBeUndefined();
+    expect(result.lines.map(lineText).join("\n")).toContain("Just kidding");
+  });
+
+  it("keeps rm for anything else tame", () => {
+    expect(text("rm pages/now.md")).toContain("Permission denied");
+    expect(text("sudo rm hello-world.md")).toContain("those are staying");
   });
 });
 

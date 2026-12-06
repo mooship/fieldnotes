@@ -20,6 +20,7 @@ import {
 } from "./terminal-fs";
 import { blank, type Line, plain, seg } from "./terminal-output";
 import { type ExternalTarget, petal } from "./terminal-petal";
+import { rm, type WipeAction } from "./terminal-rm";
 import { formatDateTime, formatDuration } from "./terminal-time";
 
 export type { TerminalContext } from "./terminal-fs";
@@ -34,6 +35,7 @@ export type TerminalAction =
       done: Line[];
     }
   | ExternalTarget
+  | WipeAction
   | Target;
 
 export type AnimateAction = Extract<TerminalAction, { type: "animate" }>;
@@ -356,10 +358,22 @@ export function runCommand(
       const result = petal(args, ctx);
       return done(result.lines, result.action);
     }
-    case "sudo":
-      return done([
-        plain("Nice try. This incident will be reported to nobody."),
-      ]);
+    case "rm":
+    case "sudo": {
+      const sudo = command === "sudo";
+      if (sudo && args[0]?.toLowerCase() !== "rm") {
+        return done([
+          plain("Nice try. This incident will be reported to nobody."),
+        ]);
+      }
+      const result = rm(sudo ? args.slice(1) : args, {
+        cwd,
+        root,
+        sudo,
+        reducedMotion: env.reducedMotion,
+      });
+      return done(result.lines, result.action);
+    }
     default: {
       const suggestion = closestCommand(command);
       return done([

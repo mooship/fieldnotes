@@ -22,6 +22,7 @@ import {
   plain,
   promptText,
 } from "../lib/terminal-output";
+import type { WipeAction } from "../lib/terminal-rm";
 import { formatDuration } from "../lib/terminal-time";
 import { audioContext } from "./audio";
 
@@ -49,6 +50,7 @@ function initialiseTerminal(signal: AbortSignal) {
   const finePointer = matchMedia("(pointer: fine)");
   let cursor = session.history.length;
   let welcomed = false;
+  let wiping = false;
   let rain: { timer: number; box: HTMLElement; done: Line[] } | undefined;
 
   const renderLine = (line: Line) => {
@@ -154,7 +156,38 @@ function initialiseTerminal(signal: AbortSignal) {
     print([plain("Type help, or use the buttons below."), blank()]);
   };
 
+  const beginWipe = async (action: WipeAction) => {
+    wiping = true;
+    const { startWipe } = await import("./wipe");
+    if (signal.aborted) {
+      wiping = false;
+      return;
+    }
+    startWipe({
+      action,
+      log,
+      renderLine,
+      announce: (text) => {
+        const status = document.querySelector("[data-desktop-status]");
+        if (status) {
+          status.textContent = text;
+        }
+      },
+      signal,
+      onDone: () => {
+        wiping = false;
+        const focused = document.activeElement;
+        if (focused === document.body || focused === input) {
+          input.focus({ preventScroll: true });
+        }
+      },
+    });
+  };
+
   const execute = (value: string) => {
+    if (wiping) {
+      return;
+    }
     stopRain();
     if (value.trim()) {
       session.history.push(value);
@@ -187,6 +220,8 @@ function initialiseTerminal(signal: AbortSignal) {
           detail: { enabled: action.enabled },
         })
       );
+    } else if (action.type === "wipe") {
+      void beginWipe(action);
     } else {
       startRain(action);
     }
