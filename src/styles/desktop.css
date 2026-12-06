@@ -269,6 +269,12 @@ body {
   border-bottom: 1px solid var(--rule);
 }
 
+.desktop-posts + a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+
 .desktop-posts time {
   display: block;
   margin-top: var(--s1);
@@ -603,17 +609,17 @@ body button {
   overflow: auto;
 }
 
-.window-files {
+.os-window.window-files {
   top: calc(var(--s12) + var(--s6));
   left: max(var(--s4), calc(50% - 296px));
 }
 
-.window-invaders {
+.os-window.window-invaders {
   top: calc(var(--s12) + var(--s12));
   left: max(var(--s4), calc(50% - 272px));
 }
 
-.window-music {
+.os-window.window-music {
   top: calc(var(--s12) + var(--s12) + var(--s6));
   left: max(var(--s4), calc(50% - 248px));
 }
@@ -923,8 +929,18 @@ body .astro-code span {
     white-space: normal;
   }
 
-  .desktop-posts a {
-    display: inline-block;
+  .desktop-posts a,
+  .desktop-posts + a,
+  .window-content .nav-link,
+  .window-content .share-btn,
+  .window-content .post-nav-link,
+  .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .window-content .post-nav-link {
     padding-block: var(--s2);
   }
 

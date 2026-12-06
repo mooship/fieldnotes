@@ -7,6 +7,7 @@ import { getBlogPosts, getPostSlug } from "../../lib/blog";
 
 const require = createRequire(import.meta.url);
 
+// Satori cannot read CSS custom properties, so these repeat tokens.css.
 const WALLPAPER = "#123f3b";
 const WHITE = "#ffffff";
 const SAGE = "#7a9a58";

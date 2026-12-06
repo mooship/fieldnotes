@@ -105,14 +105,16 @@ function initialiseDesktop() {
     if (opener) {
       openers.set(item, opener);
     }
-    const wasClosed = states.get(item) !== "open";
+    const before = states.get(item);
     states.set(item, "open");
     item.hidden = false;
     focusWindow(item);
     item.focus({ preventScroll: true });
     item.scrollIntoView({ block: "nearest" });
-    if (wasClosed) {
-      announce(`${titleOf(item)} opened`);
+    if (before !== "open") {
+      announce(
+        `${titleOf(item)} ${before === "minimised" ? "restored" : "opened"}`
+      );
     }
     item.dispatchEvent(new CustomEvent("os:open", { bubbles: true }));
   }

@@ -299,17 +299,17 @@ function initialiseMusic(signal: AbortSignal) {
     },
     { signal }
   );
-  const observer = new MutationObserver(() => {
-    if (win.hidden && playing) {
-      stop();
-      status.textContent = "Stopped.";
-    }
-  });
-  observer.observe(win, { attributes: true, attributeFilter: ["hidden"] });
-  signal.addEventListener("abort", () => {
-    observer.disconnect();
-    stop();
-  });
+  win.addEventListener(
+    "os:close",
+    () => {
+      if (playing) {
+        stop();
+        status.textContent = "Stopped.";
+      }
+    },
+    { signal }
+  );
+  signal.addEventListener("abort", stop);
 }
 
 export function initialisePrograms() {

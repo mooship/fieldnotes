@@ -1230,3 +1230,15 @@ test("a focused control is never hidden behind the panel", async ({ page }) => {
     expect(clear).toBe(true);
   }
 });
+
+test("the four programs open at distinct positions", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await gotoReady(page, "/?view=desktop");
+  const positions = new Set<string>();
+  for (const name of ["Terminal", "Files", "Invaders", "Music"]) {
+    await openProgram(page, name);
+    const box = await windowByTitle(page, name).boundingBox();
+    positions.add(`${Math.round(box!.x)},${Math.round(box!.y)}`);
+  }
+  expect(positions.size).toBe(4);
+});
