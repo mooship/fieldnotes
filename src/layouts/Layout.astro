@@ -9,6 +9,7 @@ import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import DesktopWindow from "../components/DesktopWindow.astro";
 import Icon from "../components/Icon.astro";
+import { APPS, CATEGORIES } from "../lib/apps";
 import { SITE_AUTHOR, SITE_TITLE } from "../lib/blog";
 
 /**
@@ -81,32 +82,33 @@ const jsonLd = {
       it's all just markdown and Astro components. nothing hidden
       but a couple of easter eggs. https://github.com/mooship/timothybrits
     -->
-    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-sans" preload />
     <Font cssVariable="--font-mono" />
     <meta name="viewport" content="width=device-width, viewport-fit=cover" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="robots" content={robots} />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#020b09" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#2b2b2b" />
     <link
       rel="icon"
       type="image/png"
       sizes="32x32"
-      href="/favicon-32x32.png?v=3"
+      href="/favicon-32x32.png?v=4"
     />
     <link
       rel="icon"
       type="image/png"
       sizes="16x16"
-      href="/favicon-16x16.png?v=3"
+      href="/favicon-16x16.png?v=4"
     />
-    <link rel="shortcut icon" href="/favicon.ico?v=3" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
+    <link rel="shortcut icon" href="/favicon.ico?v=4" />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
-      href="/apple-touch-icon.png?v=3"
+      href="/apple-touch-icon.png?v=4"
     />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="generator" content={Astro.generator} />
@@ -143,113 +145,48 @@ const jsonLd = {
     <a href="#main-content" class="skip-link visually-hidden no-print">
       Skip to main content
     </a>
-    <header class="os-menubar no-print">
-      <a href="/" class="os-brand">
-        <svg
-          class="os-brand-mark"
-          viewBox="0 0 16 16"
-          width="16"
-          height="16"
-          aria-hidden="true"
-        >
-          <rect class="mark-ground" width="16" height="16"></rect>
-          <path class="mark-letter" d="M3 3h10v3H10v7H6V6H3z"></path>
-        </svg>
-        {SITE_TITLE}
-      </a>
-      <span class="os-freq" aria-hidden="true">FREQ 140.85</span>
-      <nav class="os-menu" aria-label="Main">
-        <a
-          href="/blog"
-          aria-current={pathname.startsWith("/blog") ? "page" : undefined}
-        >
-          Writing
-        </a>
-        <a
-          href="/now"
-          class="menu-secondary"
-          aria-current={pathname === "/now" ? "page" : undefined}
-        >
-          Now
-        </a>
-        <a
-          href="/work"
-          aria-current={pathname === "/work" ? "page" : undefined}
-        >
-          Work
-        </a>
-        <a
-          href="/uses"
-          class="menu-secondary"
-          aria-current={pathname === "/uses" ? "page" : undefined}
-        >
-          Uses
-        </a>
-        <a
-          href="/colophon"
-          class="menu-secondary"
-          aria-current={pathname === "/colophon" ? "page" : undefined}
-        >
-          Colophon
-        </a>
-        <a href={`${pathname}?view=plain`} data-view-toggle>
-          Skip the OS
-        </a>
-      </nav>
-    </header>
+    <nav class="plain-nav no-print" aria-label="Main">
+      <a href="/" class="plain-brand">{SITE_TITLE}</a>
+      <ul>
+        {APPS.filter((app) => app.href && !app.window && app.id !== "hello").map(
+          (app) => (
+            <li>
+              <a
+                href={app.href}
+                aria-current={
+                  app.href === "/"
+                    ? undefined
+                    : pathname === app.href ||
+                        (app.href !== "/" && pathname.startsWith(`${app.href}/`))
+                      ? "page"
+                      : undefined
+                }
+              >
+                {app.name}
+              </a>
+            </li>
+          )
+        )}
+        <li>
+          <a href={`${pathname}?view=desktop`} data-view-toggle="plain" hidden>
+            Back to desktop
+          </a>
+        </li>
+      </ul>
+    </nav>
     <div class="os-desktop">
       <nav class="desktop-icons no-print" aria-label="Desktop">
-        {desktop ? (
-          <>
-            <button type="button" class="desktop-icon" data-open="welcome">
-              <Icon name="house" size={48} />
-              <span>About me</span>
-            </button>
-            <button type="button" class="desktop-icon" data-open="writing">
-              <Icon name="folder" size={48} />
-              <span>Writing</span>
-            </button>
-            <button type="button" class="desktop-icon" data-open="projects">
-              <Icon name="folder" size={48} />
-              <span>Projects</span>
-            </button>
-            <button type="button" class="desktop-icon" data-open="personal">
-              <Icon name="document" size={48} />
-              <span>Personal</span>
-            </button>
-          </>
-        ) : (
-          <>
-            <a href="/" class="desktop-icon">
-              <Icon name="house" size={48} />
-              <span>Desktop</span>
-            </a>
-            <button type="button" class="desktop-icon" data-open="reader">
-              <Icon name="document" size={48} />
-              <span>Open page</span>
-            </button>
-            <a href="/blog" class="desktop-icon">
-              <Icon name="folder" size={48} />
-              <span>Writing</span>
-            </a>
-          </>
-        )}
-        <a href="/now" class="desktop-icon">
-          <Icon name="document" size={48} />
-          <span>Now</span>
-        </a>
-        <a href="/work" class="desktop-icon">
-          <Icon name="briefcase" size={48} />
-          <span>Work</span>
-        </a>
-        <a href="/uses" class="desktop-icon">
-          <Icon name="monitor" size={48} />
-          <span>Uses</span>
-        </a>
-        <a href="/colophon" class="desktop-icon">
-          <Icon name="books" size={48} />
-          <span>Colophon</span>
-        </a>
+        {APPS.filter((app) => app.desktop).map((app) => (
+          <a
+            href={app.href}
+            class="desktop-icon"
+            data-app={app.id}
+            data-window-target={app.window}
+          >
+            <Icon name={app.icon} size={48} />
+            <span>{app.name}</span>
+          </a>
+        ))}
       </nav>
       <div class="desktop-workspace">
         {desktop ? (
@@ -258,7 +195,7 @@ const jsonLd = {
           <main id="main-content" tabindex="-1">
             <DesktopWindow
               id="reader"
-              title={ogTitle}
+              title={windowLabel ?? ogTitle}
               label={windowLabel}
               info={windowInfo}
             >
@@ -266,20 +203,116 @@ const jsonLd = {
             </DesktopWindow>
           </main>
         )}
+        <footer class="site-footer no-print">
+          <span>Timothy Brits · Pretoria, South Africa</span>
+          <nav aria-label="Feed subscriptions">
+            <a href="/atom.xml">Atom</a>
+            <a href="/rss.xml">RSS</a>
+            <a href="/feed.json">JSON</a>
+          </nav>
+        </footer>
       </div>
     </div>
-    <p id="window-hint" class="visually-hidden">
-      Press Escape on the title to close this window.
-    </p>
-    <footer class="os-footer no-print">
-      <span>Timothy Brits · Pretoria, South Africa</span>
-      <nav aria-label="Feed subscriptions">
-        <a href="/atom.xml">Atom</a>
-        <a href="/rss.xml">RSS</a>
-        <a href="/feed.json">JSON</a>
-      </nav>
+    <section class="os-menu no-print" id="os-menu" aria-label="Applications" hidden>
+      <div class="menu-search">
+        <label for="menu-search-input" class="visually-hidden">
+          Search apps and pages
+        </label>
+        <input
+          id="menu-search-input"
+          type="search"
+          placeholder="Search apps and pages"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <div class="menu-body">
+        <!-- biome-ignore lint/a11y/useSemanticElements: a fieldset would add a border and legend the layout does not want -->
+        <div class="menu-places" role="group" aria-label="Session">
+          <button type="button" class="menu-place" data-menu-close-all>
+            <Icon name="power" size={20} />
+            <span>Close all windows</span>
+          </button>
+          <button type="button" class="menu-place" data-menu-plain>
+            <Icon name="page" size={20} />
+            <span>Plain view</span>
+          </button>
+        </div>
+        <!-- biome-ignore lint/a11y/useSemanticElements: a fieldset would add a border and legend the layout does not want -->
+        <div class="menu-categories" role="group" aria-label="Categories">
+          {CATEGORIES.map((category) => (
+            <button
+              type="button"
+              class="menu-category"
+              data-category={category.id}
+              aria-pressed={category.id === "all" ? "true" : "false"}
+            >
+              {category.name}
+            </button>
+          ))}
+        </div>
+        <ul class="menu-apps">
+          {APPS.map((app) => (
+            <li data-app-item={app.id} data-category-of={app.category}>
+              {app.href ? (
+                <a
+                  href={app.href}
+                  class="menu-app"
+                  data-app={app.id}
+                  data-window-target={app.window}
+                >
+                  <Icon name={app.icon} size={28} />
+                  <span class="menu-app-text">
+                    <span class="menu-app-name">{app.name}</span>
+                    <span class="menu-app-blurb">{app.blurb}</span>
+                  </span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  class="menu-app is-program-launcher"
+                  data-app={app.id}
+                  data-program={app.programWindow}
+                  hidden
+                >
+                  <Icon name={app.icon} size={28} />
+                  <span class="menu-app-text">
+                    <span class="menu-app-name">{app.name}</span>
+                    <span class="menu-app-blurb">{app.blurb}</span>
+                  </span>
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p class="menu-empty" role="status" data-menu-status></p>
+    </section>
+    <footer class="os-panel no-print">
+      <button
+        type="button"
+        class="panel-menu"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="os-menu"
+      >
+        <Icon name="drop" size={24} />
+        <span>Menu</span>
+      </button>
+      <!-- biome-ignore lint/a11y/useSemanticElements: the window list is filled by script and a fieldset cannot be a flex item reliably -->
+      <div class="panel-windows" role="group" aria-label="Open windows" data-window-list></div>
+      <!-- biome-ignore lint/a11y/useSemanticElements: same as the window list, a plain layout group -->
+      <div class="panel-tray" role="group" aria-label="System">
+        <a href={`${pathname}?view=plain`} class="panel-button" data-view-toggle="desktop" aria-label="Switch to plain view" title="Plain view">
+          <Icon name="page" size={20} />
+        </a>
+        <time class="panel-clock" data-clock></time>
+      </div>
       <span class="visually-hidden" role="status" data-desktop-status></span>
     </footer>
+    <p id="window-hint" class="visually-hidden">
+      Press Escape on a window to close it.
+    </p>
     <script>
       import "../scripts/desktop";
       import "../scripts/email";

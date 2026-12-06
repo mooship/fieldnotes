@@ -36,7 +36,7 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.fontsource(),
-      name: "IBM Plex Mono",
+      name: "JetBrains Mono",
       cssVariable: "--font-mono",
       weights: [400, 600],
       styles: ["normal"],
@@ -44,11 +44,11 @@ export default defineConfig({
     },
     {
       provider: fontProviders.fontsource(),
-      name: "VT323",
-      cssVariable: "--font-display",
-      weights: [400],
+      name: "Inter",
+      cssVariable: "--font-sans",
+      weights: [400, 500, 600],
       styles: ["normal"],
-      fallbacks: ["ui-monospace", "monospace"],
+      fallbacks: ["system-ui", "sans-serif"],
     },
   ],
   cacheDir: "./.astro-cache",

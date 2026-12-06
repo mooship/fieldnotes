@@ -1,5 +1,6 @@
 ---
 import DesktopWindow from "../components/DesktopWindow.astro";
+import Icon from "../components/Icon.astro";
 import Layout from "../layouts/Layout.astro";
 import { formatDate, getBlogPosts, getPostSlug, SITE_TITLE } from "../lib/blog";
 import { Content as IntroContent } from "../sections/intro.md";
@@ -24,14 +25,10 @@ const writingInfo = latest
   <main id="main-content" class="desktop-home" tabindex="-1">
     <DesktopWindow id="welcome" title="About me" position="welcome">
       <div class="desktop-intro">
-        <div class="codec-portrait" aria-hidden="true">
-          <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-            <rect class="mark-ground" width="16" height="16"></rect>
-            <path class="mark-letter" d="M3 3h10v3H10v7H6V6H3z"></path>
-          </svg>
-          <span>TB</span>
+        <div class="intro-avatar" aria-hidden="true">
+          <Icon name="face" size={120} />
         </div>
-        <div class="codec-copy">
+        <div class="intro-copy">
           <h1>Timothy Brits</h1>
           <IntroContent />
         </div>

@@ -1,0 +1,162 @@
+import type { IconName } from "./icons";
+
+export type AppCategory = "pages" | "writing" | "games" | "media" | "system";
+
+/**
+One thing the menu, the desktop icons and the window list can open. A page
+has an `href`; a home-page window also has a `window` id, opened in place when
+that window is on the current page. A program has neither: it is a window
+that only works with JavaScript, and `programWindow` names it.
+*/
+export interface AppEntry {
+  id: string;
+  name: string;
+  blurb: string;
+  category: AppCategory;
+  icon: IconName;
+  href?: string;
+  window?: string;
+  programWindow?: string;
+  desktop?: boolean;
+}
+
+export const CATEGORIES: readonly {
+  id: AppCategory | "all";
+  name: string;
+}[] = [
+  { id: "all", name: "All applications" },
+  { id: "pages", name: "Pages" },
+  { id: "writing", name: "Writing" },
+  { id: "games", name: "Games" },
+  { id: "media", name: "Sound and video" },
+  { id: "system", name: "System" },
+];
+
+export const APPS: readonly AppEntry[] = [
+  {
+    id: "hello",
+    name: "Hello",
+    blurb: "Who I am",
+    category: "pages",
+    icon: "face",
+    href: "/",
+    window: "welcome",
+    desktop: true,
+  },
+  {
+    id: "writing",
+    name: "Writing",
+    blurb: "The blog and its search",
+    category: "writing",
+    icon: "document",
+    href: "/blog",
+    desktop: true,
+  },
+  {
+    id: "projects",
+    name: "Projects",
+    blurb: "Open source and support",
+    category: "pages",
+    icon: "folder",
+    href: "/",
+    window: "projects",
+    desktop: true,
+  },
+  {
+    id: "personal",
+    name: "Personal",
+    blurb: "Away from the keyboard",
+    category: "pages",
+    icon: "document",
+    href: "/",
+    window: "personal",
+    desktop: true,
+  },
+  {
+    id: "now",
+    name: "Now",
+    blurb: "What I am up to",
+    category: "pages",
+    icon: "document",
+    href: "/now",
+    desktop: true,
+  },
+  {
+    id: "work",
+    name: "Work",
+    blurb: "The condensed CV",
+    category: "pages",
+    icon: "briefcase",
+    href: "/work",
+    desktop: true,
+  },
+  {
+    id: "uses",
+    name: "Uses",
+    blurb: "Kit and tools",
+    category: "pages",
+    icon: "monitor",
+    href: "/uses",
+    desktop: true,
+  },
+  {
+    id: "colophon",
+    name: "Colophon",
+    blurb: "How this site is made",
+    category: "system",
+    icon: "books",
+    href: "/colophon",
+    desktop: true,
+  },
+  {
+    id: "terminal",
+    name: "Terminal",
+    blurb: "Type commands to find your way round",
+    category: "system",
+    icon: "terminal",
+    programWindow: "terminal",
+  },
+  {
+    id: "files",
+    name: "Files",
+    blurb: "Browse the site like a folder",
+    category: "system",
+    icon: "folder",
+    programWindow: "files",
+  },
+  {
+    id: "invaders",
+    name: "Invaders",
+    blurb: "A short game for a tea break",
+    category: "games",
+    icon: "gamepad",
+    programWindow: "invaders",
+  },
+  {
+    id: "music",
+    name: "Music",
+    blurb: "Quiet synth loops, off until you ask",
+    category: "media",
+    icon: "music",
+    programWindow: "music",
+  },
+];
+
+/**
+Apps whose name or blurb contains every word of the query, case ignored,
+limited to one category unless it is "all". An empty query matches everything.
+*/
+export function filterApps(
+  apps: readonly AppEntry[],
+  query: string,
+  category: AppCategory | "all" = "all"
+): AppEntry[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return apps.filter((app) => {
+    if (category !== "all" && app.category !== category) {
+      return false;
+    }
+    const haystack = `${app.name} ${app.blurb}`.toLowerCase();
+    return words.every((word) => haystack.includes(word));
+  });
+}

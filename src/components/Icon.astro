@@ -1,153 +1,45 @@
 ---
-/*
-Hand-drawn one-bit icons. Each glyph is a pixel grid: X is ink, o is
-paper, a dot is transparent. Desktop icons sit on a 16px grid and the
-small controls on an 8px grid, so every size used on the site is a whole
-multiple and the edges stay sharp.
+/**
+Flat vector icons on a 24px grid. Each glyph is a list of SVG elements drawn
+with `currentColor` for lines and the `--icon-*` custom properties for fills,
+so one set serves the dark panel, the light windows and the wallpaper.
 */
+import type { IconName } from "../lib/icons";
 
-const leftArrow = [
-  "........",
-  "..X.....",
-  ".XX.....",
-  "XXXXXXXX",
-  "XXXXXXXX",
-  ".XX.....",
-  "..X.....",
-  "........",
-];
-
-const rightArrow = leftArrow.map((row) => [...row].toReversed().join(""));
-const upArrow = [...leftArrow[0]].map((_, x) =>
-  leftArrow.map((row) => row[x]).join("")
-);
-
-const glyphs = {
-  house: [
-    "................",
-    ".......XX.......",
-    "......XooX......",
-    ".....XooooX.....",
-    "....XooooooX....",
-    "...XooooooooX...",
-    "..XooooooooooX..",
-    ".XXXXXXXXXXXXXX.",
-    "..XooooooooooX..",
-    "..XoXXXooXXXoX..",
-    "..XoXoXooXoXoX..",
-    "..XoXoXooXXXoX..",
-    "..XoXoXooooooX..",
-    "..XoXoXooooooX..",
-    "..XXXXXXXXXXXX..",
-    "................",
-  ],
-  folder: [
-    "................",
-    "................",
-    ".XXXXX..........",
-    "XoooooXXXXXXXXX.",
-    "XoooooooooooooX.",
-    "XXXXXXXXXXXXXXX.",
-    "XoooooooooooooX.",
-    "XoooooooooooooX.",
-    "XoooooooooooooX.",
-    "XoooooooooooooX.",
-    "XoooooooooooooX.",
-    "XoooooooooooooX.",
-    "XoooooooooooooX.",
-    "XXXXXXXXXXXXXXX.",
-    "................",
-    "................",
-  ],
-  document: [
-    "................",
-    "..XXXXXXXX......",
-    "..XooooooXX.....",
-    "..XooooooXoX....",
-    "..XooooooXXXX...",
-    "..XoooooooooX...",
-    "..XoXXXXXXXoX...",
-    "..XoooooooooX...",
-    "..XoXXXXXXXoX...",
-    "..XoooooooooX...",
-    "..XoXXXXXoooX...",
-    "..XoooooooooX...",
-    "..XoXXXXXXXoX...",
-    "..XoooooooooX...",
-    "..XXXXXXXXXXX...",
-    "................",
-  ],
-  briefcase: [
-    "................",
-    "................",
-    "................",
-    ".....XXXXXX.....",
-    ".....X....X.....",
-    ".XXXXXXXXXXXXXX.",
-    ".XooooooooooooX.",
-    ".XooooooooooooX.",
-    ".XooooooooooooX.",
-    ".XXXXXXXXXXXXXX.",
-    ".XoooooXXoooooX.",
-    ".XooooooooooooX.",
-    ".XooooooooooooX.",
-    ".XXXXXXXXXXXXXX.",
-    "................",
-    "................",
-  ],
-  monitor: [
-    "................",
-    ".XXXXXXXXXXXXXX.",
-    ".XooooooooooooX.",
-    ".XoXXXXXXXXXXoX.",
-    ".XoXooooooooXoX.",
-    ".XoXoXooooooXoX.",
-    ".XoXooXoooooXoX.",
-    ".XoXoXoXXXooXoX.",
-    ".XoXooooooooXoX.",
-    ".XoXXXXXXXXXXoX.",
-    ".XooooooooooooX.",
-    ".XXXXXXXXXXXXXX.",
-    "......XXXX......",
-    "......XooX......",
-    "...XXXXXXXXXX...",
-    "................",
-  ],
-  books: [
-    "................",
-    "................",
-    ".XXX.XXXX.......",
-    ".XoX.XooX.XXX...",
-    ".XXX.XooX.XoX...",
-    ".XoX.XXXX.XoX...",
-    ".XoX.XooX.XXX...",
-    ".XoX.XooX.XoX...",
-    ".XoX.XooX.XoX...",
-    ".XoX.XooX.XoX...",
-    ".XXX.XXXX.XXX...",
-    ".XoX.XooX.XoX...",
-    ".XXX.XXXX.XXX...",
-    "XXXXXXXXXXXXXXXX",
-    "................",
-    "................",
-  ],
-  close: [
-    "X......X",
-    ".X....X.",
-    "..X..X..",
-    "...XX...",
-    "...XX...",
-    "..X..X..",
-    ".X....X.",
-    "X......X",
-  ],
-  "arrow-left": leftArrow,
-  "arrow-right": rightArrow,
-  "arrow-up": upArrow,
-  "arrow-down": upArrow.toReversed(),
-} satisfies Record<string, string[]>;
-
-export type IconName = keyof typeof glyphs;
+const glyphs: Record<IconName, string> = {
+  close: '<path d="M6 6l12 12M18 6L6 18" class="line"/>',
+  minimise: '<path d="M6 17h12" class="line"/>',
+  maximise: '<rect x="6" y="6" width="12" height="12" class="line"/>',
+  restore:
+    '<rect x="5" y="9" width="10" height="10" class="line"/><path d="M9 9V5h10v10h-4" class="line"/>',
+  "arrow-left": '<path d="M19 12H5M11 6l-6 6 6 6" class="line"/>',
+  "arrow-right": '<path d="M5 12h14M13 6l6 6-6 6" class="line"/>',
+  drop: '<circle cx="12" cy="12" r="11" class="sage"/><path d="M12 5c2.6 3 4.5 4.8 4.5 7.4a4.5 4.5 0 0 1-9 0C7.5 9.8 9.4 8 12 5z" class="white"/>',
+  face: '<circle cx="12" cy="12" r="11" class="sage"/><circle cx="12" cy="9.5" r="3.4" class="white"/><path d="M5.5 19c1.4-4.2 11.6-4.2 13 0" class="white"/>',
+  document:
+    '<path d="M6 2h8l5 5v15H6z" class="white"/><path d="M14 2v5h5" class="fold"/><path d="M9 12h7M9 15.5h7M9 19h4" class="sage-line"/>',
+  folder:
+    '<path d="M2 6a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" class="sage"/><path d="M2 10h20v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" class="sage-light"/>',
+  briefcase:
+    '<rect x="2" y="7" width="20" height="14" rx="2" class="sage"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" class="white-line"/><path d="M2 13h20" class="white-line"/>',
+  monitor:
+    '<rect x="2" y="3" width="20" height="14" rx="2" class="sage"/><path d="M8 21h8M12 17v4" class="white-line"/>',
+  books:
+    '<rect x="3" y="4" width="5" height="17" rx="1" class="sage"/><rect x="9.5" y="4" width="5" height="17" rx="1" class="sage-light"/><path d="M16.2 5.6l4.6-1.2 3 15.6-4.6 1.2z" class="white"/>',
+  terminal:
+    '<rect x="2" y="4" width="20" height="16" rx="2" class="dark"/><path d="M6 9l3.5 3L6 15M12 16h6" class="sage-line"/>',
+  gamepad:
+    '<rect x="2" y="7" width="20" height="11" rx="5" class="sage"/><path d="M7 10v5M4.5 12.5h5" class="white-line"/><circle cx="16" cy="11.5" r="1.3" class="white"/><circle cx="18.5" cy="14" r="1.3" class="white"/>',
+  music:
+    '<path d="M9 18V6l11-2v12" class="white-line"/><circle cx="6.5" cy="18" r="2.6" class="sage"/><circle cx="17.5" cy="16" r="2.6" class="sage"/>',
+  speaker:
+    '<path d="M4 9h4l5-4v14l-5-4H4z" class="line"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" class="line"/>',
+  "speaker-off":
+    '<path d="M4 9h4l5-4v14l-5-4H4z" class="line"/><path d="M17 9l4 6M21 9l-4 6" class="line"/>',
+  page: '<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4" class="line"/>',
+  power: '<path d="M12 3v8M6.5 6.5a8 8 0 1 0 11 0" class="line"/>',
+  search: '<circle cx="11" cy="11" r="6" class="line"/><path d="M16 16l5 5" class="line"/>',
+};
 
 interface Props {
   name: IconName;
@@ -155,56 +47,63 @@ interface Props {
 }
 
 const { name, size = 16 } = Astro.props;
-const rows = glyphs[name];
-const grid = rows.length;
-
-function trace(mark: string) {
-  let path = "";
-  for (const [y, row] of rows.entries()) {
-    let x = 0;
-    while (x < grid) {
-      if (row[x] === mark) {
-        const start = x;
-        while (row[x] === mark) {
-          x += 1;
-        }
-        path += `M${start} ${y}h${x - start}v1h${start - x}z`;
-      } else {
-        x += 1;
-      }
-    }
-  }
-  return path;
-}
-
-const paper = trace("o");
-const ink = trace("X");
 ---
 
 <svg
   class="icon"
-  viewBox={`0 0 ${grid} ${grid}`}
+  viewBox="0 0 24 24"
   width={size}
   height={size}
-  shape-rendering="crispEdges"
   aria-hidden="true"
   focusable="false"
->
-  {paper && <path class="icon-paper" d={paper} />}
-  <path class="icon-ink" d={ink} />
-</svg>
+  set:html={glyphs[name]}
+/>
 
 <style>
   .icon {
     display: block;
     flex: none;
+    fill: none;
   }
 
-  .icon-paper {
-    fill: var(--paper);
+  .icon :global(.line) {
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  .icon-ink {
-    fill: currentColor;
+  .icon :global(.sage) {
+    fill: var(--sage);
+  }
+
+  .icon :global(.sage-light) {
+    fill: var(--icon-sage-light);
+  }
+
+  .icon :global(.sage-line) {
+    stroke: var(--sage-text);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .icon :global(.white) {
+    fill: var(--icon-white);
+  }
+
+  .icon :global(.fold) {
+    fill: var(--icon-fold);
+  }
+
+  .icon :global(.white-line) {
+    stroke: var(--icon-white);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .icon :global(.dark) {
+    fill: var(--icon-dark);
   }
 </style>

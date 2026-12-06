@@ -7,6 +7,8 @@ interface Props {
   position?: string;
   label?: string;
   info?: string;
+  program?: boolean;
+  hidden?: boolean;
 }
 
 const {
@@ -15,36 +17,53 @@ const {
   position = "reader",
   label = title,
   info,
+  program = false,
+  hidden = false,
 } = Astro.props;
 ---
 
 <section
   id={`window-${id}`}
-  class:list={["os-window", `window-${position}`]}
+  class:list={["os-window", `window-${position}`, { "is-program": program }]}
   data-window
+  data-title={title}
   aria-label={title}
   tabindex="-1"
+  hidden={hidden}
 >
-  <div class="window-bar no-print" data-drag-handle>
-    <button
-      type="button"
-      class="window-close"
-      data-close
-      aria-label={`Close ${title}`}
-      title={`Close ${title}`}
-    >
-      <Icon name="close" />
-    </button>
-    <button
-      type="button"
-      class="window-title"
-      data-window-title
-      aria-describedby="window-hint"
-      title="Escape closes this window."
-    >
-      {label}
-    </button>
-    <span class="window-signal" aria-hidden="true"></span>
+  <div class="window-bar no-print">
+    <span class="window-icon" aria-hidden="true"></span>
+    <span class="window-title">{label}</span>
+    <div class="window-controls">
+      <button
+        type="button"
+        class="window-button"
+        data-minimise
+        aria-label={`Minimise ${title}`}
+        title="Minimise"
+      >
+        <Icon name="minimise" size={16} />
+      </button>
+      <button
+        type="button"
+        class="window-button"
+        data-maximise
+        aria-label={`Maximise ${title}`}
+        aria-pressed="false"
+        title="Maximise"
+      >
+        <Icon name="maximise" size={16} />
+      </button>
+      <button
+        type="button"
+        class="window-button window-close"
+        data-close
+        aria-label={`Close ${title}`}
+        title="Close (Escape)"
+      >
+        <Icon name="close" size={16} />
+      </button>
+    </div>
   </div>
   {info && <p class="window-info">{info}</p>}
   <div class="window-content">

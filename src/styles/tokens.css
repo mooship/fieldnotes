@@ -1,23 +1,40 @@
-/* Codec. One dark scheme for every system preference: desktop #020b09, paper #06201a, ink #8cf5c8, signal #56d8f2. */
-/* Contrast: ink/paper 13.02, ink/desktop 15.18, signal/paper 10.17, signal/desktop 11.86. */
-/* Spacing runs on a 4px unit: the 2px border doubled, controls at 7u, phone close boxes at 11u. */
+/* Petrichor. Windows and reading surfaces are light, the panel and menu are dark, the wallpaper is deep green. */
+/* Contrast on paper #f4f4f2: ink #2b2b2b 12.86, ink-soft #454540 8.75, link #34591d 7.35, signal #3d6b22 5.74. */
+/* Contrast on panel #2b2b2b: panel-ink #f0f0ec 12.39, panel-mute #b8b8b2 7.10, sage-text #8fb064 5.77. White on button #4f6b33 6.03, on close #b3392a 5.94, on wallpaper #123f3b 11.67. */
+/* Spacing runs on a 4px unit. Controls are 7u (28px) on desktop and 11u (44px) on phones. */
 :root {
-  color-scheme: dark;
-  --desktop: #020b09;
-  --paper: #06201a;
-  --ink: #8cf5c8;
-  --signal: #56d8f2;
-  --shadow: #14634c;
-  --paper-deep: var(--desktop);
-  --ink-soft: var(--ink);
-  --rule: var(--ink);
-  --link: var(--ink);
-  --link-hover: var(--paper);
-  --selection-bg: var(--signal);
-  --selection-fg: var(--paper);
-  --letter-spacing-meta: 0.08em;
+  color-scheme: light;
+  --desktop: #123f3b;
+  --desktop-glow: #2f7a62;
+  --paper: #f4f4f2;
+  --paper-deep: #e6e6e3;
+  --ink: #2b2b2b;
+  --ink-soft: #454540;
+  --rule: #8a8a82;
+  --link: #34591d;
+  --link-hover: #1f3a10;
+  --signal: #3d6b22;
+  --shadow: #101010;
+  --selection-bg: #cfe0b5;
+  --selection-fg: #2b2b2b;
+  --panel: #2b2b2b;
+  --panel-hi: #404040;
+  --panel-line: #4a4a4a;
+  --panel-ink: #f0f0ec;
+  --panel-mute: #b8b8b2;
+  --sage: #7a9a58;
+  --sage-text: #8fb064;
+  --sage-btn: #4f6b33;
+  --sage-btn-hover: #3f5a26;
+  --close-bg: #b3392a;
+  --icon-white: #ffffff;
+  --icon-sage-light: #a9c27f;
+  --icon-fold: #cfcfca;
+  --icon-dark: #1e1e1e;
+  --letter-spacing-meta: 0.04em;
   --content-width: 720px;
-  --radius: 0;
+  --radius: 6px;
+  --radius-window: 8px;
   --u: 4px;
   --s1: 4px;
   --s2: 8px;
@@ -28,7 +45,12 @@
   --s8: 32px;
   --s10: 40px;
   --s12: 48px;
+  --panel-height: 44px;
   --shadow-offset: 8px;
-  --z-skip-link: 9999;
   --z-reading-progress: 20;
+  --z-window-active: 30;
+  --z-program: 40;
+  --z-menu: 80;
+  --z-panel: 90;
+  --z-skip-link: 9999;
 }

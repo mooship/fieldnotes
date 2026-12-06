@@ -1,6 +1,10 @@
+import { APPS, type AppCategory, filterApps } from "../lib/apps";
+
 const lifecycle: { controller: AbortController | undefined } = {
   controller: undefined,
 };
+
+type WindowState = "open" | "minimised" | "closed";
 
 function initialiseDesktop() {
   lifecycle.controller?.abort();
@@ -18,99 +22,351 @@ function initialiseDesktop() {
     isPlain = requested === "plain";
   }
   root.dataset.view = isPlain ? "plain" : "desktop";
-  const viewLink =
-    document.querySelector<HTMLAnchorElement>("[data-view-toggle]");
-  if (viewLink) {
-    viewLink.href = `${location.pathname}?view=${isPlain ? "desktop" : "plain"}`;
-    viewLink.textContent = isPlain ? "Back to desktop" : "Skip the OS";
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    "[data-view-toggle]"
+  )) {
+    const shownIn = link.dataset.viewToggle;
+    link.hidden = shownIn !== (isPlain ? "plain" : "desktop");
+    link.href = `${location.pathname}?view=${isPlain ? "desktop" : "plain"}`;
   }
+  for (const launcher of document.querySelectorAll<HTMLElement>(
+    ".is-program-launcher"
+  )) {
+    launcher.hidden = isPlain;
+  }
+
+  const status = document.querySelector<HTMLElement>("[data-desktop-status]");
+  const announce = (text: string) => {
+    if (status) {
+      status.textContent = text;
+    }
+  };
 
   const windows = [...document.querySelectorAll<HTMLElement>("[data-window]")];
-  const launchers = [
-    ...document.querySelectorAll<HTMLButtonElement>("[data-open]"),
-  ];
-  function focusWindow(window: HTMLElement) {
+  const states = new Map<HTMLElement, WindowState>();
+  const openers = new Map<HTMLElement, HTMLElement>();
+  for (const item of windows) {
+    states.set(item, item.hidden ? "closed" : "open");
+  }
+  const windowList = document.querySelector<HTMLElement>("[data-window-list]");
+  const menuToggle =
+    document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.querySelector<HTMLElement>("#os-menu");
+  const searchInput =
+    document.querySelector<HTMLInputElement>("#menu-search-input");
+  let active: HTMLElement | undefined;
+
+  const titleOf = (item: HTMLElement) =>
+    item.dataset.title ?? item.getAttribute("aria-label") ?? "Window";
+
+  function listButtonFor(item: HTMLElement) {
+    return windowList?.querySelector<HTMLButtonElement>(
+      `[data-for="${CSS.escape(item.id)}"]`
+    );
+  }
+
+  function renderWindowList() {
+    if (!windowList) {
+      return;
+    }
     for (const item of windows) {
-      item.classList.toggle("is-active", item === window);
+      const state = states.get(item);
+      let button = listButtonFor(item);
+      if (state === "closed") {
+        button?.remove();
+        continue;
+      }
+      if (!button) {
+        button = document.createElement("button");
+        button.type = "button";
+        button.className = "panel-window";
+        button.dataset.for = item.id;
+        button.textContent = titleOf(item);
+        button.addEventListener("click", () => toggleFromList(item), {
+          signal,
+        });
+        windowList.append(button);
+      }
+      const isActive = state === "open" && active === item;
+      button.setAttribute("aria-pressed", String(isActive));
+      button.classList.toggle("is-minimised", state === "minimised");
     }
   }
 
-  function updateLaunchers() {
-    for (const launcher of launchers) {
-      const targetId = `window-${launcher.dataset.open}`;
-      const target = document.querySelector<HTMLElement>(
-        `#${CSS.escape(targetId)}`
+  function focusWindow(target: HTMLElement | undefined) {
+    active = target;
+    for (const item of windows) {
+      item.classList.toggle("is-active", item === target);
+    }
+    renderWindowList();
+  }
+
+  function openWindow(item: HTMLElement, opener?: HTMLElement) {
+    if (opener) {
+      openers.set(item, opener);
+    }
+    const wasClosed = states.get(item) !== "open";
+    states.set(item, "open");
+    item.hidden = false;
+    focusWindow(item);
+    item.focus({ preventScroll: true });
+    item.scrollIntoView({ block: "nearest" });
+    if (wasClosed) {
+      announce(`${titleOf(item)} opened`);
+    }
+    item.dispatchEvent(new CustomEvent("os:open", { bubbles: true }));
+  }
+
+  function minimiseWindow(item: HTMLElement) {
+    states.set(item, "minimised");
+    item.hidden = true;
+    if (active === item) {
+      active = undefined;
+    }
+    item.classList.remove("is-active");
+    renderWindowList();
+    listButtonFor(item)?.focus();
+    announce(`${titleOf(item)} minimised`);
+  }
+
+  function closeWindow(item: HTMLElement, returnFocus = true) {
+    states.set(item, "closed");
+    item.hidden = true;
+    item.classList.remove("is-maximised", "is-active");
+    const maximise = item.querySelector("[data-maximise]");
+    maximise?.setAttribute("aria-pressed", "false");
+    if (active === item) {
+      active = undefined;
+    }
+    renderWindowList();
+    item.dispatchEvent(new CustomEvent("os:close", { bubbles: true }));
+    announce(`${titleOf(item)} closed`);
+    if (returnFocus) {
+      const opener = openers.get(item);
+      const fallback = document.querySelector<HTMLElement>(
+        ".desktop-icon:not([hidden])"
       );
-      launcher.setAttribute("aria-controls", targetId);
-      launcher.setAttribute(
-        "aria-expanded",
-        String(Boolean(target && !target.hidden))
-      );
+      const target = opener?.isConnected ? opener : fallback;
+      (target ?? menuToggle)?.focus();
     }
   }
 
-  function closeWindow(window: HTMLElement) {
-    window.hidden = true;
-    document
-      .querySelector<HTMLButtonElement>(
-        `[aria-controls="${CSS.escape(window.id)}"]`
-      )
-      ?.focus();
-    const status = document.querySelector<HTMLElement>("[data-desktop-status]");
-    if (status) {
-      status.textContent = `${window.getAttribute("aria-label")} closed`;
+  function toggleFromList(item: HTMLElement) {
+    if (states.get(item) === "open" && active === item) {
+      minimiseWindow(item);
+    } else {
+      openWindow(item);
     }
-    updateLaunchers();
   }
 
-  for (const window of windows) {
-    window.addEventListener("pointerdown", () => focusWindow(window), {
-      signal,
-    });
-    window.addEventListener("focusin", () => focusWindow(window), { signal });
-    window
+  function toggleMaximise(item: HTMLElement) {
+    const maximised = item.classList.toggle("is-maximised");
+    item
+      .querySelector("[data-maximise]")
+      ?.setAttribute("aria-pressed", String(maximised));
+    announce(`${titleOf(item)} ${maximised ? "maximised" : "restored"}`);
+  }
+
+  for (const item of windows) {
+    item.addEventListener("pointerdown", () => focusWindow(item), { signal });
+    item.addEventListener("focusin", () => focusWindow(item), { signal });
+    item
       .querySelector("[data-close]")
-      ?.addEventListener("click", () => closeWindow(window), { signal });
-    window.querySelector(".window-bar")?.addEventListener(
+      ?.addEventListener("click", () => closeWindow(item), { signal });
+    item
+      .querySelector("[data-minimise]")
+      ?.addEventListener("click", () => minimiseWindow(item), { signal });
+    item
+      .querySelector("[data-maximise]")
+      ?.addEventListener("click", () => toggleMaximise(item), { signal });
+    item.addEventListener(
       "keydown",
       (event) => {
-        if (
-          event.defaultPrevented ||
-          (event as KeyboardEvent).key !== "Escape"
-        ) {
+        const key = event as KeyboardEvent;
+        const onBar = (key.target as HTMLElement).closest(".window-bar");
+        if (key.key !== "Escape" || key.defaultPrevented) {
           return;
         }
-        event.preventDefault();
-        closeWindow(window);
+        if (onBar || key.target === item) {
+          key.preventDefault();
+          closeWindow(item);
+        }
       },
       { signal }
     );
   }
 
-  for (const launcher of launchers) {
-    launcher.addEventListener(
+  document.addEventListener(
+    "click",
+    (event) => {
+      const launcher = (event.target as HTMLElement).closest<HTMLElement>(
+        "[data-window-target], [data-program]"
+      );
+      if (!launcher || event.defaultPrevented) {
+        return;
+      }
+      const id = launcher.dataset.windowTarget || launcher.dataset.program;
+      const target = id
+        ? document.querySelector<HTMLElement>(`#${CSS.escape(`window-${id}`)}`)
+        : null;
+      if (!target) {
+        return;
+      }
+      event.preventDefault();
+      setMenu(false, false);
+      openWindow(target, launcher);
+    },
+    { signal }
+  );
+
+  function setMenu(open: boolean, returnFocus = true) {
+    if (!menu || !menuToggle) {
+      return;
+    }
+    menu.hidden = !open;
+    menuToggle.setAttribute("aria-expanded", String(open));
+    if (open) {
+      searchInput?.focus();
+    } else if (returnFocus) {
+      menuToggle.focus();
+    }
+  }
+
+  let category: AppCategory | "all" = "all";
+  function applyFilter() {
+    const matches = new Set(
+      filterApps(APPS, searchInput?.value ?? "", category).map((app) => app.id)
+    );
+    for (const entry of document.querySelectorAll<HTMLElement>(
+      "[data-app-item]"
+    )) {
+      entry.hidden = !matches.has(entry.dataset.appItem ?? "");
+    }
+    const text = document.querySelector<HTMLElement>("[data-menu-status]");
+    if (text) {
+      text.textContent =
+        matches.size === 0 ? "Nothing matches that search." : "";
+    }
+  }
+
+  menuToggle?.addEventListener("click", () => setMenu(Boolean(menu?.hidden)), {
+    signal,
+  });
+  searchInput?.addEventListener("input", applyFilter, { signal });
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "[data-category]"
+  )) {
+    button.addEventListener(
       "click",
       () => {
-        const window = document.querySelector<HTMLElement>(
-          `#${CSS.escape(`window-${launcher.dataset.open}`)}`
-        );
-        if (!window) {
-          return;
+        category = (button.dataset.category ?? "all") as AppCategory | "all";
+        for (const other of document.querySelectorAll<HTMLElement>(
+          "[data-category]"
+        )) {
+          other.setAttribute("aria-pressed", String(other === button));
         }
-        window.hidden = false;
-        focusWindow(window);
-        updateLaunchers();
-        window.querySelector<HTMLButtonElement>("[data-window-title]")?.focus();
-        window.scrollIntoView({ block: "nearest" });
+        applyFilter();
       },
       { signal }
     );
   }
+  document.querySelector("[data-menu-close-all]")?.addEventListener(
+    "click",
+    () => {
+      for (const item of windows) {
+        if (states.get(item) !== "closed") {
+          closeWindow(item, false);
+        }
+      }
+      setMenu(false);
+    },
+    { signal }
+  );
+  document.querySelector("[data-menu-plain]")?.addEventListener(
+    "click",
+    () => {
+      location.assign(`${location.pathname}?view=plain`);
+    },
+    { signal }
+  );
+  menu?.addEventListener(
+    "keydown",
+    (event) => {
+      const key = event as KeyboardEvent;
+      if (key.key === "Escape") {
+        key.preventDefault();
+        setMenu(false);
+        return;
+      }
+      if (key.key !== "ArrowDown" && key.key !== "ArrowUp") {
+        return;
+      }
+      const items = [
+        ...menu.querySelectorAll<HTMLElement>(
+          "[data-app-item]:not([hidden]) .menu-app"
+        ),
+      ];
+      const index = items.indexOf(document.activeElement as HTMLElement);
+      const next =
+        key.key === "ArrowDown"
+          ? (items[index + 1] ?? items[0])
+          : (items[index - 1] ?? items.at(-1));
+      if (next) {
+        key.preventDefault();
+        next.focus();
+      }
+    },
+    { signal }
+  );
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      const target = event.target as Node;
+      if (
+        menu &&
+        !menu.hidden &&
+        !menu.contains(target) &&
+        !menuToggle?.contains(target)
+      ) {
+        setMenu(false, false);
+      }
+    },
+    { signal }
+  );
+  menu?.addEventListener(
+    "focusout",
+    (event) => {
+      const next = (event as FocusEvent).relatedTarget as Node | null;
+      if (next && !menu.contains(next) && !menuToggle?.contains(next)) {
+        setMenu(false, false);
+      }
+    },
+    { signal }
+  );
 
-  updateLaunchers();
-  if (windows[0]) {
-    focusWindow(windows[0]);
+  const clock = document.querySelector<HTMLTimeElement>("[data-clock]");
+  const formatter = new Intl.DateTimeFormat("en-ZA", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  function tick() {
+    if (clock) {
+      const now = new Date();
+      clock.dateTime = now.toISOString();
+      clock.textContent = formatter.format(now);
+    }
   }
+  tick();
+  const timer = window.setInterval(tick, 30_000);
+  signal.addEventListener("abort", () => window.clearInterval(timer));
+
+  const first = windows.find((item) => states.get(item) === "open");
+  focusWindow(first);
+  applyFilter();
 }
 
 document.addEventListener("astro:page-load", initialiseDesktop);
