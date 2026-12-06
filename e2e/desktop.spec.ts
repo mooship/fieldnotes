@@ -2117,3 +2117,31 @@ test.describe("landscape phone polish", () => {
     expect(sheet.y).toBeGreaterThanOrEqual(0);
   });
 });
+
+test.describe("Menu width", () => {
+  for (const [width, height] of [
+    [320, 640],
+    [390, 844],
+    [820, 1180],
+    [1440, 900],
+  ]) {
+    test(`the Menu never scrolls sideways at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await gotoReady(page, "/?view=desktop");
+      const { menu, menuButton } = shell(page);
+      await menuButton.click();
+      await expect(menu).toBeVisible();
+      const overflowing = await menu.evaluate((root) =>
+        [root, ...root.querySelectorAll("*")]
+          .filter(
+            (el) =>
+              el.clientWidth > 0 &&
+              getComputedStyle(el).overflowX !== "hidden" &&
+              el.scrollWidth > el.clientWidth + 1
+          )
+          .map((el) => `${el.tagName}.${el.className}`)
+      );
+      expect(overflowing).toEqual([]);
+    });
+  }
+});

@@ -550,6 +550,7 @@ body {
 .menu-app {
   display: flex;
   align-items: center;
+  box-sizing: border-box;
   gap: var(--s3);
   width: 100%;
   min-height: 48px;
