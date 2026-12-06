@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img">
-  <title>Illustration of a friendly blue dinosaur</title>
+  <title>Illustration of a friendly green dinosaur</title>
   <defs>
     <clipPath id="disc"><circle cx="128" cy="128" r="128"/></clipPath>
     <path id="body" d="M140 138C160 126 146 100 156 76L180 82C176 102 192 118 196 148C204 172 198 200 176 204C150 212 100 212 76 204C46 196 44 152 80 142C100 128 124 130 140 138Z"/>
@@ -8,43 +8,43 @@
   </defs>
   <circle cx="128" cy="128" r="128" fill="#0d3a45"/>
   <g clip-path="url(#disc)">
-    <g fill="none" stroke="#5b7fc4" stroke-width="3">
+    <g fill="none" stroke="#5f9a45" stroke-width="3">
       <circle cx="128" cy="236" r="84" stroke-opacity="0.18"/>
       <circle cx="128" cy="236" r="118" stroke-opacity="0.12"/>
     </g>
     <ellipse cx="124" cy="230" rx="96" ry="10" fill="#26231f" fill-opacity="0.35"/>
-    <g fill="#b9cdf5">
+    <g fill="#c4e6ae">
       <use href="#plate" transform="translate(88 142) rotate(-36)"/>
       <use href="#plate" transform="translate(108 134) rotate(-14)"/>
       <use href="#plate" transform="translate(128 133) rotate(8)"/>
     </g>
-    <path d="M84 136C48 146 24 128 26 108C27 98 40 98 41 108C42 126 52 150 88 176L88 196Z" fill="#5b7fc4"/>
-    <rect x="86" y="186" width="26" height="42" rx="12" fill="#3c5da6"/>
-    <rect x="152" y="186" width="26" height="42" rx="12" fill="#3c5da6"/>
-    <rect x="68" y="188" width="28" height="40" rx="13" fill="#5b7fc4"/>
-    <rect x="138" y="188" width="28" height="40" rx="13" fill="#5b7fc4"/>
-    <use href="#body" fill="#5b7fc4"/>
+    <path d="M84 136C48 146 24 128 26 108C27 98 40 98 41 108C42 126 52 150 88 176L88 196Z" fill="#5f9a45"/>
+    <rect x="86" y="186" width="26" height="42" rx="12" fill="#3a7227"/>
+    <rect x="152" y="186" width="26" height="42" rx="12" fill="#3a7227"/>
+    <rect x="68" y="188" width="28" height="40" rx="13" fill="#5f9a45"/>
+    <rect x="138" y="188" width="28" height="40" rx="13" fill="#5f9a45"/>
+    <use href="#body" fill="#5f9a45"/>
     <g clip-path="url(#torso)">
-      <path d="M40 202C90 190 160 190 220 202V230H40Z" fill="#b9cdf5"/>
-      <g fill="#3c5da6" fill-opacity="0.85">
+      <path d="M40 202C90 190 160 190 220 202V230H40Z" fill="#c4e6ae"/>
+      <g fill="#3a7227" fill-opacity="0.85">
         <ellipse cx="102" cy="160" rx="7" ry="6"/>
         <ellipse cx="130" cy="150" rx="5" ry="4.5"/>
         <ellipse cx="156" cy="168" rx="6" ry="5"/>
         <ellipse cx="180" cy="150" rx="4" ry="3.5"/>
       </g>
     </g>
-    <g fill="#b9cdf5">
+    <g fill="#c4e6ae">
       <ellipse cx="75" cy="224" rx="3.4" ry="2.6"/><ellipse cx="82" cy="226" rx="3.4" ry="2.6"/><ellipse cx="89" cy="224" rx="3.4" ry="2.6"/>
       <ellipse cx="145" cy="224" rx="3.4" ry="2.6"/><ellipse cx="152" cy="226" rx="3.4" ry="2.6"/><ellipse cx="159" cy="224" rx="3.4" ry="2.6"/>
     </g>
-    <path d="M158 66C158 48 176 40 190 48C204 52 214 62 211 72C208 82 196 84 186 81C178 86 164 82 160 74Z" fill="#5b7fc4"/>
-    <path d="M186 81C196 84 208 82 211 72C212 78 206 86 194 88C190 88 188 86 186 81Z" fill="#b9cdf5"/>
+    <path d="M158 66C158 48 176 40 190 48C204 52 214 62 211 72C208 82 196 84 186 81C178 86 164 82 160 74Z" fill="#5f9a45"/>
+    <path d="M186 81C196 84 208 82 211 72C212 78 206 86 194 88C190 88 188 86 186 81Z" fill="#c4e6ae"/>
     <circle cx="179" cy="60" r="6.5" fill="#26231f"/>
     <circle cx="181.2" cy="57.6" r="2.3" fill="#f6f2ea"/>
     <path d="M192 74C197 78 204 77 207 72" fill="none" stroke="#26231f" stroke-width="2.8" stroke-linecap="round"/>
-    <circle cx="205" cy="64" r="1.8" fill="#3c5da6"/>
-    <circle cx="168" cy="72" r="5" fill="#b9cdf5" fill-opacity="0.7"/>
-    <g fill="#3c5da6">
+    <circle cx="205" cy="64" r="1.8" fill="#3a7227"/>
+    <circle cx="168" cy="72" r="5" fill="#c4e6ae" fill-opacity="0.7"/>
+    <g fill="#3a7227">
       <path d="M44 230C42 220 46 212 50 208C50 216 52 223 54 230Z"/>
       <path d="M52 230C54 218 60 212 66 210C62 218 60 224 60 230Z"/>
       <path d="M190 230C188 220 192 214 196 210C197 217 199 224 200 230Z"/>

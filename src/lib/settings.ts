@@ -6,11 +6,25 @@ export interface StorageLike {
 }
 
 /**
-The custom properties an accent changes. The values for Rain are the
+The custom properties an accent changes. The values for Fern, the default, are the
 ones in `tokens.css`; a test keeps the two in step. Every pair meets the
 contrast ratios listed in `tokens.css` (checked in `settings.test.ts`).
 */
 export const ACCENTS = [
+  {
+    id: "fern",
+    name: "Fern",
+    tokens: {
+      "--accent": "#5f9a45",
+      "--accent-text": "#a8d98c",
+      "--accent-btn": "#3a7227",
+      "--accent-btn-hover": "#2d5a1e",
+      "--link": "#275717",
+      "--link-hover": "#1b3c10",
+      "--signal": "#34681f",
+      "--icon-accent-light": "#c4e6ae",
+    },
+  },
   {
     id: "rain",
     name: "Rain",
@@ -53,6 +67,20 @@ export const ACCENTS = [
       "--icon-accent-light": "#dcc3ec",
     },
   },
+  {
+    id: "rowan",
+    name: "Rowan",
+    tokens: {
+      "--accent": "#c2466b",
+      "--accent-text": "#f2a5ba",
+      "--accent-btn": "#a62b52",
+      "--accent-btn-hover": "#862141",
+      "--link": "#8c1f43",
+      "--link-hover": "#6a1733",
+      "--signal": "#a62b52",
+      "--icon-accent-light": "#f6bccb",
+    },
+  },
 ] as const;
 
 export const TEXT_SIZES = [
@@ -77,7 +105,7 @@ export interface Appearance {
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
-  accent: "rain",
+  accent: "fern",
   textSize: "default",
   motion: "system",
 };

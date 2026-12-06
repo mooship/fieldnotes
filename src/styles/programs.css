@@ -1,5 +1,5 @@
 /* The programs: Terminal, Files and Music. Console surfaces stay dark inside the light windows. */
-/* Terminal colours on #0f1c21: ink 15.02, accent text 9.20 (Rain), 8.75 (Clay), 9.18 (Heather), cyan 8.91, yellow 10.48, coral 8.48, dim 7.58. */
+/* Terminal colours on #0f1c21: ink 15.02, accent text 10.73 (Fern), 9.20 (Rain), 8.75 (Clay), 9.18 (Heather), 8.99 (Rowan), cyan 8.91, yellow 10.48, coral 8.48, dim 7.58. */
 .term {
   --term-bg: #0f1c21;
   --term-ink: var(--panel-ink);

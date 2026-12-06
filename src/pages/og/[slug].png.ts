@@ -10,8 +10,8 @@ const require = createRequire(import.meta.url);
 // Satori cannot read CSS custom properties, so these repeat tokens.css.
 const WALLPAPER = "#0d3a45";
 const WHITE = "#ffffff";
-const ACCENT = "#5b7fc4";
-const ACCENT_LIGHT = "#b9cdf5";
+const ACCENT = "#5f9a45";
+const ACCENT_LIGHT = "#c4e6ae";
 
 type OgFonts = { regular: Buffer; bold: Buffer };
 

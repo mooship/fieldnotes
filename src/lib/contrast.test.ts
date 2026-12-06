@@ -34,12 +34,12 @@ describe("contrastRatio", () => {
   it("matches the ratios documented for the default Petrichor palette", () => {
     expect(contrastRatio("#26231f", "#f6f2ea")).toBeCloseTo(14.01, 1);
     expect(contrastRatio("#48433b", "#f6f2ea")).toBeCloseTo(8.78, 1);
-    expect(contrastRatio("#2b4a8c", "#f6f2ea")).toBeCloseTo(7.64, 1);
-    expect(contrastRatio("#3a5ca3", "#f6f2ea")).toBeCloseTo(5.81, 1);
+    expect(contrastRatio("#275717", "#f6f2ea")).toBeCloseTo(7.64, 1);
+    expect(contrastRatio("#34681f", "#f6f2ea")).toBeCloseTo(5.98, 1);
     expect(contrastRatio("#f2eee6", "#2a2622")).toBeCloseTo(12.97, 1);
     expect(contrastRatio("#bdb5a8", "#2a2622")).toBeCloseTo(7.39, 1);
-    expect(contrastRatio("#a3bdf2", "#2a2622")).toBeCloseTo(7.95, 1);
-    expect(contrastRatio("#ffffff", "#3c5da6")).toBeCloseTo(6.35, 1);
+    expect(contrastRatio("#a8d98c", "#2a2622")).toBeCloseTo(9.27, 1);
+    expect(contrastRatio("#ffffff", "#3a7227")).toBeCloseTo(5.81, 1);
     expect(contrastRatio("#ffffff", "#b3392a")).toBeCloseTo(5.94, 1);
   });
 

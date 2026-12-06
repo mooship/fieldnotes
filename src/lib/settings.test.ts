@@ -53,13 +53,56 @@ const blockedStorage: StorageLike = {
 };
 
 describe("ACCENTS", () => {
-  it("starts with Rain, Clay and Heather and defaults to Rain", () => {
+  it("lists Fern first and defaults to it", () => {
     expect(ACCENTS.map((accent) => accent.name)).toEqual([
+      "Fern",
       "Rain",
       "Clay",
       "Heather",
+      "Rowan",
     ]);
-    expect(DEFAULT_APPEARANCE.accent).toBe("rain");
+    expect(DEFAULT_APPEARANCE.accent).toBe("fern");
+    expect(ACCENTS[0].id).toBe(DEFAULT_APPEARANCE.accent);
+  });
+
+  it("gives every accent its own id and its own colours", () => {
+    expect(new Set(ACCENTS.map((accent) => accent.id)).size).toBe(
+      ACCENTS.length
+    );
+    expect(
+      new Set(ACCENTS.map((accent) => accent.tokens["--accent-btn"])).size
+    ).toBe(ACCENTS.length);
+  });
+
+  it("keeps Fern green and Rowan crimson, apart from the close button and Clay", () => {
+    const hue = (hex: string) => {
+      const [red, green, blue] = [1, 3, 5].map(
+        (index) => Number.parseInt(hex.slice(index, index + 2), 16) / 255
+      );
+      const max = Math.max(red, green, blue);
+      const span = max - Math.min(red, green, blue);
+      const base =
+        max === red
+          ? ((green - blue) / span) % 6
+          : max === green
+            ? (blue - red) / span + 2
+            : (red - green) / span + 4;
+      return (base * 60 + 360) % 360;
+    };
+    const apart = (first: string, second: string) => {
+      const gap = Math.abs(hue(first) - hue(second));
+      return Math.min(gap, 360 - gap);
+    };
+    const button = (id: string) =>
+      (ACCENTS.find((accent) => accent.id === id) as (typeof ACCENTS)[number])
+        .tokens["--accent-btn"];
+    expect(hue(button("fern"))).toBeGreaterThan(90);
+    expect(hue(button("fern"))).toBeLessThan(150);
+    expect(apart(button("fern"), "#0d3a45")).toBeGreaterThanOrEqual(60);
+    expect(apart(button("fern"), "#7fc4d6")).toBeGreaterThanOrEqual(60);
+    expect(apart(button("fern"), "#e3c76f")).toBeGreaterThanOrEqual(30);
+    expect(apart(button("rowan"), "#b3392a")).toBeGreaterThanOrEqual(25);
+    expect(apart(button("rowan"), button("clay"))).toBeGreaterThanOrEqual(25);
   });
 
   it("gives every accent the same set of tokens", () => {
@@ -69,7 +112,7 @@ describe("ACCENTS", () => {
     }
   });
 
-  it("keeps the Rain accent equal to the values in tokens.css", () => {
+  it("keeps the default accent equal to the values in tokens.css", () => {
     const css = readFileSync("src/styles/tokens.css", "utf8");
     for (const [name, value] of Object.entries(ACCENTS[0].tokens)) {
       expect(css).toContain(`${name}: ${value};`);
@@ -106,6 +149,18 @@ describe("ACCENTS", () => {
       expect(
         contrastRatio(tokens["--signal"], PAPER_DEEP)
       ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(tokens["--link-hover"], PAPER_DEEP)
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(tokens["--accent-text"], "#0f1c21")
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(tokens["--link-hover"], tokens["--link"])
+      ).toBeGreaterThan(1);
+      expect(
+        contrastRatio(WHITE, tokens["--accent-btn-hover"])
+      ).toBeGreaterThan(contrastRatio(WHITE, tokens["--accent-btn"]));
     });
   }
 });
@@ -124,10 +179,10 @@ describe("parsers", () => {
   });
 
   it("fall back to the default for anything else", () => {
-    expect(parseAccent(null)).toBe("rain");
-    expect(parseAccent("pink")).toBe("rain");
-    expect(parseAccent("sage")).toBe("rain");
-    expect(parseAccent("petrol")).toBe("rain");
+    expect(parseAccent(null)).toBe("fern");
+    expect(parseAccent("pink")).toBe("fern");
+    expect(parseAccent("sage")).toBe("fern");
+    expect(parseAccent("petrol")).toBe("fern");
     expect(parseTextSize(null)).toBe("default");
     expect(parseTextSize("huge")).toBe("default");
     expect(parseMotion(null)).toBe("system");
@@ -138,11 +193,11 @@ describe("parsers", () => {
 describe("accentTokens and fontScale", () => {
   it("returns the tokens of one accent", () => {
     expect(accentTokens("clay")["--accent-btn"]).toBe(
-      ACCENTS[1].tokens["--accent-btn"]
+      ACCENTS[2].tokens["--accent-btn"]
     );
   });
 
-  it("falls back to Rain and the default size for an unknown id", () => {
+  it("falls back to Fern and the default size for an unknown id", () => {
     expect(accentTokens("nope" as AccentId)).toEqual(ACCENTS[0].tokens);
     expect(fontScale("nope" as TextSizeId)).toBe("100%");
   });

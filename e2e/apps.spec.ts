@@ -192,10 +192,10 @@ test("Settings choices persist across a reload and Reset restores the defaults",
   ).toBeChecked();
 
   await again.getByRole("button", { name: "Reset appearance" }).click();
-  await expect(html).toHaveAttribute("data-accent", "rain");
+  await expect(html).toHaveAttribute("data-accent", "fern");
   await expect(html).toHaveAttribute("data-motion", "system");
   await expect(html).toHaveCSS("font-size", "16px");
-  await expect(again.getByRole("radio", { name: "Rain" })).toBeChecked();
+  await expect(again.getByRole("radio", { name: "Fern" })).toBeChecked();
   await expect(again.getByRole("radio", { name: "Default" })).toBeChecked();
   await expect(
     again.getByRole("radio", { name: "Follow system" })
@@ -208,7 +208,7 @@ test("Settings choices persist across a reload and Reset restores the defaults",
     ])
   ).toEqual([null, null, null]);
   await page.reload();
-  await expect(html).toHaveAttribute("data-accent", "rain");
+  await expect(html).toHaveAttribute("data-accent", "fern");
 });
 
 test("settings survive a soft navigation", async ({ page }) => {
@@ -225,6 +225,80 @@ test("settings survive a soft navigation", async ({ page }) => {
   await expect(page).toHaveURL(/\/now$/);
   await expect(html).toHaveAttribute("data-accent", "clay");
   await expect(html).toHaveCSS("font-size", "18px");
+});
+
+const accentButton = (page: Page) =>
+  page.evaluate(() =>
+    getComputedStyle(globalThis.document.documentElement)
+      .getPropertyValue("--accent-btn")
+      .trim()
+  );
+
+test("a first visit gets Fern green, and an unknown or retired id falls back to it", async ({
+  page,
+}) => {
+  await gotoReady(page);
+  await expect(page.locator("html")).toHaveAttribute("data-accent", "fern");
+  expect(await accentButton(page)).toBe("#3a7227");
+  for (const legacy of ["sage", "petrol", "nonsense"]) {
+    await page.evaluate(
+      (value) => localStorage.setItem("timothybrits-accent", value),
+      legacy
+    );
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-accent", "fern");
+    expect(await accentButton(page)).toBe("#3a7227");
+  }
+});
+
+test("a visitor with Rain stored keeps blue", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("timothybrits-accent", "rain");
+  });
+  await gotoReady(page);
+  await expect(page.locator("html")).toHaveAttribute("data-accent", "rain");
+  expect(await accentButton(page)).toBe("#3c5da6");
+});
+
+test("choosing Rowan survives a reload and a soft navigation", async ({
+  page,
+}) => {
+  await gotoReady(page);
+  const html = page.locator("html");
+  const settings = await openFromMenu(page, "Settings");
+  await settings.getByRole("radio", { name: "Rowan" }).check();
+  await expect(html).toHaveAttribute("data-accent", "rowan");
+  expect(await accentButton(page)).toBe("#a62b52");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-accent", "rowan");
+  expect(await accentButton(page)).toBe("#a62b52");
+  await shell(page)
+    .icons.getByRole("link", { name: "Now", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/now$/);
+  await expect(html).toHaveAttribute("data-accent", "rowan");
+  expect(await accentButton(page)).toBe("#a62b52");
+});
+
+test("the five accent options fit the Settings window without sideways scroll and keep 44px targets on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await gotoReady(page);
+  const settings = await openFromMenu(page, "Settings");
+  const options = settings.locator(".setting-options").first();
+  await expect(options.getByRole("radio")).toHaveCount(5);
+  await expect(options.getByRole("radio").first()).toBeChecked();
+  const fits = await page.evaluate(
+    () =>
+      globalThis.document.documentElement.scrollWidth <=
+      globalThis.document.documentElement.clientWidth
+  );
+  expect(fits).toBe(true);
+  for (const label of await options.locator("label").all()) {
+    const box = (await label.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
 });
 
 test("blocked storage never stops the page from rendering", async ({
@@ -281,7 +355,7 @@ test("every accent keeps the page and the open Menu free of axe violations", asy
 }) => {
   await gotoReady(page);
   const settings = await openFromMenu(page, "Settings");
-  for (const accent of ["Clay", "Heather", "Rain"]) {
+  for (const accent of ["Clay", "Heather", "Rain", "Rowan", "Fern"]) {
     await settings.getByRole("radio", { name: accent }).check();
     await expect(page.locator("html")).toHaveAttribute(
       "data-accent",

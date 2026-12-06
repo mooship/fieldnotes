@@ -63,7 +63,7 @@ e2e/                Playwright seed and desktop accessibility checks
 
 Colours and spacing are custom properties in `src/styles/tokens.css`; element rules live in `src/styles/base.css`. The shell is `src/layouts/Layout.astro`, window controls are `src/components/DesktopWindow.astro`, geometry is `src/styles/desktop.css` and behaviour is `src/scripts/desktop.ts`.
 
-The look is a desktop with its own name, raindrop mark, icons and palette, rain on warm stone: a warm charcoal bottom panel, light warm stone windows, a rain blue accent (Rain, Clay and Heather can be chosen in Settings) and a deep petrol wallpaper (`#0d3a45`), one light scheme for every system colour preference. Print is always black on white. The apps catalogue in `src/lib/apps.ts` feeds the Menu and the desktop icons.
+The look is a desktop with its own name, raindrop mark, icons and palette, rain on warm stone: a warm charcoal bottom panel, light warm stone windows, a fern green accent (Fern, Rain, Clay, Heather and Rowan can be chosen in Settings) and a deep petrol wallpaper (`#0d3a45`), one light scheme for every system colour preference. Print is always black on white. The apps catalogue in `src/lib/apps.ts` feeds the Menu and the desktop icons.
 
 Type is Ubuntu Sans for the interface and reading text and JetBrains Mono for code and the terminal, served locally through Astro's font API (`fontProviders.fontsource()`), which injects the declarations at build time.
 

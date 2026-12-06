@@ -206,7 +206,7 @@ html.is-restoring .site-footer {
   }
 }
 
-/* Notifications: a bell in the tray and a popover of the newest unread posts. Contrast on panel #2a2622: accent-text 7.95, panel-mute 7.39, white on the count badge #3c5da6 6.35. */
+/* Notifications: a bell in the tray and a popover of the newest unread posts. Contrast on panel #2a2622: accent-text 9.27, panel-mute 7.39, white on the count badge #3a7227 5.81. */
 .panel-notif {
   position: relative;
   flex: none;
