@@ -264,6 +264,13 @@ body {
   align-items: start;
 }
 
+.intro-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  margin-top: var(--s4);
+}
+
 .intro-avatar {
   width: 120px;
   height: 120px;

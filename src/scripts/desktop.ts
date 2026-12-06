@@ -133,6 +133,12 @@ function initialiseDesktop() {
     const before = states.get(item);
     states.set(item, "open");
     item.hidden = false;
+    for (const other of windows) {
+      if (other !== item && other.classList.contains("is-maximised")) {
+        other.classList.remove("is-maximised");
+        markMaximised(other, false);
+      }
+    }
     syncScrollLock();
     focusWindow(item);
     item.focus({ preventScroll: true });
