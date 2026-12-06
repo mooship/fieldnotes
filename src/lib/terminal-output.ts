@@ -70,17 +70,16 @@ export function lineText(line: Line): string {
   return line.map((segment) => segment.text).join("");
 }
 
-const PADDED_KEY = /^\s*\S+\s+$/;
-
 /**
-How many characters a wrapped line hangs by: the width of a leading padded key
-(a command name in `help`, a label in the banner) that has text after it.
-Anything else wraps to the left edge.
+How many columns a wrapped row should hang by: the width of the leading
+styled segments, when they end in padding and plain text follows. A row that
+starts with a prompt, plain text or an unpadded name hangs by nothing.
 */
 export function hangColumns(line: Line): number {
-  const [first, second] = line;
-  if (first?.style === "key" && second && PADDED_KEY.test(first.text)) {
-    return first.text.length;
+  const first = line.findIndex((segment) => !segment.style);
+  if (first < 1) {
+    return 0;
   }
-  return 0;
+  const prefix = lineText(line.slice(0, first));
+  return /\s$/.test(prefix) ? prefix.length : 0;
 }

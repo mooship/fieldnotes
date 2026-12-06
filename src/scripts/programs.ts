@@ -63,7 +63,7 @@ function initialiseTerminal(signal: AbortSignal) {
     const row = document.createElement("p");
     const hang = hangColumns(line);
     if (hang > 0) {
-      row.className = "is-hanging";
+      row.className = "t-hang";
       row.style.setProperty("--hang", `${hang}ch`);
     }
     for (const part of line) {

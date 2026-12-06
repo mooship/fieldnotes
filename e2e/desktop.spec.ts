@@ -1914,6 +1914,43 @@ test.describe("desktop polish", () => {
     expect(post?.excerpt).toMatch(/<mark>trade\.?<\/mark>/);
   });
 
+  test("the search index holds post text only, not the desktop chrome", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/blog?view=desktop");
+    const found = await page.evaluate(async () => {
+      type Hit = {
+        url: string;
+        excerpt: string;
+        meta: { title: string };
+      };
+      type Found = { results: { data: () => Promise<Hit> }[] };
+      const pagefind: { search: (query: string | null) => Promise<Found> } =
+        await import(
+          /* @vite-ignore */ new URL("/pagefind/pagefind.js", location.origin)
+            .href
+        );
+      const everything = await pagefind.search(null);
+      const hit = await pagefind.search("crossbowmen");
+      const data = await Promise.all(hit.results.map((r) => r.data()));
+      const all = await Promise.all(everything.results.map((r) => r.data()));
+      return {
+        total: everything.results.length,
+        urls: data.map((d) => d.url),
+        excerpts: [...data, ...all].map((d) => d.excerpt),
+        titles: all.map((d) => d.meta.title),
+      };
+    });
+    expect(found.urls.some((url) => url.includes("age-of-empires-ii"))).toBe(
+      true
+    );
+    expect(found.total).toBeGreaterThanOrEqual(10);
+    for (const excerpt of found.excerpts) {
+      expect(excerpt).not.toMatch(/Terminal|neofetch|DateName/);
+    }
+    expect(found.titles).toContain("Age of Empires II");
+  });
+
   test("the blog search box uses the site's rounded font", async ({ page }) => {
     await gotoReady(page, "/blog?view=desktop");
     const input = page.locator("pagefind-searchbox input").first();
@@ -1932,6 +1969,21 @@ test.describe("phone polish", () => {
     hasTouch: true,
     isMobile: true,
     viewport: { width: 390, height: 844 },
+  });
+
+  test("wrapped petal rows hang under their description", async ({ page }) => {
+    await gotoReady(page, "/?view=desktop");
+    await openProgram(page, "Terminal");
+    await page.locator("#term-input").fill("petal list");
+    await page.locator("#term-input").press("Enter");
+    const row = page.locator(".term-log p.t-hang").first();
+    await expect(row).toBeVisible();
+    const indent = await row.evaluate((item) => {
+      const style = getComputedStyle(item);
+      return [style.paddingLeft, style.textIndent];
+    });
+    expect(Number.parseFloat(indent[0])).toBeGreaterThan(0);
+    expect(Number.parseFloat(indent[1])).toBe(-Number.parseFloat(indent[0]));
   });
 
   test("the open Menu locks the page behind it and keeps the scroll position", async ({

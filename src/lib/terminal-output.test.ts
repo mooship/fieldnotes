@@ -36,18 +36,27 @@ describe("terminal output helpers", () => {
     expect(lineText(line)).toBe("visitor@petrichor:~$ ls");
     expect(spokenText(line)).toBe(" ls");
   });
+});
 
-  it("hangs wrapped text under the column after a padded key", () => {
-    expect(hangColumns([seg("  man      ", "key"), seg("explain")])).toBe(11);
-    expect(hangColumns([seg("OS       ", "key"), seg("Petrichor")])).toBe(9);
+describe("hangColumns", () => {
+  it("hangs a row under the padded leading segments", () => {
+    expect(hangColumns([seg("  help     ", "key"), seg("List commands")])).toBe(
+      11
+    );
+    expect(
+      hangColumns([
+        seg("rain", "key"),
+        seg("/pages    ", "dim"),
+        seg("A description"),
+      ])
+    ).toBe(14);
   });
 
-  it("does not hang lines without a padded key column", () => {
+  it("does not hang plain, empty or unpadded rows", () => {
     expect(hangColumns([])).toBe(0);
-    expect(hangColumns([seg("  man <command>", "key")])).toBe(0);
-    expect(hangColumns([seg("man", "key"), seg("x")])).toBe(0);
-    expect(hangColumns([seg("two words ", "key"), seg("x")])).toBe(0);
-    expect(hangColumns([seg("a ", "dim"), seg("x")])).toBe(0);
-    expect(hangColumns([seg("a ", "key")])).toBe(0);
+    expect(hangColumns(plain("just text"))).toBe(0);
+    expect(hangColumns(echoLine("~", "ls"))).toBe(0);
+    expect(hangColumns([seg("name", "key"), seg("text")])).toBe(0);
+    expect(hangColumns([seg("only", "key")])).toBe(0);
   });
 });

@@ -67,8 +67,8 @@ function rows(packages: PetalPackage[]): Line[] {
   );
   return packages.map((pkg) => [
     seg(pkg.name, "key"),
-    seg(`/${pkg.section}`.padEnd(width - pkg.name.length), "dim"),
-    seg(`  ${shorten(pkg.description)}`),
+    seg(`/${pkg.section}`.padEnd(width - pkg.name.length + 2), "dim"),
+    seg(shorten(pkg.description)),
   ]);
 }
 

@@ -347,7 +347,7 @@ test.describe("on a phone", () => {
     await run(page, "help");
     await expect(log(page)).toContainText("Tab completes");
     const rows = await log(page)
-      .locator("p.is-hanging")
+      .locator("p.t-hang")
       .evaluateAll((items) =>
         items.map((item) => {
           const row = item as HTMLElement;
