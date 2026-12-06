@@ -1,4 +1,5 @@
 import { getCollection } from "astro:content";
+import type { List } from "mdast";
 import { toString as mdastToString } from "mdast-util-to-string";
 import readingTime from "reading-time";
 import rehypeExternalLinks from "rehype-external-links";
@@ -99,6 +100,56 @@ as words.
 export function computeReadingTime(body = ""): string {
   const tree = mdProcessor.parse(body);
   return readingTime(mdastToString(tree)).text;
+}
+
+function listText(list: List, depth: number): string[] {
+  return list.children.flatMap((item, index) => {
+    const marker = list.ordered ? `${(list.start ?? 1) + index}.` : "-";
+    const own = item.children
+      .filter((child) => child.type !== "list")
+      .map((child) => mdastToString(child))
+      .join(" ");
+    const nested = item.children.flatMap((child) =>
+      child.type === "list" ? listText(child, depth + 1) : []
+    );
+    return [`${"  ".repeat(depth)}${marker} ${own}`, ...nested];
+  });
+}
+
+/**
+A post body as plain text for the Terminal. Each block of the document becomes
+a paragraph, heading, list line, quote or block of code, with the Markdown
+syntax dropped.
+*/
+export function markdownToText(body = ""): string {
+  const blocks = mdProcessor.parse(body).children.map((node) => {
+    switch (node.type) {
+      case "code":
+        return node.value;
+      case "list":
+        return listText(node, 0).join("\n");
+      case "blockquote":
+        return mdastToString(node)
+          .split("\n")
+          .map((line) => `> ${line}`)
+          .join("\n");
+      case "table":
+        return node.children
+          .map((row) =>
+            row.children.map((cell) => mdastToString(cell)).join(" | ")
+          )
+          .join("\n");
+      case "thematicBreak":
+        return "* * *";
+      case "html":
+      case "definition":
+      case "footnoteDefinition":
+        return "";
+      default:
+        return mdastToString(node);
+    }
+  });
+  return blocks.filter(Boolean).join("\n\n");
 }
 
 /**
