@@ -72,6 +72,38 @@ describe("petal list", () => {
     expect(new Set(ends).size).toBe(1);
   });
 
+  it("keeps a long description to one short line, cut at a word", () => {
+    const long = `${"word ".repeat(30)}end`;
+    const rows = text(["list"], {
+      ...ctx,
+      projects: [
+        { name: "wordy", url: "https://example.org", description: long },
+      ],
+    }).split("\n");
+    const row = rows.find((line) => line.startsWith("wordy")) ?? "";
+    expect(row.endsWith("word...")).toBe(true);
+    expect(row.length).toBeLessThan(80);
+    expect(
+      text(["search", "end"], {
+        ...ctx,
+        projects: [
+          { name: "wordy", url: "https://example.org", description: long },
+        ],
+      })
+    ).toContain("wordy");
+  });
+
+  it("cuts a description with no spaces where it ends", () => {
+    const word = "w".repeat(80);
+    const out = text(["list"], {
+      ...ctx,
+      projects: [
+        { name: "one", url: "https://example.org", description: word },
+      ],
+    });
+    expect(out).toContain(`${"w".repeat(42)}...`);
+  });
+
   it("has no action", () => {
     expect(petal(["list"], ctx).action).toBeUndefined();
   });

@@ -49,6 +49,18 @@ export function packageList(ctx: TerminalContext): PetalPackage[] {
   ];
 }
 
+const MAX_BLURB = 42;
+
+/** A table cell is one short line, so a long project description is cut at a word. */
+function shorten(text: string): string {
+  if (text.length <= MAX_BLURB) {
+    return text;
+  }
+  const head = text.slice(0, MAX_BLURB);
+  const space = head.lastIndexOf(" ");
+  return `${space > 0 ? head.slice(0, space) : head}...`;
+}
+
 function rows(packages: PetalPackage[]): Line[] {
   const width = Math.max(
     ...packages.map((pkg) => pkg.name.length + pkg.section.length + 1)
@@ -56,7 +68,7 @@ function rows(packages: PetalPackage[]): Line[] {
   return packages.map((pkg) => [
     seg(pkg.name, "key"),
     seg(`/${pkg.section}`.padEnd(width - pkg.name.length), "dim"),
-    seg(`  ${pkg.description}`),
+    seg(`  ${shorten(pkg.description)}`),
   ]);
 }
 
