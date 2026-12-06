@@ -13,6 +13,9 @@ async function openTerminal(page: Page) {
   await expect(
     page.getByRole("region", { name: "Terminal", exact: true })
   ).toBeVisible();
+  await expect(
+    page.getByRole("log", { name: "Terminal output" })
+  ).toContainText("timothybrits.co.za");
 }
 
 const log = (page: Page) => page.getByRole("log", { name: "Terminal output" });
@@ -59,6 +62,7 @@ test.describe("on a desktop", () => {
     page,
   }) => {
     await openTerminal(page);
+    await expect(input(page)).toBeFocused();
     await input(page).fill("cat pa");
     await input(page).press("Tab");
     await expect(input(page)).toHaveValue("cat pages/");
@@ -72,6 +76,7 @@ test.describe("on a desktop", () => {
     page,
   }) => {
     await openTerminal(page);
+    await expect(input(page)).toBeFocused();
     await input(page).press("Tab");
     await expect(input(page)).not.toBeFocused();
   });
