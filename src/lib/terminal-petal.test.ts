@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TerminalContext } from "./terminal-fs";
-import { lineText } from "./terminal-output";
+import { hangColumns, lineText } from "./terminal-output";
 import { packageList, petal } from "./terminal-petal";
 
 const ctx: TerminalContext = {
@@ -70,6 +70,14 @@ describe("petal list", () => {
       (match) => (match?.index ?? 0) + (match?.[0].length ?? 0)
     );
     expect(new Set(ends).size).toBe(1);
+  });
+
+  it("hangs wrapped rows under the description", () => {
+    const rows = petal(["list"], ctx).lines.slice(1);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(hangColumns(row)).toBeGreaterThan(0);
+    }
   });
 
   it("keeps a long description to one short line, cut at a word", () => {

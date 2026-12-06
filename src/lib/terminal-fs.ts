@@ -286,15 +286,18 @@ function packNames(nodes: FsNode[], columns: number): Line[] {
 
 function longRow(node: FsNode, nameWidth: number): Line {
   const date = node.type === "file" && node.date ? node.date : "-";
+  const about = node.type === "file" && node.kind === "post" ? node.title : "";
+  const text = node.type === "file" ? about || node.info : "";
   const row: Line = [
     seg(perms(node), "dim"),
     seg(`  ${date.padEnd(11)}  `, "dim"),
-    seg(displayName(node).padEnd(nameWidth), nodeStyle(node)),
+    seg(
+      displayName(node).padEnd(nameWidth) + (text ? "  " : ""),
+      nodeStyle(node)
+    ),
   ];
-  const about = node.type === "file" && node.kind === "post" ? node.title : "";
-  const text = node.type === "file" ? about || node.info : "";
   if (text) {
-    row.push(seg(`  ${text}`));
+    row.push(seg(text));
   }
   return row;
 }

@@ -20,6 +20,7 @@ import { createTextLoader } from "../lib/terminal-index";
 import {
   blank,
   echoLine,
+  hangColumns,
   type Line,
   plain,
   promptText,
@@ -60,6 +61,11 @@ function initialiseTerminal(signal: AbortSignal) {
 
   const renderLine = (line: Line) => {
     const row = document.createElement("p");
+    const hang = hangColumns(line);
+    if (hang > 0) {
+      row.className = "t-hang";
+      row.style.setProperty("--hang", `${hang}ch`);
+    }
     for (const part of line) {
       const span = document.createElement("span");
       span.textContent = part.text;
