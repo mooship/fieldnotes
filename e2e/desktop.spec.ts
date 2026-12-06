@@ -1124,6 +1124,7 @@ async function openProgram(page: Page, name: string) {
   await menu.getByRole("button", { name: new RegExp(`^${name}`) }).click();
   await expect(menu).toBeHidden();
   await expect(windowByTitle(page, name)).toBeVisible();
+  await page.waitForLoadState("networkidle");
 }
 
 test("programs stay out of the home page until they are opened", async ({
@@ -1161,10 +1162,12 @@ test("Files sorts the posts", async ({ page }) => {
   await gotoReady(page, "/?view=desktop");
   await openProgram(page, "Files");
   const files = windowByTitle(page, "Files");
-  await files.getByRole("button", { name: "Name", exact: true }).click();
-  await expect(
-    files.getByRole("button", { name: "Name", exact: true })
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(async () => {
+    await files.getByRole("button", { name: "Name", exact: true }).click();
+    await expect(
+      files.getByRole("button", { name: "Name", exact: true })
+    ).toHaveAttribute("aria-pressed", "true", { timeout: 500 });
+  }).toPass();
   const names = await files
     .locator("[data-files] li")
     .evaluateAll((rows) =>

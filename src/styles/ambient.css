@@ -258,7 +258,7 @@ html.is-restoring .site-footer {
 }
 
 .notif-popover :focus-visible {
-  outline: 3px solid var(--icon-white);
+  outline: 2px solid var(--icon-white);
   outline-offset: 2px;
 }
 

@@ -172,7 +172,7 @@
 }
 
 .setting-option:has(input:focus-visible) {
-  outline: 3px solid var(--signal);
+  outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
 
@@ -219,7 +219,7 @@
 
 .about:focus-visible,
 .monitor:focus-visible {
-  outline: 3px solid var(--signal);
+  outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
 

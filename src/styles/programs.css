@@ -127,8 +127,8 @@
 }
 
 .term :focus-visible {
-  outline: 3px solid var(--term-ring);
-  outline-offset: -3px;
+  outline: 2px solid var(--term-ring);
+  outline-offset: -2px;
 }
 
 /* A terminal has no box around its input: the prompt brightens and the caret shows where typing goes. */
@@ -166,7 +166,7 @@
 }
 
 .term .term-tap :focus-visible {
-  outline: 3px solid var(--signal);
+  outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
 

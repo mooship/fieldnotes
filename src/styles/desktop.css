@@ -579,7 +579,7 @@ body {
 .os-menu :focus-visible,
 .desktop-icon:focus-visible,
 .site-footer a:focus-visible {
-  outline: 3px solid var(--icon-white);
+  outline: 2px solid var(--icon-white);
   outline-offset: 2px;
 }
 
@@ -588,7 +588,7 @@ body {
 }
 
 body :focus-visible {
-  outline: 3px solid var(--signal);
+  outline: 2px solid var(--signal);
   outline-offset: 2px;
 }
 

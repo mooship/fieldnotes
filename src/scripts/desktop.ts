@@ -159,21 +159,35 @@ function initialiseDesktop() {
   }
 
   let programsLoaded = false;
+  const warmPrograms = () => {
+    if (!programsLoaded) {
+      programsLoaded = true;
+      void import("./programs");
+    }
+  };
   document.addEventListener(
     "os:open",
     (event) => {
       const item = event.target as HTMLElement;
-      if (
-        !programsLoaded &&
-        item.classList.contains("is-program") &&
-        !item.dataset.module
-      ) {
-        programsLoaded = true;
-        void import("./programs");
+      if (item.classList.contains("is-program") && !item.dataset.module) {
+        warmPrograms();
       }
     },
     { signal, capture: true }
   );
+  const warmFor = (event: Event) => {
+    const id = (event.target as HTMLElement).closest<HTMLElement>(
+      "[data-program]"
+    )?.dataset.program;
+    const target = id
+      ? document.querySelector<HTMLElement>(`#${CSS.escape(`window-${id}`)}`)
+      : null;
+    if (target && !target.dataset.module) {
+      warmPrograms();
+    }
+  };
+  document.addEventListener("pointerover", warmFor, { signal, passive: true });
+  document.addEventListener("focusin", warmFor, { signal });
   document.addEventListener(
     "os:request-open",
     (event) => {
