@@ -179,6 +179,16 @@ describe("aliases", () => {
 });
 
 describe("variables", () => {
+  it("refuses a variable past the cap with an error and a failing status", () => {
+    const sh = shell();
+    sh.run(`export BIG=${"x".repeat(1200)}`);
+    expect(sh.text("export A=$BIG$BIG$BIG$BIG")).toContain(
+      "export: A: variable too long"
+    );
+    expect(sh.session.vars.A).toBeUndefined();
+    expect(sh.session.status).toBe(1);
+  });
+
   it("lists, sets and clears variables", () => {
     const sh = shell();
     expect(sh.text("env")).toContain("HOME=/home/visitor");

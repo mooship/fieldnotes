@@ -13,7 +13,7 @@ import { fileCommands } from "./terminal-cmd-files";
 import { COMMANDS, findCommand, GROUPS } from "./terminal-commands";
 import { blank, type Line, plain, seg } from "./terminal-output";
 import { petal } from "./terminal-petal";
-import { HOSTNAME } from "./terminal-session";
+import { HOSTNAME, setVariable } from "./terminal-session";
 import { formatDateTime, formatDuration } from "./terminal-time";
 
 const RAIN_ROWS = 6;
@@ -186,9 +186,12 @@ function exportCommand({ args, session }: CommandContext): CommandResult {
     if (!IDENTIFIER.test(name)) {
       err.push(`export: '${arg}': not a valid identifier`);
     } else if (equals !== -1) {
-      session.vars[name] = arg.slice(equals + 1);
+      const refusal = setVariable(session.vars, name, arg.slice(equals + 1));
+      if (refusal) {
+        err.push(`export: ${name}: ${refusal}`);
+      }
     } else if (!Object.hasOwn(session.vars, name)) {
-      session.vars[name] = "";
+      setVariable(session.vars, name, "");
     }
   }
   return finish([], err);

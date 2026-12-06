@@ -28,6 +28,7 @@ import { type Line, lineText, plain, seg } from "./terminal-output";
 import { type Command, literalWord, parse, type Word } from "./terminal-parse";
 import {
   createSession,
+  setVariable,
   type TerminalAction,
   type TerminalEnv,
   type TerminalResult,
@@ -166,10 +167,18 @@ function runSimple(
     assignments.every((item) => item !== undefined)
   ) {
     const inert = { ...expansion, list: () => [] };
+    const err: Line[] = [];
     for (const item of assignments) {
-      session.vars[item.name] = expandWords([item.value], inert).join(" ");
+      const refusal = setVariable(
+        session.vars,
+        item.name,
+        expandWords([item.value], inert).join(" ")
+      );
+      if (refusal) {
+        err.push(errorLine(`psh: ${item.name}: ${refusal}`));
+      }
     }
-    return { out: [], err: [], status: 0 };
+    return { out: [], err, status: err.length > 0 ? 1 : 0 };
   }
 
   const words = expandWords(command.words, { ...expansion, keepLiteral });

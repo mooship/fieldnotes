@@ -457,6 +457,25 @@ describe("variables, quotes and expansion", () => {
     expect(sh.text(`echo "$pattern"`)).toBe("*");
   });
 
+  it("refuses an assignment that grows past the variable cap", () => {
+    const sh = shell();
+    sh.run(`a=${"x".repeat(1500)}`);
+    expect(sh.text("a=$a$a$a")).toContain("variable too long");
+    expect(sh.session.status).toBe(1);
+    expect(sh.session.vars.a).toHaveLength(1500);
+  });
+
+  it("refuses an assignment past the total cap without throwing", () => {
+    const sh = shell();
+    sh.run(`a=${"x".repeat(3000)}`);
+    let text = "";
+    for (let index = 0; index < 8 && !text; index += 1) {
+      text = sh.text(`v${index}=$a`);
+    }
+    expect(text).toContain("too many variables");
+    expect(sh.session.status).toBe(1);
+  });
+
   it("prints an empty line for an unset variable", () => {
     expect(shell().text("echo $NOPE")).toBe("");
   });

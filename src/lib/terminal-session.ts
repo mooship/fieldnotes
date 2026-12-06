@@ -55,6 +55,31 @@ export interface TerminalResult {
   cwd: string;
 }
 
+export const MAX_VARIABLE_VALUE = 4096;
+export const MAX_VARIABLES_TOTAL = 16 * 1024;
+
+/** Stores a variable unless a cap would be passed; returns the reason when it refuses, and never throws. */
+export function setVariable(
+  vars: Record<string, string>,
+  name: string,
+  value: string
+): string | undefined {
+  if (value.length > MAX_VARIABLE_VALUE) {
+    return `variable too long (the limit is ${MAX_VARIABLE_VALUE} characters)`;
+  }
+  let total = name.length + value.length;
+  for (const [key, text] of Object.entries(vars)) {
+    if (key !== name) {
+      total += key.length + text.length;
+    }
+  }
+  if (total > MAX_VARIABLES_TOTAL) {
+    return `too many variables (the limit is ${MAX_VARIABLES_TOTAL / 1024} KiB in all)`;
+  }
+  vars[name] = value;
+  return undefined;
+}
+
 export const HOSTNAME = "petrichor";
 export const SHELL_NAME = "psh";
 
