@@ -56,6 +56,9 @@ export default defineConfig({
     inlineStylesheets: "never",
   },
   vite: {
+    define: {
+      __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+    },
     build: {
       // Force every component script to its own external, immutable-cached
       // /_astro/*.js file rather than inlined into the page. A page with any

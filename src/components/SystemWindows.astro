@@ -1,0 +1,119 @@
+---
+import { APPS, countApps } from "../lib/apps";
+import { getBlogPosts } from "../lib/blog";
+import { postsPerYear } from "../lib/monitor";
+import { formatBuildDate, releaseLine } from "../lib/release";
+import { ACCENTS, MOTIONS, TEXT_SIZES } from "../lib/settings";
+import DesktopWindow from "./DesktopWindow.astro";
+import Icon from "./Icon.astro";
+
+const posts = await getBlogPosts();
+const { pages, programs } = countApps(APPS);
+const years = postsPerYear(posts.map((post) => post.data.pubDate));
+const line = releaseLine(__BUILD_DATE__);
+const built = formatBuildDate(__BUILD_DATE__);
+---
+
+<DesktopWindow id="settings" title="Settings" position="settings" program module="apps" hidden>
+  <div class="settings" data-settings>
+    <p class="settings-intro">Appearance. Each choice is kept in this browser only.</p>
+    <fieldset class="setting-group">
+      <legend>Accent colour</legend>
+      <div class="setting-options">
+        {ACCENTS.map((accent) => (
+          <label class="setting-option">
+            <input type="radio" name="accent" value={accent.id} />
+            <span class="setting-swatch" style={`background: ${accent.tokens["--sage-btn"]}`} aria-hidden="true"></span>
+            <span>{accent.name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset class="setting-group">
+      <legend>Text size</legend>
+      <div class="setting-options">
+        {TEXT_SIZES.map((size) => (
+          <label class="setting-option">
+            <input type="radio" name="textSize" value={size.id} />
+            <span>{size.name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset class="setting-group">
+      <legend>Motion</legend>
+      <div class="setting-options">
+        {MOTIONS.map((motion) => (
+          <label class="setting-option">
+            <input type="radio" name="motion" value={motion.id} />
+            <span>{motion.name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset class="setting-group" data-settings-sound hidden>
+      <legend>Sound</legend>
+      <div class="setting-options">
+        <label class="setting-option">
+          <input type="checkbox" name="sound" />
+          <span>Play interface sounds</span>
+        </label>
+      </div>
+    </fieldset>
+    <div class="setting-actions">
+      <button type="button" class="app-button" data-settings-reset>Reset appearance</button>
+      <button type="button" class="setting-link" data-program="about">About Petrichor</button>
+    </div>
+    <p class="visually-hidden" role="status" data-settings-status></p>
+  </div>
+</DesktopWindow>
+<DesktopWindow id="about" title="About Petrichor" position="about" program module="apps" hidden>
+  {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the window scrolls on short screens, so its content must be reachable by keyboard */}
+  <section class="about" aria-label="About this release" tabindex="0">
+    <div class="about-mark"><Icon name="drop" size={64} /></div>
+    <h2 class="about-name">{line}</h2>
+    <p class="about-built">Built on {built}</p>
+    <dl class="facts">
+      <div><dt>Made with</dt><dd>Astro, prerendered to static pages</dd></div>
+      <div><dt>Served by</dt><dd>Cloudflare Workers</dd></div>
+      <div><dt>Fonts</dt><dd>Ubuntu Sans and JetBrains Mono</dd></div>
+      <div><dt>Posts</dt><dd>{posts.length}</dd></div>
+      <div><dt>Pages</dt><dd>{pages}</dd></div>
+      <div><dt>Programs</dt><dd>{programs}</dd></div>
+    </dl>
+  </section>
+</DesktopWindow>
+<DesktopWindow id="monitor" title="System Monitor" position="monitor" program module="apps" hidden>
+  {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the window scrolls on short screens, so its content must be reachable by keyboard */}
+  <section class="monitor" data-monitor aria-label="System facts" tabindex="0">
+    <h2 class="monitor-heading">This build</h2>
+    <dl class="facts">
+      <div><dt>Release</dt><dd>{line}</dd></div>
+      <div><dt>Built</dt><dd>{built}</dd></div>
+      <div><dt>Posts</dt><dd>{posts.length}</dd></div>
+      <div><dt>Pages</dt><dd>{pages}</dd></div>
+    </dl>
+    <h2 class="monitor-heading">This page</h2>
+    <dl class="facts">
+      <div><dt>Time since this tab opened the site</dt><dd data-monitor-uptime>Not measured</dd></div>
+      <div><dt>Viewport</dt><dd data-monitor-viewport>Not measured</dd></div>
+      <div><dt>View</dt><dd data-monitor-view>Not measured</dd></div>
+      <div><dt>Page language</dt><dd data-monitor-page-language>Not measured</dd></div>
+      <div><dt>Browser language</dt><dd data-monitor-browser-language>Not measured</dd></div>
+    </dl>
+    {years.length > 0 && (
+      <>
+        <h2 class="monitor-heading">Posts per year</h2>
+        <ul class="bars">
+          {years.map((row) => (
+            <li>
+              <span class="bar-year">{row.year}</span>
+              <span class="bar-track" aria-hidden="true"><span class="bar-fill" style={`width: ${row.share}%`}></span></span>
+              <span class="bar-count">{row.count} {row.count === 1 ? "post" : "posts"}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </section>
+</DesktopWindow>
