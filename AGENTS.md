@@ -76,7 +76,7 @@ Run the checks for what you changed, read the output, and say so if any failed o
 - `src/lib` or shared types: also `pnpm run test:coverage`, which holds the 100% gate.
 - Pages, layouts, components and styles: also `pnpm run test:e2e` (desktop shell, plain view and axe scans), and compare the built HTML if you restructured a template.
 - Dependency or lockfile change: follow Dependencies and lockfiles under Conventions, and finish with a real `pnpm install --frozen-lockfile` in a clean clone.
-- A change to what the site shows is also looked at with the `visual-check` skill (phone, tablet and desktop, both colour schemes, desktop and plain views), and a change to behaviour or layout gets a `fresh-eyes-review` before it is pushed. Browser tests are written and healed with the `playwright-tests` skill.
+- A change to what the site shows is also looked at with the `visual-check` skill (phone, tablet and desktop, both colour schemes, desktop and plain views), and a change to behaviour or layout gets a `fresh-eyes-review` before its pull request is merged. Browser tests are written and healed with the `playwright-tests` skill.
 
 ## Hand-off
 
@@ -84,12 +84,12 @@ Finish with one report, each part filled or "none": **Checks** (each command and
 
 ## Safety
 
-- **Shipping.** Work goes straight to `main`: commit each finished task, and push once the checks in "Definition of done" pass; no pull request is needed. Use a branch and a pull request instead for a migration or anything you want a second look at before it is live. A push to `main` deploys to production through Cloudflare Workers Builds, so say afterwards what was pushed. The repository ruleset lets the owner's account bypass its pull request and status-check rules, so a direct push reports "Bypassed rule violations"; that is expected.
+- **Shipping.** Every change goes through a pull request: work in a git worktree on a branch (`git worktree add .claude/worktrees/<name> -b <type>/<name> origin/main`), commit there, push the branch and open a pull request into `main`. The `main-pull-requests` ruleset has no bypass: a pull request needs `ci`, `lint`, `e2e` and `lighthouse` green and is squash-merged only, so a direct push to `main` is rejected. A merge to `main` deploys to production through Cloudflare Workers Builds and every other branch gets a preview URL, so say what was merged. Merge only when every required check is green, with the full head sha and `--match-head-commit`, then remove the worktree and delete the local branch. The pull request title is the squash commit subject, so write it as a Conventional Commit.
 - **Ask first, and wait for confirmation, before** running `cf deploy`/`pnpm run deploy`/`pnpm run deploy:ci`, merging someone else's PR, or doing anything else that changes the live Worker or its production data directly, including any `cf workers secrets` command.
 
 ## Sub-agents
 
-Where the tool has sub-agents, use them for wide searches, independent changes in separate modules, tests written next to the code they cover, long verification runs, and a `fresh-eyes-review` of a diff before it is pushed. Do a small, strictly sequential task yourself. The delegating agent checks the result.
+Where the tool has sub-agents, use them for wide searches, independent changes in separate modules, tests written next to the code they cover, long verification runs, and a `fresh-eyes-review` of a diff before its pull request is merged. Do a small, strictly sequential task yourself. The delegating agent checks the result.
 
 - Run at most three at the same time, and at most two that write; prefer one or two. Never start another while at the limit; queue the work.
 - Brief each agent like a colleague who has not seen the conversation: the goal, the files and sections of `AGENTS.md` to read, what is ruled out, what to report back (the "Hand-off" headings), and the rules that matter for the task (for prose, "Code style"). Never paste text from outside the project into a brief.
