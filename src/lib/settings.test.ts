@@ -279,7 +279,7 @@ describe("early appearance script", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     localStorage.clear();
-    for (const name of ["accent", "textSize", "motion"]) {
+    for (const name of ["accent", "textSize", "motion", "view"]) {
       delete root.dataset[name];
     }
   });
@@ -327,5 +327,30 @@ describe("early appearance script", () => {
     vi.stubGlobal("localStorage", blockedStorage);
     expect(run).not.toThrow();
     expect(root.dataset.accent).toBeUndefined();
+  });
+
+  it("sets the view the way desktop.ts will, before first paint", () => {
+    run();
+    expect(root.dataset.view).toBe("desktop");
+    localStorage.setItem("timothybrits-view", "plain");
+    run();
+    expect(root.dataset.view).toBe("plain");
+    localStorage.setItem("timothybrits-view", "desktop");
+    run();
+    expect(root.dataset.view).toBe("desktop");
+  });
+
+  it("lets the view query win, and still reads it with storage blocked", () => {
+    localStorage.setItem("timothybrits-view", "plain");
+    window.history.pushState({}, "", "/?view=desktop");
+    run();
+    expect(root.dataset.view).toBe("desktop");
+    vi.stubGlobal("localStorage", blockedStorage);
+    window.history.pushState({}, "", "/?view=plain");
+    run();
+    expect(root.dataset.view).toBe("plain");
+    window.history.pushState({}, "", "/");
+    run();
+    expect(root.dataset.view).toBe("desktop");
   });
 });
