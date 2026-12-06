@@ -4,8 +4,9 @@ export interface Project {
   description: string;
 }
 
-const ITEM = /<li>([\s\S]*?)<\/li>/g;
-const FIRST_ANCHOR = /<a\s+href="([^"]*)"[^>]*>([^<]*)<\/a>/;
+const ITEM = /<li[^>]*>([\s\S]*?)<\/li>/g;
+const HEADING = /<h3[^>]*>([^<]*)<\/h3>/;
+const FIRST_ANCHOR = /<a\s[^>]*?href="([^"]*)"[^>]*>([^<]*)<\/a>/;
 const DESCRIPTION = /<p class="project-desc">([\s\S]*?)<\/p>/;
 const FIRST_SENTENCE = /^.*?\.(?=\s|$)/;
 
@@ -26,9 +27,10 @@ function firstSentence(html: string): string {
 
 /**
 Reads the open source projects out of the raw section markdown, so the
-Terminal's package list always matches what the Projects window shows. Only
-the first link of each list item counts, and only an https one: a link the
-site did not write can never become something the Terminal opens.
+Terminal's package list always matches what the Projects window shows. The
+heading names a project when there is one. Only the first link of each list
+item counts, and only an https one: a link the site did not write can never
+become something the Terminal opens.
 */
 export function parseProjects(markdown: string): Project[] {
   const projects: Project[] = [];
@@ -39,7 +41,7 @@ export function parseProjects(markdown: string): Project[] {
     }
     const description = DESCRIPTION.exec(item)?.[1] ?? "";
     projects.push({
-      name: projectSlug(anchor[2]),
+      name: projectSlug(HEADING.exec(item)?.[1] ?? anchor[2]),
       url: anchor[1],
       description: firstSentence(description),
     });

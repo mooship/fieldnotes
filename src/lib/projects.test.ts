@@ -47,6 +47,17 @@ describe("parseProjects", () => {
     ]);
   });
 
+  it("names a card by its heading, not by the button text", () => {
+    const card = `<li class="app-card"><h3>Map Cairn</h3><p class="project-desc">A toolkit.</p><a class="app-button" href="https://example.org/map">Open Map Cairn</a></li>`;
+    expect(parseProjects(card)).toEqual([
+      {
+        name: "map-cairn",
+        url: "https://example.org/map",
+        description: "A toolkit.",
+      },
+    ]);
+  });
+
   it("keeps a description that has no full stop", () => {
     const text = `<li><a href="https://example.org/x">X</a><p class="project-desc">No stop</p></li>`;
     expect(parseProjects(text)[0].description).toBe("No stop");

@@ -131,6 +131,15 @@
   outline-offset: -3px;
 }
 
+/* A terminal has no box around its input: the prompt brightens and the caret shows where typing goes. */
+.term .term-form input:focus-visible {
+  outline: 0;
+}
+
+.term-form:focus-within .term-prompt {
+  color: var(--term-ink);
+}
+
 .term-tap {
   display: flex;
   flex-wrap: wrap;

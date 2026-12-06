@@ -27,6 +27,12 @@ async function openFromMenu(page: Page, name: string, title = name) {
   await expect(menu).toBeHidden();
   const win = page.getByRole("region", { name: title, exact: true });
   await expect(win).toBeVisible();
+  if (name === "Settings") {
+    await expect(win.locator("[data-settings]")).toHaveAttribute(
+      "data-ready",
+      "true"
+    );
+  }
   return win;
 }
 
@@ -241,6 +247,10 @@ test("blocked storage never stops the page from rendering", async ({
     .menu.getByRole("button", { name: /^Settings/ })
     .click();
   const settings = page.getByRole("region", { name: "Settings", exact: true });
+  await expect(settings.locator("[data-settings]")).toHaveAttribute(
+    "data-ready",
+    "true"
+  );
   await settings.getByRole("radio", { name: "Clay" }).check();
   await expect(page.locator("html")).toHaveAttribute("data-accent", "clay");
 });

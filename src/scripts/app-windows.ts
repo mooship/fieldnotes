@@ -32,6 +32,8 @@ function initialiseSettingsWindow(signal: AbortSignal) {
   const panelToggle = document.querySelector<HTMLElement>(
     "[data-sound-toggle]"
   );
+  root.dataset.ready = "true";
+  signal.addEventListener("abort", () => delete root.dataset.ready);
 
   const choose = (name: keyof Appearance, value: string) => {
     const input = root.querySelector<HTMLInputElement>(
