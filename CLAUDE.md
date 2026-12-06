@@ -2,7 +2,7 @@
 
 ## Project skills and agents
 
-The skills in `.claude/skills/` (`playwright-tests`, `visual-check`, `fresh-eyes-review`) are the procedures behind `AGENTS.md`; load the one that matches the task before you start. OpenCode reads the same folder, so nothing is mirrored. The agent `fresh-eyes-reviewer` in `.claude/agents/` runs `sonnet` and wraps `fresh-eyes-review`. Where a skill and `AGENTS.md` disagree, `AGENTS.md` wins.
+The skills in `.claude/skills/` (`playwright-tests`, `visual-check`, `fresh-eyes-review`) are the procedures behind `AGENTS.md`; load the one that matches the task before you start. The agents `fresh-eyes-reviewer` (wraps `fresh-eyes-review`) and `ui-verifier` (wraps `visual-check` and signs off visible changes) in `.claude/agents/` run `sonnet`. Where a skill and `AGENTS.md` disagree, `AGENTS.md` wins.
 
 ## Delegating to sub-agents
 

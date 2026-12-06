@@ -16,6 +16,8 @@ export default [
       ".astro-cache/",
       ".github/",
       ".claude/",
+      "test-results/",
+      "playwright-report/",
     ],
   },
   {

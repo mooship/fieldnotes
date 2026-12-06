@@ -65,7 +65,7 @@ e2e/                Playwright seed and desktop accessibility checks
 
 Colours and spacing are custom properties in `src/styles/tokens.css`; element rules live in `src/styles/base.css`. The shell is `src/layouts/Layout.astro`, window controls are `src/components/DesktopWindow.astro`, geometry is `src/styles/desktop.css` and behaviour is `src/scripts/desktop.ts`.
 
-The palette is called Oat and Petrol and has four colours. Light: desktop `#c5bfb1`, paper `#f5f1e8`, ink `#302e29`, petrol `#17635d`. Dark follows the system `prefers-color-scheme` setting: desktop `#3a3731`, paper `#22201c`, ink `#ece6d8`, petrol `#7cc4b8`, with a `#0e0d0b` hard shadow. There's no manual toggle, and print is always black on white. Corners stay square, borders 2px, shadows hard and offset, and links invert on hover. No glass, gradients, blur or decorative animation.
+The look is a Metal Gear Solid codec-style terminal with one dark palette for every system colour preference: desktop `#020b09`, paper `#06201a`, ink `#8cf5c8`, signal `#56d8f2`, with a `#14634c` hard shadow. Scanlines and the title-bar cursor are CSS only and switch off under reduced motion. There is no manual toggle, and print is always black on white.
 
 Type is VT323 for display and IBM Plex Mono for body and code, served locally through Astro's font API (`fontProviders.fontsource()`), which injects the declarations at build time.
 
@@ -75,7 +75,7 @@ Type is VT323 for display and IBM Plex Mono for body and code, served locally th
 
 Focus a window's title bar and use the arrow keys to move it, or use the directional buttons in its actions menu. Escape on the title bar closes the actions menu if it's open, and otherwise closes the window. Escape inside the window body (the blog search field, for example) is left alone. Closing returns focus to the launcher, and reopening brings the window back. Focus brings a window forward without trapping the keyboard. Reduced motion removes transitions.
 
-Ink on paper is 12.03:1 and petrol on paper is 6.25:1. Petrol on the desktop colour is 3.85:1, which is fine for focus outlines but not for small text. Desktop targets are at least 24px and phone close boxes 44px. Run the browser checks after changing focus, controls or layout.
+Ink on paper is 13.02:1 and signal on paper is 10.17:1; signal on the desktop colour is 11.86:1. Desktop targets are at least 24px and phone close boxes 44px. Run the browser checks after changing focus, controls or layout.
 
 ## Stack
 

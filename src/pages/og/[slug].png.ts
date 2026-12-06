@@ -7,9 +7,9 @@ import { getBlogPosts, getPostSlug } from "../../lib/blog";
 
 const require = createRequire(import.meta.url);
 
-const PAPER = "#f5f1e8";
-const INK = "#302e29";
-const SIGNAL = "#17635d";
+const PAPER = "#06201a";
+const INK = "#8cf5c8";
+const SIGNAL = "#56d8f2";
 
 type OgFonts = { display: Buffer; regular: Buffer; bold: Buffer };
 

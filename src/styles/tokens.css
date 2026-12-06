@@ -1,13 +1,13 @@
-/* Oat & Petrol. Light: desktop #c5bfb1, paper #f5f1e8, ink #302e29, petrol #17635d. */
-/* Dark: desktop #3a3731, paper #22201c, ink #ece6d8, petrol #7cc4b8. */
+/* Codec. One dark scheme for every system preference: desktop #020b09, paper #06201a, ink #8cf5c8, signal #56d8f2. */
+/* Contrast: ink/paper 13.02, ink/desktop 15.18, signal/paper 10.17, signal/desktop 11.86. */
 /* Spacing runs on a 4px unit: the 2px border doubled, controls at 7u, phone close boxes at 11u. */
 :root {
-  color-scheme: light dark;
-  --desktop: #c5bfb1;
-  --paper: #f5f1e8;
-  --ink: #302e29;
-  --signal: #17635d;
-  --shadow: var(--ink);
+  color-scheme: dark;
+  --desktop: #020b09;
+  --paper: #06201a;
+  --ink: #8cf5c8;
+  --signal: #56d8f2;
+  --shadow: #14634c;
   --paper-deep: var(--desktop);
   --ink-soft: var(--ink);
   --rule: var(--ink);
@@ -31,14 +31,4 @@
   --shadow-offset: 8px;
   --z-skip-link: 9999;
   --z-reading-progress: 20;
-}
-
-@media screen and (prefers-color-scheme: dark) {
-  :root {
-    --desktop: #3a3731;
-    --paper: #22201c;
-    --ink: #ece6d8;
-    --signal: #7cc4b8;
-    --shadow: #0e0d0b;
-  }
 }

@@ -423,16 +423,16 @@ test("dark system preference switches the palette and print stays light", async 
   await page.emulateMedia({ colorScheme: "light" });
   await gotoReady(page, "/?view=desktop");
   expect(await surfaces()).toEqual({
-    scheme: "light dark",
-    paper: "rgb(245, 241, 232)",
-    ink: "rgb(48, 46, 41)",
+    scheme: "dark",
+    paper: "rgb(6, 32, 26)",
+    ink: "rgb(140, 245, 200)",
   });
 
   await page.emulateMedia({ colorScheme: "dark" });
   await expect.poll(surfaces).toEqual({
-    scheme: "light dark",
-    paper: "rgb(34, 32, 28)",
-    ink: "rgb(236, 230, 216)",
+    scheme: "dark",
+    paper: "rgb(6, 32, 26)",
+    ink: "rgb(140, 245, 200)",
   });
 
   await page.emulateMedia({ media: "print" });
