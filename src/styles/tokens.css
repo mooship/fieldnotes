@@ -68,3 +68,17 @@
   --z-wipe: 200;
   --z-skip-link: 9999;
 }
+
+/* Dig Site. Earth #b79b73 against the grid gaps (ink-soft) 3.65, covered-tile hover #c9b08b 4.62; desktop green on earth 4.42 and on hover 5.59; ink on earth 5.36. Digits on a dug tile (paper-deep #e6e6e3): 1 6.21, 2 5.27, 3 5.77, 4 7.79, 5 6.71, 6 5.47, 7 11.32, 8 5.55. */
+:root {
+  --dig-earth: #b79b73;
+  --dig-earth-hover: #c9b08b;
+  --dig-1: #1f4fa3;
+  --dig-2: #2c6a1e;
+  --dig-3: #a5271f;
+  --dig-4: #5b2a8c;
+  --dig-5: #7a3d12;
+  --dig-6: #0b6470;
+  --dig-7: #2b2b2b;
+  --dig-8: #5a5a55;
+}

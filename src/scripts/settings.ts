@@ -7,8 +7,16 @@ import {
   type StorageLike,
 } from "../lib/settings";
 
-const lifecycle: { controller: AbortController | undefined; loaded: boolean } =
-  { controller: undefined, loaded: false };
+const lifecycle: {
+  controller: AbortController | undefined;
+  loaded: Set<string>;
+} = { controller: undefined, loaded: new Set() };
+
+/** Windows with a `data-module` load their script the first time they open. */
+const LAZY_MODULES: Record<string, () => Promise<unknown>> = {
+  apps: () => import("./app-windows"),
+  digsite: () => import("./digsite"),
+};
 
 export function appearanceStorage(): StorageLike | undefined {
   try {
@@ -46,9 +54,10 @@ function initialiseSettings() {
     "os:open",
     (event) => {
       const item = event.target as HTMLElement;
-      if (!lifecycle.loaded && item.dataset.module === "apps") {
-        lifecycle.loaded = true;
-        void import("./app-windows");
+      const name = item.dataset.module ?? "";
+      if (name in LAZY_MODULES && !lifecycle.loaded.has(name)) {
+        lifecycle.loaded.add(name);
+        void LAZY_MODULES[name]();
       }
     },
     { signal: controller.signal, capture: true }

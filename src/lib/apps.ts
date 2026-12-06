@@ -33,6 +33,7 @@ export const CATEGORIES: readonly {
   { id: "all", name: "All applications" },
   { id: "pages", name: "Pages" },
   { id: "writing", name: "Writing" },
+  { id: "games", name: "Games" },
   { id: "media", name: "Sound and video" },
   { id: "feeds", name: "Feeds" },
   { id: "system", name: "System" },
@@ -131,6 +132,15 @@ export const APPS: readonly AppEntry[] = [
     category: "system",
     icon: "folder",
     programWindow: "files",
+    desktop: true,
+  },
+  {
+    id: "digsite",
+    name: "Dig Site",
+    blurb: "A short dig for a tea break",
+    category: "games",
+    icon: "dig",
+    programWindow: "digsite",
     desktop: true,
   },
   {

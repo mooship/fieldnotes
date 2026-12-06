@@ -1,0 +1,320 @@
+/* Dig Site: the Minesweeper-style game window. Colours come from tokens.css. */
+
+.dig {
+  display: grid;
+  gap: var(--s3);
+}
+
+.dig .setting-option[hidden] {
+  display: none;
+}
+
+.dig-size-note {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.dig-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+}
+
+.dig-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.dig .app-button[aria-pressed="true"] {
+  border-color: var(--icon-white);
+  background: var(--sage-btn-hover);
+  box-shadow:
+    0 0 0 2px var(--sage-btn-hover),
+    inset 0 0 0 2px var(--icon-white);
+}
+
+.dig-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.dig-stat strong {
+  display: inline-block;
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.dig-field {
+  container-type: inline-size;
+  overflow: auto;
+}
+
+.dig-grid {
+  --gap: 2px;
+  --tile-min: 28px;
+  --tile-max: 40px;
+  --tile: clamp(
+    var(--tile-min),
+    calc((100cqi - var(--gap) * (var(--cols) + 1)) / var(--cols)),
+    var(--tile-max)
+  );
+  display: grid;
+  gap: var(--gap);
+  width: max-content;
+  margin-inline: auto;
+  padding: var(--gap);
+  border-radius: var(--radius);
+  background: var(--ink-soft);
+}
+
+.dig-field.is-flag-mode {
+  outline: 3px solid var(--sage-btn);
+  outline-offset: 2px;
+}
+
+.dig-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--tile);
+  gap: var(--gap);
+}
+
+.dig-row > [role="gridcell"] {
+  display: grid;
+}
+
+.dig-tile {
+  display: grid;
+  place-items: center;
+  width: var(--tile);
+  height: var(--tile);
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--dig-earth);
+  box-shadow:
+    inset 2px 2px 0 var(--dig-earth-hover),
+    inset -2px -2px 0 var(--rule);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: calc(var(--tile) * 0.55);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.dig-tile:hover {
+  background: var(--dig-earth-hover);
+}
+
+.dig-tile[data-state="dug"],
+.dig-tile[data-state="rock"],
+.dig-tile[data-state="fossil"] {
+  background: var(--paper-deep);
+  box-shadow: none;
+  cursor: default;
+}
+
+.dig-tile[data-count] {
+  cursor: pointer;
+}
+
+.dig-tile[data-state="blown"] {
+  background: var(--close-bg);
+  box-shadow: none;
+  cursor: default;
+}
+
+.dig-tile[data-state="blown"] .dig-rock {
+  fill: var(--icon-white);
+}
+
+.dig-tile:focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px var(--icon-white);
+}
+
+.dig-tile[data-count="1"] {
+  color: var(--dig-1);
+}
+
+.dig-tile[data-count="2"] {
+  color: var(--dig-2);
+}
+
+.dig-tile[data-count="3"] {
+  color: var(--dig-3);
+}
+
+.dig-tile[data-count="4"] {
+  color: var(--dig-4);
+}
+
+.dig-tile[data-count="5"] {
+  color: var(--dig-5);
+}
+
+.dig-tile[data-count="6"] {
+  color: var(--dig-6);
+}
+
+.dig-tile[data-count="7"] {
+  color: var(--dig-7);
+}
+
+.dig-tile[data-count="8"] {
+  color: var(--dig-8);
+}
+
+.dig-tile svg {
+  width: 72%;
+  height: 72%;
+  pointer-events: none;
+}
+
+.dig-pole {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.dig-drop {
+  fill: var(--desktop);
+}
+
+.dig-cross {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.dig-rock {
+  fill: var(--ink-soft);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.dig-facet {
+  fill: var(--rule);
+}
+
+.dig-shaft,
+.dig-shaft-fill {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.dig-shaft {
+  stroke: var(--ink-soft);
+  stroke-width: 5.6;
+}
+
+.dig-shaft-fill {
+  stroke: var(--paper);
+  stroke-width: 2.8;
+}
+
+.dig-bone {
+  fill: var(--paper);
+  stroke: var(--ink-soft);
+  stroke-width: 1.3;
+}
+
+.dig-message {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 1.75rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.dig-mark {
+  display: inline-flex;
+  flex: none;
+  padding: var(--s1);
+  border-radius: var(--radius);
+  background: var(--paper-deep);
+}
+
+.dig-mark svg {
+  width: 28px;
+  height: 28px;
+}
+
+.dig-best {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.dig-help {
+  font-size: 0.875rem;
+}
+
+.dig-help summary {
+  display: list-item;
+  padding: var(--s2) 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.dig-help ul {
+  margin: var(--s2) 0 0;
+  padding-left: var(--s5);
+}
+
+.dig-help li {
+  margin: 0 0 var(--s1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dig-tile[data-state="dug"] {
+    animation: dig-in 140ms ease-out;
+  }
+}
+
+@keyframes dig-in {
+  from {
+    opacity: 0.5;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (pointer: coarse) {
+  .dig-grid {
+    --tile-min: 44px;
+    --tile-max: 52px;
+  }
+
+  .dig-help summary {
+    padding: var(--s3) 0;
+  }
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  .os-window.window-digsite .window-content {
+    padding: var(--s3) var(--s2);
+  }
+}

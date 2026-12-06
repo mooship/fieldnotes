@@ -502,7 +502,7 @@ test("Menu categories filter the app list", async ({ page }) => {
 
   await all.click();
   await menu.getByRole("searchbox").fill("");
-  await expect(names).toHaveCount(18);
+  await expect(names).toHaveCount(19);
 });
 
 test("an app in the Menu opens its window in place and closes the Menu", async ({
@@ -706,7 +706,7 @@ test("phone desktop icons form a four column grid", async ({ page }) => {
     .evaluateAll((icons) =>
       icons.map((icon) => Math.round(icon.getBoundingClientRect().left))
     );
-  expect(lefts).toHaveLength(16);
+  expect(lefts).toHaveLength(17);
   expect(new Set(lefts).size).toBe(4);
   for (let start = 0; start < lefts.length; start += 4) {
     const row = lefts.slice(start, start + 4);
@@ -1395,7 +1395,7 @@ test.describe("touch devices", () => {
           return label.scrollWidth <= icon.clientWidth;
         })
       );
-    expect(labels).toHaveLength(16);
+    expect(labels).toHaveLength(17);
     expect(labels.every(Boolean)).toBe(true);
   });
 

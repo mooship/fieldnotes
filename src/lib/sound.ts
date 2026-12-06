@@ -32,6 +32,24 @@ export const SOUNDS = {
       type: "triangle",
     },
   ],
+  dig: [{ frequency: 330, start: 0, duration: 0.05, gain: 0.05, type: "sine" }],
+  win: [
+    { frequency: 523, start: 0, duration: 0.1, gain: 0.06, type: "triangle" },
+    { frequency: 659, start: 0.1, duration: 0.1, gain: 0.06, type: "triangle" },
+    { frequency: 784, start: 0.2, duration: 0.1, gain: 0.06, type: "triangle" },
+    {
+      frequency: 1047,
+      start: 0.3,
+      duration: 0.16,
+      gain: 0.06,
+      type: "triangle",
+    },
+  ],
+  lose: [
+    { frequency: 392, start: 0, duration: 0.12, gain: 0.05, type: "sine" },
+    { frequency: 330, start: 0.13, duration: 0.12, gain: 0.05, type: "sine" },
+    { frequency: 262, start: 0.26, duration: 0.22, gain: 0.05, type: "sine" },
+  ],
 } as const satisfies Record<string, readonly Tone[]>;
 
 export type SoundName = keyof typeof SOUNDS;

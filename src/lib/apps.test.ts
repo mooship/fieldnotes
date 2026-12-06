@@ -105,5 +105,14 @@ describe("filterApps", () => {
     const media = filterApps(APPS, "", "media");
     expect(media.map((app) => app.id)).toEqual(["music"]);
     expect(filterApps(APPS, "terminal", "media")).toEqual([]);
+    const games = filterApps(APPS, "", "games");
+    expect(games.map((app) => app.id)).toEqual(["digsite"]);
+    expect(filterApps(APPS, "terminal", "games")).toEqual([]);
+  });
+
+  it("finds Dig Site by its blurb", () => {
+    expect(filterApps(APPS, "tea break").map((app) => app.id)).toEqual([
+      "digsite",
+    ]);
   });
 });

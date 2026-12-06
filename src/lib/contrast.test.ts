@@ -37,4 +37,28 @@ describe("contrastRatio", () => {
     expect(contrastRatio("#8fb064", "#2b2b2b")).toBeCloseTo(5.77, 1);
     expect(contrastRatio("#ffffff", "#4f6b33")).toBeCloseTo(6.03, 1);
   });
+
+  it("keeps every Dig Site number readable on a dug tile", () => {
+    const digits = [
+      "#1f4fa3",
+      "#2c6a1e",
+      "#a5271f",
+      "#5b2a8c",
+      "#7a3d12",
+      "#0b6470",
+      "#2b2b2b",
+      "#5a5a55",
+    ];
+    for (const digit of digits) {
+      expect(contrastRatio(digit, "#e6e6e3")).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(new Set(digits).size).toBe(8);
+  });
+
+  it("keeps Dig Site covered tiles and glyphs distinct enough to see", () => {
+    expect(contrastRatio("#b79b73", "#454540")).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio("#c9b08b", "#454540")).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio("#123f3b", "#b79b73")).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio("#2b2b2b", "#b79b73")).toBeGreaterThanOrEqual(3);
+  });
 });

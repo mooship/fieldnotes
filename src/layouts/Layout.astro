@@ -8,9 +8,11 @@ import "../styles/desktop.css";
 import "../styles/programs.css";
 import "../styles/apps.css";
 import "../styles/ambient.css";
+import "../styles/digsite.css";
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import DesktopWindow from "../components/DesktopWindow.astro";
+import DigSiteWindow from "../components/DigSiteWindow.astro";
 import ProgramWindows from "../components/ProgramWindows.astro";
 import SystemWindows from "../components/SystemWindows.astro";
 import Icon from "../components/Icon.astro";
@@ -245,6 +247,7 @@ const jsonLd = {
         )}
         <ProgramWindows />
         <SystemWindows />
+        <DigSiteWindow />
         <footer class="site-footer no-print">
           <span>Timothy Brits · Pretoria, South Africa</span>
           <nav aria-label="Feed subscriptions">

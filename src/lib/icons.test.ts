@@ -12,6 +12,10 @@ describe("ICON_NAMES", () => {
     );
   });
 
+  it("includes the icon Dig Site uses", () => {
+    expect(ICON_NAMES).toContain("dig");
+  });
+
   it("uses lower-case kebab-case names", () => {
     for (const name of ICON_NAMES) {
       expect(name).toMatch(/^[a-z]+(-[a-z]+)*$/);

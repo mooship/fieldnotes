@@ -99,7 +99,10 @@ function initialiseSound() {
         play("open");
       } else if (target.closest("[data-close]")) {
         play("close");
-      } else if (target.closest("a[href], button")) {
+      } else if (
+        !target.closest("[data-quiet]") &&
+        target.closest("a[href], button")
+      ) {
         play("click");
       }
     },

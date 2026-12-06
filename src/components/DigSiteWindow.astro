@@ -1,0 +1,48 @@
+---
+import { SIZES } from "../lib/digsite";
+import DesktopWindow from "./DesktopWindow.astro";
+---
+
+<DesktopWindow id="digsite" title="Dig Site" position="digsite" program module="digsite" hidden>
+  <div class="dig" data-digsite>
+    <fieldset class="setting-group dig-sizes">
+      <legend>Size</legend>
+      <div class="setting-options">
+        {SIZES.map((size) => (
+          <label class="setting-option" data-dig-size-option={size.id}>
+            <input type="radio" name="dig-size" value={size.id} checked={size.id === "small"} />
+            <span>{size.name}</span>
+            <span class="dig-size-note">{size.cols} by {size.rows}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="dig-bar">
+      <div class="dig-actions">
+        <button type="button" class="app-button" data-dig-new>New dig</button>
+        <button type="button" class="app-button" data-dig-flag-mode aria-pressed="false">Flag mode</button>
+      </div>
+      <p class="dig-stats">
+        <span class="dig-stat">Rocks left <strong data-dig-left>0</strong></span>
+        <span class="dig-stat">Time <strong data-dig-time>0:00</strong></span>
+      </p>
+    </div>
+    <div class="dig-field" data-dig-field>
+      {/* biome-ignore lint/a11y/useSemanticElements: a table would not allow the roving focus and the live tile states of a game board */}
+      <div class="dig-grid" role="grid" aria-label="Dig site" data-dig-grid data-quiet></div>
+    </div>
+    <p class="dig-message" data-dig-message>Dig any tile to begin. The first dig is always safe.</p>
+    <p class="dig-best" data-dig-best></p>
+    <details class="dig-help">
+      <summary>How to play</summary>
+      <ul>
+        <li>Dig a tile to uncover it. A number counts the rocks touching that tile, corners included.</li>
+        <li>Flag the tiles you think hide rocks: right click, press and hold, or turn on Flag mode and tap.</li>
+        <li>Double click or double tap a number whose flags match it to dig all the tiles around it.</li>
+        <li>Keyboard: arrow keys move, Enter or Space digs, F flags, N starts a new dig.</li>
+        <li>Dig every safe tile to win and bring the fossils to light.</li>
+      </ul>
+    </details>
+    <p class="visually-hidden" role="status" aria-live="polite" data-dig-status></p>
+  </div>
+</DesktopWindow>
