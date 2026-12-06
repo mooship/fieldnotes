@@ -4,12 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 async function gotoReady(page: Page, path: string) {
   await page.goto(path);
   const expectedView = path.includes("view=plain") ? "plain" : "desktop";
-  if (!path.startsWith("/1999")) {
-    await expect(page.locator("html")).toHaveAttribute(
-      "data-view",
-      expectedView
-    );
-  }
+  await expect(page.locator("html")).toHaveAttribute("data-view", expectedView);
   await page.evaluate(() => globalThis.document.fonts.ready);
 }
 
@@ -436,7 +431,7 @@ test("no JavaScript leaves a usable conventional document", async ({
   await context.close();
 });
 
-const EMAIL_PAGES = ["/", "/work", "/1999"];
+const EMAIL_PAGES = ["/", "/work"];
 
 for (const path of EMAIL_PAGES) {
   test(`the served HTML of ${path} never contains an email address`, async ({

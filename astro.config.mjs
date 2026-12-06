@@ -16,7 +16,7 @@ export default defineConfig({
   output: "static",
   session: false,
   adapter: cloudflare({
-    // Prerendered pages (everything except the guestbook API route) build
+    // Prerendered pages (everything except /health) build
     // through plain Node rather than a workerd sandbox: og/[slug].png.ts
     // uses satori+sharp, and node:fs for font loading, neither compatible
     // with workerd's build-time restrictions (no native modules).
@@ -84,10 +84,5 @@ export default defineConfig({
       defaultColor: false,
     },
   },
-  integrations: [
-    sitemap({
-      filter: (page) => !page.includes("/1999"),
-    }),
-    pagefind(),
-  ],
+  integrations: [sitemap(), pagefind()],
 });

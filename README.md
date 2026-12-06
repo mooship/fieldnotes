@@ -25,8 +25,7 @@ The dev server runs at http://localhost:4321.
 | `pnpm run lint:check`       | The same lint without auto-fix (what CI runs)                       |
 | `pnpm run preview`          | Build, then serve the build with `astro preview` and local bindings |
 | `pnpm run deploy`           | Build, then `cf deploy` to Cloudflare Workers                       |
-| `pnpm run deploy:ci`        | Apply the D1 migrations, then `cf deploy` (what Cloudflare runs)    |
-| `pnpm run db:migrate:local` | Apply `migrations/` to the local D1 database                        |
+| `pnpm run deploy:ci`        | Run `cf deploy` (what Cloudflare runs)                              |
 | `pnpm run format`           | Biome format (not `.astro` files)                                   |
 | `pnpm test`                 | Vitest unit tests                                                   |
 | `pnpm run test:coverage`    | Check 100% coverage in `src/lib`                                    |
@@ -39,14 +38,13 @@ The dev server runs at http://localhost:4321.
 src/
   pages/            Routes: home, /now, /work, /uses, /colophon, 404, feeds,
                     robots.txt, llms.txt, the blog and tags, OG images,
-                    the /1999 experiment and its guestbook API,
                     /health
   sections/         Markdown for the home windows and the standalone pages
   content/blog/     Blog posts
   components/       DesktopWindow, Icon, PostListItem, TagList
-  layouts/          Layout.astro (desktop and reading pages), Layout1999.astro
+  layouts/          Layout.astro (desktop and reading pages)
   scripts/          desktop.ts (windows, view preference, sizing), email.ts
-  lib/              Blog, feed, XML, guestbook, email, Turnstile and easter-egg
+  lib/              Blog, feed, XML, email and easter-egg
                     helpers, each with a test file
   styles/           tokens, base, typography, code, print, desktop
   __mocks__/        Vitest stub for astro:content
@@ -79,7 +77,7 @@ Ink on paper is 13.02:1 and signal on paper is 10.17:1; signal on the desktop co
 
 ## Stack
 
-- Astro with static output, plus on-demand routes for the guestbook API and a `/health` liveness check
+- Astro with static output, plus one on-demand `/health` liveness route
 - TypeScript 7.1 beta, with `@astrojs/ts-content-mapper` so `tsc` type-checks `.astro` files
 - Biome for formatting, linting and import sorting, plus ESLint for Baseline-only CSS and Markdown
 - Vitest with happy-dom
@@ -87,10 +85,9 @@ Ink on paper is 13.02:1 and signal on paper is 10.17:1; signal on the desktop co
 - `@astrojs/sitemap` and `astro-pagefind` for the sitemap and search
 - Share images drawn with `satori` and `sharp` in the site's own VT323 and IBM Plex Mono
 - RSS, Atom and JSON feeds
-- A guestbook at `/1999/guestbook`, stored in Cloudflare D1 and capped by Cloudflare's Rate Limiting binding
 - Cloudflare Workers through `@astrojs/cloudflare`. `public/_headers` sets a strict CSP and cache rules for that host, so any new external script, font, image or API call needs an entry there too.
 
-The build would run on most Astro hosts, but this repo is set up for Cloudflare Workers: `cloudflare.config.ts` declares the D1, Rate Limiting and secret bindings the guestbook needs.
+The build would run on most Astro hosts, but this repo is set up for Cloudflare Workers: `cloudflare.config.ts` declares the static assets binding and the Worker settings.
 
 ## Before a big push
 

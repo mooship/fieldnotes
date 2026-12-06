@@ -20,7 +20,3 @@ No tracking scripts beyond [Cloudflare Web Analytics](https://www.cloudflare.com
 ## Source
 
 The whole site is open source: [github.com/mooship/fieldnotes](https://github.com/mooship/fieldnotes), MIT licensed. If something looks broken, that repo is where to say so.
-
-## Before this
-
-An earlier experiment takes the nostalgia a little further. [Go back to 1999](/1999).
