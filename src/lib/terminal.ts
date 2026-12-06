@@ -1,65 +1,44 @@
-import { bannerLines, cowsayLines, fortune, rainFrames } from "./terminal-art";
 import {
-  COMMANDS,
-  closestCommand,
-  findCommand,
-  GROUPS,
-} from "./terminal-commands";
+  type CommandContext,
+  type CommandResult,
+  errorLine,
+  type Handler,
+  vfsMessage,
+} from "./terminal-cmd";
+import { fileCommands } from "./terminal-cmd-files";
+import { systemCommands } from "./terminal-cmd-system";
+import { textCommands } from "./terminal-cmd-text";
+import { closestCommand } from "./terminal-commands";
+import { expandWords } from "./terminal-expand";
 import {
-  absolutePath,
   buildFs,
-  findFile,
-  listNode,
-  lookup,
+  entriesFor,
   type RootNode,
   resolvePath,
-  segmentsToCwd,
-  type Target,
   type TerminalContext,
-  treeLines,
 } from "./terminal-fs";
+import { expandHistory } from "./terminal-history";
 import { micoCommand } from "./terminal-mico";
-import { blank, type Line, plain, seg } from "./terminal-output";
-import { type ExternalTarget, petal } from "./terminal-petal";
-import { rm, type WipeAction } from "./terminal-rm";
-import { formatDateTime, formatDuration } from "./terminal-time";
+import { type Line, lineText, plain, seg } from "./terminal-output";
+import { type Command, literalWord, parse, type Word } from "./terminal-parse";
+import {
+  createSession,
+  type TerminalAction,
+  type TerminalEnv,
+  type TerminalResult,
+  type TerminalSession,
+} from "./terminal-session";
+import { writeFile } from "./terminal-vfs";
 
-export type { TerminalContext } from "./terminal-fs";
-
-export type TerminalAction =
-  | { type: "clear" }
-  | { type: "sound"; enabled: boolean }
-  | {
-      type: "animate";
-      frames: Line[][];
-      intervalMs: number;
-      done: Line[];
-    }
-  | ExternalTarget
-  | WipeAction
-  | Target;
-
-export type AnimateAction = Extract<TerminalAction, { type: "animate" }>;
-
-export interface TerminalSession {
-  cwd: string;
-  history: string[];
-}
-
-/** Everything the logic needs from the outside world, so it never reads a clock or the page. */
-export interface TerminalEnv {
-  now: number;
-  startedAt: number;
-  reducedMotion: boolean;
-  seed: number;
-  columns: number;
-}
-
-export interface TerminalResult {
-  lines: Line[];
-  action?: TerminalAction;
-  cwd: string;
-}
+export type {
+  AnimateAction,
+  TerminalAction,
+  TerminalEnv,
+  TerminalResult,
+  TerminalSession,
+} from "./terminal-session";
+export type { TerminalContext };
+export { createSession };
 
 /**
 Typed phrases from games the author grew up with. Every reply is written for
@@ -97,121 +76,167 @@ export const CHEATS: Record<string, string[]> = {
   "red alert": ["Shields up. The scanlines are now slightly more serious."],
 };
 
-const RAIN_ROWS = 6;
-const RAIN_FRAMES = 15;
-const RAIN_INTERVAL_MS = 200;
+const HANDLERS: Record<string, Handler> = {
+  ...fileCommands,
+  ...textCommands,
+  ...systemCommands,
+};
 
-const error = (text: string): Line => [seg(text, "error")];
+/** Commands that may read the text of a post, so the index is loaded before they run. */
+const READS_POSTS = new Set([
+  "cat",
+  "head",
+  "tail",
+  "wc",
+  "grep",
+  "sort",
+  "uniq",
+  "cut",
+  "cp",
+]);
 
-function helpLines(): Line[] {
-  const lines: Line[] = [];
-  for (const group of GROUPS) {
-    lines.push([seg(group, "accent")]);
-    for (const command of COMMANDS.filter((item) => item.group === group)) {
-      lines.push([
-        seg(`  ${command.name.padEnd(9)}`, "key"),
-        seg(command.summary),
-      ]);
-    }
-    lines.push(blank());
-  }
-  lines.push([
-    seg(
-      "Tab completes, Up and Down walk your history, man <command> explains.",
-      "dim"
-    ),
-  ]);
-  lines.push([
-    seg("There are other things to type, if you know your games.", "dim"),
-  ]);
-  return lines;
-}
+/** The words rm must see as typed, because they start the rm -rf show. */
+const SHOW_WORDS = ["*", "./*", "~/*", "/*", "/home/visitor/*"];
+const ANYWHERE_WORDS = SHOW_WORDS.slice(2);
 
-function manLines(name: string): Line[] {
-  const command = findCommand(name);
-  if (!command) {
-    return [error(`No manual entry for ${name}`)];
-  }
-  return [
-    [seg("NAME", "accent")],
-    plain(`  ${command.name} - ${command.summary}`),
-    blank(),
-    [seg("USAGE", "accent")],
-    [seg(`  ${command.usage}`, "key")],
-    blank(),
-    [seg("DESCRIPTION", "accent")],
-    ...command.details.map((detail) => plain(`  ${detail}`)),
-  ];
-}
+const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
 
-function headLines(root: RootNode, cwd: string, name: string): Line[] {
-  const node = lookup(root, resolvePath(cwd, name)) ?? findFile(root, name);
-  if (!node) {
-    return [error(`head: ${name}: No such file or directory`)];
-  }
-  if (node.type === "dir") {
-    return [error(`head: ${name}: Is a directory`)];
-  }
-  return [
-    [seg(node.title, "accent")],
-    ...(node.date ? [[seg(node.date, "dim")]] : []),
-    plain(node.info),
-  ];
-}
-
-function listLines(
-  root: RootNode,
-  cwd: string,
-  args: string[],
-  columns: number
-): Line[] {
-  const long = args.some((arg) => arg.startsWith("-") && arg.includes("l"));
-  const paths = args.filter((arg) => !arg.startsWith("-"));
-  const targets = paths.length > 0 ? paths : ["."];
-  const lines: Line[] = [];
-  for (const path of targets) {
-    const node = lookup(root, resolvePath(cwd, path));
-    if (!node) {
-      lines.push(
-        error(`ls: cannot access '${path}': No such file or directory`)
-      );
-      continue;
-    }
-    if (targets.length > 1) {
-      lines.push([seg(`${path}:`, "dim")]);
-    }
-    lines.push(...listNode(node, long, columns));
-    if (targets.length > 1) {
-      lines.push(blank());
-    }
-  }
-  return lines;
-}
-
-function openNode(
-  command: "cat" | "open",
-  name: string,
-  root: RootNode,
-  cwd: string
-): Pick<TerminalResult, "lines" | "action"> {
-  if (!name) {
-    return { lines: [plain(`Usage: ${command} <name>`)] };
-  }
-  const node = lookup(root, resolvePath(cwd, name)) ?? findFile(root, name);
-  if (!node) {
-    return {
-      lines: [error(`${command}: ${name}: No such file or directory`)],
-    };
-  }
-  if (node.type === "dir") {
-    return {
-      lines: [error(`${command}: ${name}: Is a directory, try ls ${name}`)],
-    };
+function assignment(word: Word) {
+  const [first] = word.parts;
+  const match = first.quote === "none" ? ASSIGNMENT.exec(first.text) : null;
+  if (!match) {
+    return undefined;
   }
   return {
-    lines: [[seg(`Opening ${node.title}...`, "ok")]],
-    action: node.target,
+    name: match[0].slice(0, -1),
+    value: {
+      parts: [
+        { text: first.text.slice(match[0].length), quote: "none" as const },
+        ...word.parts.slice(1),
+      ],
+    },
   };
+}
+
+interface Run {
+  ctx: TerminalContext;
+  session: TerminalSession;
+  env: TerminalEnv;
+  root: RootNode;
+}
+
+function notFound(name: string): CommandResult {
+  const suggestion = closestCommand(name);
+  return {
+    out: [],
+    err: [
+      errorLine(`${name}: command not found.`),
+      [seg(suggestion ? `Did you mean '${suggestion}'?` : "Try help.", "dim")],
+    ],
+    status: 127,
+  };
+}
+
+function runSimple(
+  command: Command,
+  stdin: string[] | undefined,
+  inPipe: boolean,
+  run: Run
+): CommandResult {
+  const { session, root } = run;
+  const expansion = {
+    vars: session.vars,
+    status: session.status,
+    list: (prefix: string) => entriesFor(root, session.cwd, prefix),
+  };
+  const first = command.words[0] ? literalWord(command.words[0]) : "";
+  const keepsShow = ["rm", "sudo"].includes(first.toLowerCase());
+  const keepLiteral = keepsShow
+    ? new Set(session.cwd === "~" ? SHOW_WORDS : ANYWHERE_WORDS)
+    : undefined;
+
+  const assignments = command.words.map(assignment);
+  if (
+    command.words.length > 0 &&
+    assignments.every((item) => item !== undefined)
+  ) {
+    const inert = { ...expansion, list: () => [] };
+    for (const item of assignments) {
+      session.vars[item.name] = expandWords([item.value], inert).join(" ");
+    }
+    return { out: [], err: [], status: 0 };
+  }
+
+  const words = expandWords(command.words, { ...expansion, keepLiteral });
+  let target: { segments: string[]; name: string } | undefined;
+  for (const redirect of command.redirects) {
+    const names = expandWords([redirect.target], expansion);
+    if (names.length !== 1) {
+      return {
+        out: [],
+        err: [
+          errorLine(`psh: ${literalWord(redirect.target)}: ambiguous redirect`),
+        ],
+        status: 1,
+      };
+    }
+    const segments = resolvePath(session.cwd, names[0]);
+    const error = writeFile(root, segments, "", redirect.op === ">>");
+    if (error) {
+      return {
+        out: [],
+        err: [errorLine(`psh: ${names[0]}: ${vfsMessage(error)}`)],
+        status: 1,
+      };
+    }
+    target = { segments, name: names[0] };
+  }
+  if (words.length === 0) {
+    return { out: [], err: [], status: 0 };
+  }
+
+  const name = words[0].toLowerCase();
+  const handler = Object.hasOwn(HANDLERS, name) ? HANDLERS[name] : undefined;
+  if (!handler) {
+    return notFound(name);
+  }
+  const input: CommandContext = {
+    name,
+    args: words.slice(1),
+    ...(stdin ? { stdin } : {}),
+    piped: inPipe || command.redirects.length > 0,
+    ctx: run.ctx,
+    session,
+    env: run.env,
+    root,
+  };
+  const result = handler(input);
+  if (!target) {
+    return result;
+  }
+  const text = result.out.map(lineText).join("\n");
+  writeFile(root, target.segments, text ? `${text}\n` : "", true);
+  return { ...result, out: [] };
+}
+
+function runPipeline(commands: Command[], run: Run) {
+  let stdin: string[] | undefined;
+  const lines: Line[] = [];
+  let status = 0;
+  let action: TerminalAction | undefined;
+  commands.forEach((command, index) => {
+    const feeds = index < commands.length - 1;
+    const result = runSimple(command, stdin, feeds, run);
+    status = result.status;
+    action = result.action ?? action;
+    if (feeds) {
+      stdin = result.out.map(lineText);
+      lines.push(...result.err);
+    } else {
+      lines.push(...result.out, ...result.err);
+    }
+  });
+  return { lines, status, action };
 }
 
 export function runCommand(
@@ -220,16 +245,17 @@ export function runCommand(
   session: TerminalSession,
   env: TerminalEnv
 ): TerminalResult {
-  const { cwd } = session;
-  const done = (lines: Line[], action?: TerminalAction): TerminalResult =>
-    action ? { lines, action, cwd } : { lines, cwd };
+  const answer = (lines: Line[], status = 0): TerminalResult => {
+    session.status = status;
+    return { lines, cwd: session.cwd };
+  };
   const collapsed = input.trim().replace(/\s+/g, " ");
   if (!collapsed) {
-    return done([]);
+    return { lines: [], cwd: session.cwd };
   }
-  const cheat = CHEATS[collapsed.toLowerCase()];
-  if (cheat) {
-    return done(cheat.map(plain));
+  const phrase = collapsed.toLowerCase();
+  if (Object.hasOwn(CHEATS, phrase)) {
+    return answer(CHEATS[phrase].map(plain));
   }
   const mico = micoCommand(
     collapsed.toLowerCase(),
@@ -237,160 +263,90 @@ export function runCommand(
     new Date(env.now).getUTCFullYear()
   );
   if (mico) {
-    return done(mico);
+    return answer(mico);
   }
-  const [word, ...args] = collapsed.split(" ");
-  const command = word.toLowerCase();
-  const rest = args.join(" ");
-  const root = buildFs(ctx);
-  const uptime = formatDuration(env.now - env.startedAt);
+  const parsed = parse(input, session.aliases);
+  if (!parsed.ok) {
+    return answer([errorLine(`psh: ${parsed.error}`)], 2);
+  }
+  const run: Run = {
+    ctx,
+    session,
+    env,
+    root: buildFs(ctx, session.notes, session.texts),
+  };
+  const lines: Line[] = [];
+  let action: TerminalAction | undefined;
+  for (const { connector, pipeline } of parsed.items) {
+    const skip =
+      (connector === "&&" && session.status !== 0) ||
+      (connector === "||" && session.status === 0);
+    if (skip) {
+      continue;
+    }
+    const result = runPipeline(pipeline, run);
+    lines.push(...result.lines);
+    action = result.action ?? action;
+    session.status = result.status;
+  }
+  return action
+    ? { lines, action, cwd: session.cwd }
+    : { lines, cwd: session.cwd };
+}
 
-  switch (command) {
-    case "help":
-      return done(helpLines());
-    case "man":
-      return done(
-        rest
-          ? manLines(rest.toLowerCase())
-          : [plain("What manual page do you want? Try man ls.")]
-      );
-    case "whoami":
-      return done([
-        plain("visitor, which is you."),
-        plain("This place belongs to Timothy Brits, software developer."),
-      ]);
-    case "about":
-      return done([
-        plain(
-          "Timothy Brits is a software developer in Pretoria, South Africa."
-        ),
-        plain("Try `ls writing` or `open now`."),
-      ]);
-    case "neofetch":
-    case "fetch":
-      return done(
-        bannerLines({
-          uptime,
-          programs: ctx.windows.length,
-          posts: ctx.posts.length,
-          columns: env.columns,
-        })
-      );
-    case "date":
-      return done([plain(formatDateTime(env.now))]);
-    case "uptime":
-      return done([plain(`up ${uptime}`)]);
-    case "history":
-      return done(
-        session.history.map((entry, index) => [
-          seg(`${String(index + 1).padStart(4)}  `, "dim"),
-          seg(entry),
-        ])
-      );
-    case "pwd":
-      return done([plain(absolutePath(cwd))]);
-    case "cd": {
-      if (args.length > 1) {
-        return done([error("cd: too many arguments")]);
-      }
-      const target = args[0] ?? "~";
-      const segments = resolvePath(cwd, target);
-      const node = lookup(root, segments);
-      if (!node) {
-        return done([error(`cd: ${target}: No such file or directory`)]);
-      }
-      if (node.type === "file") {
-        return done([error(`cd: ${target}: Not a directory`)]);
-      }
-      return {
-        lines: [],
-        cwd: segmentsToCwd(segments.map((part) => part.toLowerCase())),
-      };
-    }
-    case "ls":
-      return done(listLines(root, cwd, args, env.columns));
-    case "tree": {
-      const target = args[0];
-      const node = lookup(root, resolvePath(cwd, target ?? "."));
-      if (!node) {
-        return done([error(`tree: ${target}: No such file or directory`)]);
-      }
-      return done(treeLines(node, target ?? cwd));
-    }
-    case "cat":
-    case "open": {
-      const result = openNode(command, rest, root, cwd);
-      return done(result.lines, result.action);
-    }
-    case "head":
-      return done(
-        rest ? headLines(root, cwd, rest) : [plain("Usage: head <post>")]
-      );
-    case "echo":
-      return done([plain(rest)]);
-    case "clear":
-      return done([], { type: "clear" });
-    case "sound": {
-      const choice = rest.toLowerCase();
-      if (choice === "on" || choice === "off") {
-        return done([plain(`Sound ${choice}.`)], {
-          type: "sound",
-          enabled: choice === "on",
-        });
-      }
-      return done([plain("Usage: sound on|off")]);
-    }
-    case "fortune":
-      return done([plain(fortune(env.seed))]);
-    case "cowsay":
-      return done(cowsayLines(rest, env.columns));
-    case "rain":
-      if (env.reducedMotion) {
-        return done([
-          plain(
-            "No rain: your system asks for less motion. Imagine it falling."
-          ),
-        ]);
-      }
-      return done([], {
-        type: "animate",
-        frames: rainFrames({
-          columns: env.columns,
-          rows: RAIN_ROWS,
-          count: RAIN_FRAMES,
-          seed: env.seed,
-        }),
-        intervalMs: RAIN_INTERVAL_MS,
-        done: [plain("The rain eases.")],
-      });
-    case "petal": {
-      const result = petal(args, ctx);
-      return done(result.lines, result.action);
-    }
-    case "rm":
-    case "sudo": {
-      const sudo = command === "sudo";
-      if (sudo && args[0]?.toLowerCase() !== "rm") {
-        return done([
-          plain("Nice try. This incident will be reported to nobody."),
-        ]);
-      }
-      const result = rm(sudo ? args.slice(1) : args, {
-        cwd,
-        root,
-        sudo,
-        reducedMotion: env.reducedMotion,
-      });
-      return done(result.lines, result.action);
-    }
-    default: {
-      const suggestion = closestCommand(command);
-      return done([
-        error(`${command}: command not found.`),
-        suggestion
-          ? [seg(`Did you mean '${suggestion}'?`, "dim")]
-          : [seg("Try help.", "dim")],
-      ]);
-    }
+export interface PreparedLine {
+  line: string;
+  /** The line after `!!` and friends were filled in, shown when it differs from what was typed. */
+  expanded: boolean;
+  error?: string;
+}
+
+/** Expands history references and records the line, before anything is echoed or run. */
+export function prepareLine(
+  raw: string,
+  session: TerminalSession
+): PreparedLine {
+  const result = expandHistory(raw, session.history);
+  if (!result.ok) {
+    return { line: raw, expanded: false, error: result.error };
   }
+  if (result.line.trim()) {
+    session.history.push(result.line);
+  }
+  return { line: result.line, expanded: result.changed };
+}
+
+/** Whether the line runs a command that may read post text, and the text has not loaded. */
+export function needsPostText(line: string, session: TerminalSession): boolean {
+  if (session.texts) {
+    return false;
+  }
+  const parsed = parse(line, session.aliases);
+  return (
+    parsed.ok &&
+    parsed.items.some(({ pipeline }) =>
+      pipeline.some(
+        (command) =>
+          command.words[0] !== undefined &&
+          READS_POSTS.has(literalWord(command.words[0]).toLowerCase())
+      )
+    )
+  );
+}
+
+/**
+Runs a prepared line. The first line that may read a post loads the post text
+once; if that fails the commands say so and the next such line tries again.
+*/
+export async function runLine(
+  line: string,
+  ctx: TerminalContext,
+  session: TerminalSession,
+  env: TerminalEnv,
+  loadTexts: () => Promise<Record<string, string> | undefined>
+): Promise<TerminalResult> {
+  if (needsPostText(line, session)) {
+    session.texts = await loadTexts();
+  }
+  return runCommand(line, ctx, session, env);
 }

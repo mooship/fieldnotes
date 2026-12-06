@@ -140,6 +140,142 @@ test.describe("on a desktop", () => {
   });
 });
 
+const prompt = (page: Page) => page.locator("[data-term-prompt]");
+const lastLine = (page: Page) => log(page).locator("p").last();
+
+async function fresh(page: Page, command: string) {
+  await run(page, "clear");
+  await run(page, command);
+}
+
+test.describe("as a shell", () => {
+  test("goes into every folder that ls shows, with and without a slash", async ({
+    page,
+  }) => {
+    await openTerminal(page);
+    await fresh(page, "ls /");
+    for (const folder of ["writing/", "pages/", "programs/", "feeds/"]) {
+      await expect(log(page)).toContainText(folder);
+    }
+    await fresh(page, "ls");
+    await expect(log(page)).toContainText("writing/");
+    for (const folder of ["writing", "pages", "programs", "feeds"]) {
+      for (const typed of [folder, `${folder}/`]) {
+        await run(page, `cd ${typed}`);
+        await expect(prompt(page)).toHaveText(`visitor@petrichor:~/${folder}$`);
+        await fresh(page, "ls");
+        await expect(log(page).locator("p")).not.toHaveCount(1);
+        await fresh(page, "pwd");
+        await expect(lastLine(page)).toHaveText(`/home/visitor/${folder}`);
+        await run(page, "cd ..");
+        await expect(prompt(page)).toHaveText("visitor@petrichor:~$");
+      }
+    }
+    await run(page, "cd ~/feeds");
+    await expect(prompt(page)).toHaveText("visitor@petrichor:~/feeds$");
+    await run(page, "cd -");
+    await expect(prompt(page)).toHaveText("visitor@petrichor:~$");
+    await run(page, "cd writing");
+    await run(page, "cd");
+    await expect(prompt(page)).toHaveText("visitor@petrichor:~$");
+  });
+
+  test("searches the text of the posts with grep -i", async ({ page }) => {
+    await openTerminal(page);
+    await fresh(page, "grep -ir BRITONS writing");
+    await expect(log(page)).toContainText("writing/age-of-empires-ii.md:");
+    await fresh(page, "grep -ic britons writing/age-of-empires-ii.md");
+    await expect(lastLine(page)).not.toHaveText("0");
+  });
+
+  test("reads a post's text and pipes it on", async ({ page }) => {
+    await openTerminal(page);
+    await fresh(page, "ls writing | wc -l");
+    await expect(lastLine(page)).toHaveText(/^\s*\d+\s*$/);
+    await fresh(page, "cat writing/hello-world.md | head -n 3");
+    await expect(log(page).locator("p")).toHaveCount(4);
+    await expect(log(page)).toContainText("Hello");
+  });
+
+  test("writes to ~/notes and reads it back, and refuses elsewhere", async ({
+    page,
+  }) => {
+    await openTerminal(page);
+    await run(page, "echo remember the milk > ~/notes/todo.txt");
+    await fresh(page, "cat ~/notes/todo.txt");
+    await expect(lastLine(page)).toHaveText("remember the milk");
+    await run(page, "echo and eggs >> ~/notes/todo.txt");
+    await fresh(page, "wc -l ~/notes/todo.txt");
+    await expect(lastLine(page)).toContainText("2");
+    await run(page, "mkdir ~/notes/box");
+    await run(page, "touch ~/notes/box/empty");
+    await fresh(page, "ls ~/notes/box");
+    await expect(lastLine(page)).toContainText("empty");
+    await run(page, "rm ~/notes/box/empty");
+    await fresh(page, "ls ~/notes/box");
+    await expect(log(page)).not.toContainText("empty");
+    await fresh(page, "touch ~/writing/new.md");
+    await expect(log(page)).toContainText("Permission denied");
+    await fresh(page, "mkdir /pages/new");
+    await expect(log(page)).toContainText("Permission denied");
+  });
+
+  test("keeps variables, quotes, && and || and !! working", async ({
+    page,
+  }) => {
+    await openTerminal(page);
+    await run(page, "NAME=world");
+    await fresh(page, "echo \"hello $NAME\" and '$NAME'");
+    await expect(lastLine(page)).toHaveText("hello world and $NAME");
+    await fresh(page, "cd nowhere && echo SHOULD-NOT-SHOW");
+    await expect(log(page)).toContainText("no such file or directory");
+    await expect(log(page).locator("p")).toHaveCount(2);
+    await fresh(page, "cd nowhere || echo recovered");
+    await expect(lastLine(page)).toHaveText("recovered");
+    await fresh(page, "echo $? and $HOME");
+    await expect(lastLine(page)).toHaveText("0 and /home/visitor");
+    await run(page, "echo again");
+    await run(page, "!!");
+    await expect(log(page).locator("p", { hasText: /^again$/ })).toHaveCount(2);
+    await run(page, "!zzz");
+    await expect(log(page)).toContainText("event not found");
+  });
+
+  test("completes a path, a variable and shows the history", async ({
+    page,
+  }) => {
+    await openTerminal(page);
+    await input(page).fill("cat writing/hello-w");
+    await input(page).press("Tab");
+    await expect(input(page)).toHaveValue("cat writing/hello-world.md");
+    await input(page).fill("echo $HOM");
+    await input(page).press("Tab");
+    await expect(input(page)).toHaveValue("echo $HOME");
+    await input(page).fill("cd ~/pro");
+    await input(page).press("Tab");
+    await expect(input(page)).toHaveValue("cd ~/programs/");
+    await input(page).fill("");
+    await run(page, "whoami");
+    await run(page, "pwd");
+    await fresh(page, "history");
+    await expect(log(page)).toContainText("whoami");
+    await expect(log(page)).toContainText("pwd");
+  });
+
+  test("exit says logout and closes the window", async ({ page }) => {
+    await openTerminal(page);
+    await run(page, "exit");
+    await expect(
+      page.getByRole("region", { name: "Terminal", exact: true })
+    ).toBeHidden();
+    await expect
+      .poll(() =>
+        page.evaluate(() => globalThis.document.activeElement?.tagName)
+      )
+      .not.toBe("BODY");
+  });
+});
+
 test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
@@ -183,6 +319,27 @@ test.describe("on a phone", () => {
     await expect(log(page)).toContainText("visitor@petrichor:~$ ls");
     await expect(log(page)).toContainText("writing/");
     await expect(input(page)).not.toBeFocused();
+  });
+
+  test("works as a shell through the tap buttons and a typed command", async ({
+    page,
+  }) => {
+    await openTerminal(page);
+    const tap = (name: string) =>
+      page
+        .getByRole("group", { name: "Quick commands" })
+        .getByRole("button", { name, exact: true });
+    await tap("clear").click();
+    await tap("ls").click();
+    await expect(log(page)).toContainText("feeds/");
+    await run(page, "cd writing");
+    await expect(prompt(page)).toHaveText("visitor@petrichor:~/writing$");
+    await tap("ls").click();
+    await expect(log(page)).toContainText(".md");
+    await run(page, "cat hello-world.md | head -n 2");
+    await expect(log(page)).toContainText("Hello");
+    await tap("whoami").click();
+    await expect(log(page)).toContainText("Timothy Brits");
   });
 
   test("never scrolls sideways and has no violations", async ({ page }) => {

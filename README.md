@@ -1,6 +1,6 @@
 # Timothy Brits
 
-My personal site and blog, set out as Petrichor, a small desktop with a panel, a searchable Menu, windows you can minimise, maximise and close, and a few programs (Terminal, Files, Music, Dig Site, Settings, System Monitor and About Petrichor). It's built with Astro, TypeScript 7 and plain CSS. A visible **Plain view** link switches to ordinary reading. There are tags, full-text search, three feeds and generated share images.
+My personal site and blog, set out as Petrichor, a small desktop with a panel, a searchable Menu, windows you can minimise, maximise and close, and a few programs (Terminal, Files, Music, Dig Site, Settings, System Monitor and About Petrichor). The Terminal is a small working shell: folders, pipes, redirects, variables, `grep` over the posts and a writable `~/notes` that lives only until the page closes. It's built with Astro, TypeScript 7 and plain CSS. A visible **Plain view** link switches to ordinary reading. There are tags, full-text search, three feeds and generated share images.
 
 ## Running it
 

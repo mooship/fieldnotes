@@ -79,13 +79,13 @@ export function removalDelay(count: number, durationMs: number): number {
   return Math.max(MIN_DELAY_MS, Math.floor(durationMs / Math.max(1, count)));
 }
 
-interface Flags {
+export interface Flags {
   recursive: boolean;
   force: boolean;
   targets: string[];
 }
 
-function parse(args: string[]): Flags {
+export function parseRmArgs(args: string[]): Flags {
   const flags: Flags = { recursive: false, force: false, targets: [] };
   for (const arg of args) {
     if (arg === "--recursive") {
@@ -120,7 +120,7 @@ The forms that start the show. `.` and `*` count only at the top of home, and
 `..` never does, so nothing wipes by accident from a folder.
 */
 export function isWipeCommand(args: string[], cwd: string): boolean {
-  const { recursive, force, targets } = parse(args);
+  const { recursive, force, targets } = parseRmArgs(args);
   return (
     recursive &&
     force &&
@@ -151,7 +151,7 @@ function textOnly(root: RootNode): Line[] {
   return lines;
 }
 
-function sudoLines(): Line[] {
+export function sudoLines(): Line[] {
   return [
     plain("[sudo] password for visitor: ********"),
     plain("Permission granted. Brave, and a little reckless."),
@@ -218,7 +218,7 @@ export function rm(args: string[], context: RmContext): RmResult {
       },
     };
   }
-  const flags = parse(args);
+  const flags = parseRmArgs(args);
   if (flags.targets.length === 0) {
     return { lines: [error("rm: missing operand")] };
   }
