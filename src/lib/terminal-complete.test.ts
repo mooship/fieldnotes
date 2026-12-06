@@ -47,6 +47,7 @@ describe("complete arguments", () => {
       "pages/",
       "programs/",
       "feeds/",
+      "notes/",
     ]);
     expect(complete("cd writing/h", "~", root).options).toEqual([]);
   });

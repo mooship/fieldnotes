@@ -8,13 +8,17 @@ export interface TerminalContext {
   projects: { name: string; url: string; description: string }[];
 }
 
-export type EntryKind = "post" | "page" | "program" | "feed";
+export type EntryKind = "post" | "page" | "program" | "feed" | "note";
 
 export type Target =
   | { type: "navigate"; path: string }
   | { type: "open-window"; id: string }
   | { type: "open-url"; path: string };
 
+/**
+`content` is the text of a post (once the index has loaded) or of a note the
+visitor wrote. Pages, programs and feeds have a `target` and no text.
+*/
 export interface FileNode {
   type: "file";
   name: string;
@@ -22,7 +26,8 @@ export interface FileNode {
   title: string;
   date: string;
   info: string;
-  target: Target;
+  target?: Target;
+  content?: string;
 }
 
 export interface DirNode {
@@ -40,7 +45,17 @@ export interface RootNode extends DirNode {
 
 export const HOME_PATH = "/home/visitor";
 
-export function buildFs(ctx: TerminalContext): RootNode {
+/** The visitor's own folder, the one place the shell may write. */
+export function createNotes(): DirNode {
+  return { type: "dir", name: "notes", children: [] };
+}
+
+/** `texts` maps a post slug to its plain text, and is empty until the index has loaded. */
+export function buildFs(
+  ctx: TerminalContext,
+  notes: DirNode = createNotes(),
+  texts: Record<string, string> = {}
+): RootNode {
   const dir = (name: string, children: FsNode[]): DirNode => ({
     type: "dir",
     name,
@@ -58,6 +73,9 @@ export function buildFs(ctx: TerminalContext): RootNode {
           date: post.date,
           info: post.description,
           target: { type: "navigate", path: `/blog/${post.slug}` },
+          ...(Object.hasOwn(texts, post.slug)
+            ? { content: texts[post.slug] }
+            : {}),
         })
       )
     ),
@@ -103,6 +121,7 @@ export function buildFs(ctx: TerminalContext): RootNode {
         })
       )
     ),
+    notes,
   ];
   return { type: "dir", name: "~", children };
 }
@@ -168,6 +187,21 @@ export function lookup(root: DirNode, segments: string[]): FsNode | undefined {
   return node;
 }
 
+/** The real names along a path that exists, so a folder typed as `Notes` is kept as `notes`. */
+export function canonicalSegments(root: DirNode, segments: string[]): string[] {
+  return segments.map(
+    (_, index) => (lookup(root, segments.slice(0, index + 1)) as FsNode).name
+  );
+}
+
+/** What a file reads as: its own text, a one-line summary for pages, programs and feeds, nothing for a post that has not loaded. */
+export function fileText(node: FileNode): string | undefined {
+  if (node.content !== undefined) {
+    return node.content;
+  }
+  return node.kind === "post" ? undefined : `${node.title}\n${node.info}`;
+}
+
 /** A file anywhere in the tree by its bare name, so `open now` works from any folder. */
 export function findFile(root: RootNode, name: string): FileNode | undefined {
   for (const folder of root.children) {
@@ -226,8 +260,10 @@ function longRow(node: FsNode, nameWidth: number): Line {
     seg(`  ${date.padEnd(11)}  `, "dim"),
     seg(displayName(node).padEnd(nameWidth), nodeStyle(node)),
   ];
-  if (node.type === "file") {
-    row.push(seg(`  ${node.kind === "post" ? node.title : node.info}`));
+  const about = node.type === "file" && node.kind === "post" ? node.title : "";
+  const text = node.type === "file" ? about || node.info : "";
+  if (text) {
+    row.push(seg(`  ${text}`));
   }
   return row;
 }

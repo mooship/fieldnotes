@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   absolutePath,
   buildFs,
+  canonicalSegments,
+  createNotes,
   cwdSegments,
   displayName,
+  type FileNode,
+  fileText,
   findFile,
   listNode,
   lookup,
@@ -43,13 +47,55 @@ const root = buildFs(ctx);
 const text = (lines: ReturnType<typeof listNode>) => lines.map(lineText);
 
 describe("buildFs", () => {
-  it("has the four folders", () => {
+  it("has the four site folders and the writable notes folder", () => {
     expect(root.children.map((child) => child.name)).toEqual([
       "writing",
       "pages",
       "programs",
       "feeds",
+      "notes",
     ]);
+  });
+
+  it("puts the text of loaded posts on the post files", () => {
+    const loaded = buildFs(ctx, createNotes(), { "hello-world": "Body" });
+    expect(findFile(loaded, "hello-world")?.content).toBe("Body");
+    expect(findFile(loaded, "turning-28")?.content).toBeUndefined();
+  });
+
+  it("reads files as text", () => {
+    expect(fileText(findFile(root, "hello-world") as FileNode)).toBeUndefined();
+    expect(fileText(findFile(root, "now") as FileNode)).toBe(
+      "now\nwhat I am up to"
+    );
+    const loaded = buildFs(ctx, createNotes(), { "hello-world": "Body" });
+    expect(fileText(findFile(loaded, "hello-world") as FileNode)).toBe("Body");
+  });
+
+  it("lists a note without a description in a long listing", () => {
+    const notes = createNotes();
+    notes.children.push({
+      type: "file",
+      name: "a.txt",
+      kind: "note",
+      title: "a.txt",
+      date: "",
+      info: "",
+      content: "x",
+    });
+    expect(text(listNode(notes, true, 80))).toEqual([
+      "-rw-r--r--  -            a.txt",
+    ]);
+  });
+
+  it("keeps the real spelling of the folders along a path", () => {
+    expect(canonicalSegments(root, ["Writing"])).toEqual(["writing"]);
+    expect(canonicalSegments(root, [])).toEqual([]);
+  });
+
+  it("shares the notes folder it is given", () => {
+    const notes = createNotes();
+    expect(buildFs(ctx, notes).children.at(-1)).toBe(notes);
   });
 
   it("maps posts, pages, programs and feeds to targets", () => {
@@ -129,9 +175,9 @@ describe("names and styles", () => {
 describe("listNode", () => {
   it("packs short names to the width", () => {
     const wide = text(listNode(root, false, 80));
-    expect(wide).toEqual(["writing/  pages/  programs/  feeds/"]);
+    expect(wide).toEqual(["writing/  pages/  programs/  feeds/  notes/"]);
     const narrow = text(listNode(root, false, 20));
-    expect(narrow).toEqual(["writing/  pages/", "programs/  feeds/"]);
+    expect(narrow).toEqual(["writing/  pages/", "programs/  feeds/", "notes/"]);
   });
 
   it("prints nothing for an empty folder", () => {
@@ -171,9 +217,10 @@ describe("treeLines", () => {
     expect(rows[0]).toBe("~");
     expect(rows).toContain("├── writing/");
     expect(rows).toContain("│   ├── hello-world.md");
-    expect(rows).toContain("└── feeds/");
-    expect(rows).toContain("    └── rss.xml");
-    expect(rows.at(-1)).toBe("4 directories, 7 files");
+    expect(rows).toContain("├── feeds/");
+    expect(rows).toContain("│   └── rss.xml");
+    expect(rows).toContain("└── notes/");
+    expect(rows.at(-1)).toBe("5 directories, 7 files");
   });
 
   it("uses singular words and handles a lone file", () => {
