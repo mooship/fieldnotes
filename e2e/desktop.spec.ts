@@ -1300,38 +1300,322 @@ test.describe("touch devices", () => {
     ).not.toBeFocused();
   });
 
-  test("a program window keeps its title bar put while its content scrolls", async ({
+  test("a program window keeps its title bar and toolbar put while the list scrolls", async ({
     page,
   }) => {
     await gotoReady(page, "/?view=desktop");
+    await page.evaluate(() => globalThis.scrollTo(0, 120));
     await openProgram(page, "Files");
     const measure = () =>
       page.evaluate(() => {
         const { document } = globalThis;
         const files = document.querySelector("#window-files")!;
         const bar = files.querySelector(".window-bar")!.getBoundingClientRect();
-        const content = files.querySelector(".window-content")!;
+        const toolbar = files
+          .querySelector(".file-toolbar")!
+          .getBoundingClientRect();
+        const list = files.querySelector<HTMLElement>(".file-list")!;
         return {
           bar: { top: bar.top, bottom: bar.bottom, left: bar.left },
+          toolbar: { top: toolbar.top, bottom: toolbar.bottom },
           page: document.scrollingElement!.scrollTop,
-          scrolled: content.scrollTop,
-          scrollable: content.scrollHeight > content.clientHeight,
+          scrolled: list.scrollTop,
+          scrollable: list.scrollHeight > list.clientHeight,
         };
       });
     const before = await measure();
     expect(before.scrollable).toBe(true);
-    await page
-      .locator("#window-files .window-content")
-      .evaluate((item) => item.scrollTo(0, item.scrollHeight));
+    const box = (await page.locator("#window-files .file-list").boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let swipe = 0; swipe < 6; swipe += 1) {
+      await page.mouse.wheel(0, 900);
+    }
     await expect
       .poll(async () => (await measure()).scrolled)
       .toBeGreaterThan(0);
     const after = await measure();
     expect(after.bar).toEqual(before.bar);
+    expect(after.toolbar).toEqual(before.toolbar);
     expect(after.page).toBe(before.page);
     await expect(
       windowByTitle(page, "Files").getByRole("button", { name: "Close Files" })
     ).toBeInViewport();
+  });
+
+  test("closing a program leaves the page scroll position alone", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/?view=desktop");
+    await page.evaluate(() => globalThis.scrollTo(0, 140));
+    const before = await page.evaluate(() => globalThis.scrollY);
+    expect(before).toBeGreaterThan(0);
+    for (const name of ["Terminal", "Files", "Invaders", "Music"]) {
+      await openProgram(page, name);
+      await windowByTitle(page, name)
+        .getByRole("button", { name: `Close ${name}` })
+        .click();
+      await expect(windowByTitle(page, name)).toBeHidden();
+      expect(await page.evaluate(() => globalThis.scrollY)).toBe(before);
+    }
+  });
+
+  test("the page cannot scroll behind a program, and can again once it closes", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/?view=desktop");
+    const overflow = () =>
+      page.evaluate(
+        () =>
+          globalThis.getComputedStyle(globalThis.document.documentElement)
+            .overflowY
+      );
+    expect(await overflow()).toBe("visible");
+    await openProgram(page, "Terminal");
+    expect(await overflow()).toBe("hidden");
+    await windowByTitle(page, "Terminal")
+      .getByRole("button", { name: "Close Terminal" })
+      .click();
+    expect(await overflow()).toBe("visible");
+  });
+
+  test("the icon grid leaves About me inside the first screen", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/?view=desktop");
+    const title = page.locator("#window-welcome .window-title");
+    const box = (await title.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(664);
+    const avatar = (await page.locator(".intro-avatar").boundingBox())!;
+    expect(avatar.width).toBeLessThanOrEqual(96);
+    const labels = await shell(page)
+      .icons.locator(".desktop-icon:not([hidden])")
+      .evaluateAll((icons) =>
+        icons.map((icon) => {
+          const label = icon.querySelector("span")!;
+          return label.scrollWidth <= icon.clientWidth;
+        })
+      );
+    expect(labels).toHaveLength(15);
+    expect(labels.every(Boolean)).toBe(true);
+  });
+
+  test("the listed controls are at least 44px high at 390px wide", async ({
+    page,
+  }) => {
+    const small = (selector: string) =>
+      page.evaluate((query) => {
+        return [...globalThis.document.querySelectorAll(query)]
+          .filter((item) => item.getClientRects().length > 0)
+          .map((item) => {
+            const box = item.getBoundingClientRect();
+            return `${query} ${Math.round(box.width)}x${Math.round(box.height)}`;
+          })
+          .filter((entry) => Number(entry.split("x")[1]) < 44);
+      }, selector);
+    const checks: [string, string[]][] = [
+      ["/blog/remark-smartypants?view=desktop", [".copy-btn", ".share-btn"]],
+      ["/work?view=desktop", [".email-copy"]],
+      [
+        "/blog?view=desktop",
+        [".pagefind-ui input", ".tags-link", ".post-tags a"],
+      ],
+      ["/blog/tags?view=desktop", [".tag-title"]],
+      ["/?view=plain", [".plain-nav a", ".plain-brand"]],
+    ];
+    for (const [path, selectors] of checks) {
+      await gotoReady(page, path);
+      await page
+        .locator(selectors[0])
+        .first()
+        .waitFor({ state: "visible", timeout: 10_000 });
+      for (const selector of selectors) {
+        expect(await small(selector)).toEqual([]);
+      }
+    }
+  });
+
+  test("quick taps on the game controls are all kept", async ({ page }) => {
+    await gotoReady(page, "/?view=desktop");
+    await openProgram(page, "Invaders");
+    const board = page.locator("[data-game-text]");
+    const column = async () =>
+      (await board.textContent())!.split("\n").at(-1)!.indexOf("^");
+    await expect.poll(column).toBeGreaterThanOrEqual(0);
+    const start = await column();
+    await page.evaluate(() => {
+      const left = globalThis.document.querySelector<HTMLButtonElement>(
+        '[data-game-action="left"]'
+      )!;
+      left.click();
+      left.click();
+      left.click();
+    });
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await expect.poll(column).toBe(start - 3);
+  });
+
+  test("program buttons ignore double tap zoom", async ({ page }) => {
+    await gotoReady(page, "/?view=desktop");
+    for (const name of ["Terminal", "Files", "Invaders", "Music"]) {
+      await openProgram(page, name);
+    }
+    const touchActions = await page.evaluate(() =>
+      [
+        ...globalThis.document.querySelectorAll(
+          ".term-tap button, .file-toolbar button, .game-controls button, .track-list button, .music-stop"
+        ),
+      ].map((item) => globalThis.getComputedStyle(item).touchAction)
+    );
+    expect(touchActions.length).toBeGreaterThan(10);
+    expect(new Set(touchActions)).toEqual(new Set(["manipulation"]));
+  });
+});
+
+test.describe("landscape phones", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 844, height: 390 },
+  });
+
+  test("programs sit above the panel with the Terminal input visible and 44px targets", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/?view=desktop");
+    for (const name of ["Terminal", "Invaders", "Music"]) {
+      await openProgram(page, name);
+    }
+    const measured = await page.evaluate(() => {
+      const { document, innerHeight } = globalThis;
+      const panelTop = document
+        .querySelector("footer.os-panel")!
+        .getBoundingClientRect().top;
+      const visible = (selector: string) =>
+        [...document.querySelectorAll(selector)].filter(
+          (item) => item.getClientRects().length > 0
+        );
+      const windows = visible(".is-program").map((item) =>
+        item.getBoundingClientRect()
+      );
+      const input = document
+        .querySelector("#term-input")!
+        .getBoundingClientRect();
+      const bar = document
+        .querySelector("#window-terminal .window-bar")!
+        .getBoundingClientRect();
+      const small = visible(
+        ".is-program .window-button, .term-tap button, .game-controls button, .track-list button, .music-stop"
+      )
+        .map((item) => item.getBoundingClientRect())
+        .filter((box) => box.height < 44 || box.width < 44).length;
+      return {
+        windowCount: windows.length,
+        allAbovePanel: windows.every((box) => box.bottom <= panelTop + 0.5),
+        allBelowTop: windows.every((box) => box.top >= 0),
+        inputVisible:
+          input.height >= 44 &&
+          input.top >= bar.bottom &&
+          input.bottom <= panelTop + 0.5 &&
+          input.bottom <= innerHeight,
+        small,
+      };
+    });
+    expect(measured).toEqual({
+      windowCount: 3,
+      allAbovePanel: true,
+      allBelowTop: true,
+      inputVisible: true,
+      small: 0,
+    });
+  });
+
+  test("the Menu keeps both session buttons inside the viewport", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/?view=desktop");
+    const { menu, menuButton } = shell(page);
+    await menuButton.click();
+    await expect(menu).toBeVisible();
+    const measured = await page.evaluate(() => {
+      const { document, innerHeight, innerWidth } = globalThis;
+      const panelTop = document
+        .querySelector("footer.os-panel")!
+        .getBoundingClientRect().top;
+      const places = [...document.querySelectorAll(".menu-place")].map((item) =>
+        item.getBoundingClientRect()
+      );
+      const categories = [...document.querySelectorAll(".menu-category")].map(
+        (item) => item.getBoundingClientRect().height
+      );
+      return {
+        placeCount: places.length,
+        inside: places.every(
+          (box) =>
+            box.top >= 0 &&
+            box.left >= 0 &&
+            box.right <= innerWidth &&
+            box.bottom <= Math.min(innerHeight, panelTop) + 0.5 &&
+            box.height >= 44
+        ),
+        categories: Math.min(...categories),
+      };
+    });
+    expect(measured.placeCount).toBe(2);
+    expect(measured.inside).toBe(true);
+    expect(measured.categories).toBeGreaterThanOrEqual(44);
+  });
+
+  test("About me does not wrap mid-word", async ({ page }) => {
+    await gotoReady(page, "/?view=desktop");
+    const clipped = await page.evaluate(
+      () =>
+        [...globalThis.document.querySelectorAll("#window-welcome *")].filter(
+          (item) => item.scrollWidth > item.clientWidth + 1
+        ).length
+    );
+    expect(clipped).toBe(0);
+  });
+});
+
+test.describe("large text on a narrow phone", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 320, height: 568 },
+  });
+
+  test("200% text does not scroll the page sideways or chop Terminal words", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/?view=desktop");
+    await page.evaluate(() => {
+      globalThis.document.documentElement.style.fontSize = "200%";
+    });
+    const fits = () =>
+      page.evaluate(
+        () =>
+          globalThis.document.documentElement.scrollWidth <=
+          globalThis.innerWidth
+      );
+    expect(await fits()).toBe(true);
+    const clippedLabels = await shell(page)
+      .icons.locator(".desktop-icon:not([hidden])")
+      .evaluateAll(
+        (icons) =>
+          icons.filter(
+            (icon) => icon.querySelector("span")!.scrollWidth > icon.clientWidth
+          ).length
+      );
+    expect(clippedLabels).toBe(0);
+    await openProgram(page, "Terminal");
+    expect(await fits()).toBe(true);
+    const chopped = await page.evaluate(
+      () =>
+        [...globalThis.document.querySelectorAll(".term-tap button")].filter(
+          (item) => item.scrollWidth > item.clientWidth
+        ).length
+    );
+    expect(chopped).toBe(0);
   });
 });
 

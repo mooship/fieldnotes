@@ -36,6 +36,8 @@ const lifecycle: { controller: AbortController | undefined } = {
   controller: undefined,
 };
 
+const MAX_QUEUED_INPUTS = 3;
+
 const terminalSession: TerminalSession = { cwd: "~", history: [] };
 
 function initialiseTerminal(signal: AbortSignal) {
@@ -370,7 +372,12 @@ function initialiseGame(signal: AbortSignal) {
     return;
   }
   let game: GameState = newGame();
-  let queued: GameInput = "none";
+  const queued: GameInput[] = [];
+  const queue = (input: GameInput) => {
+    if (queued.length < MAX_QUEUED_INPUTS) {
+      queued.push(input);
+    }
+  };
   let timer: ReturnType<typeof setInterval> | undefined;
 
   const draw = () => {
@@ -402,8 +409,7 @@ function initialiseGame(signal: AbortSignal) {
         return;
       }
       const before = `${game.score}${game.status}`;
-      game = step(game, queued);
-      queued = "none";
+      game = step(game, queued.shift() ?? "none");
       draw();
       if (`${game.score}${game.status}` !== before) {
         announce();
@@ -427,7 +433,7 @@ function initialiseGame(signal: AbortSignal) {
           pause();
           status.textContent = "Paused.";
         } else {
-          queued = action as GameInput;
+          queue(action as GameInput);
         }
       },
       { signal }
@@ -442,7 +448,7 @@ function initialiseGame(signal: AbortSignal) {
         " ": "fire",
       };
       if (keys[event.key]) {
-        queued = keys[event.key];
+        queue(keys[event.key]);
         event.preventDefault();
       } else if (event.key.toLowerCase() === "p") {
         pause();

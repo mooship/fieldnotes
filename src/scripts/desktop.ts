@@ -93,6 +93,31 @@ function initialiseDesktop() {
     }
   }
 
+  let lockedAt: number | undefined;
+  function syncScrollLock() {
+    const covering = windows.some(
+      (item) =>
+        !item.hidden &&
+        (item.classList.contains("is-program") ||
+          item.classList.contains("is-maximised"))
+    );
+    if (covering && lockedAt === undefined) {
+      lockedAt = window.scrollY;
+    } else if (!covering && lockedAt !== undefined) {
+      const restore = lockedAt;
+      lockedAt = undefined;
+      root.classList.remove("has-fullscreen-window");
+      if (window.scrollY !== restore) {
+        window.scrollTo(0, restore);
+      }
+      return;
+    }
+    root.classList.toggle("has-fullscreen-window", covering);
+  }
+  signal.addEventListener("abort", () => {
+    root.classList.remove("has-fullscreen-window");
+  });
+
   function focusWindow(target: HTMLElement | undefined) {
     active = target;
     for (const item of windows) {
@@ -108,6 +133,7 @@ function initialiseDesktop() {
     const before = states.get(item);
     states.set(item, "open");
     item.hidden = false;
+    syncScrollLock();
     focusWindow(item);
     item.focus({ preventScroll: true });
     item.scrollIntoView({ block: "nearest" });
@@ -122,12 +148,13 @@ function initialiseDesktop() {
   function minimiseWindow(item: HTMLElement) {
     states.set(item, "minimised");
     item.hidden = true;
+    syncScrollLock();
     if (active === item) {
       active = undefined;
     }
     item.classList.remove("is-active");
     renderWindowList();
-    listButtonFor(item)?.focus();
+    listButtonFor(item)?.focus({ preventScroll: true });
     announce(`${titleOf(item)} minimised`);
   }
 
@@ -161,6 +188,7 @@ function initialiseDesktop() {
     states.set(item, "closed");
     item.hidden = true;
     item.classList.remove("is-maximised", "is-active");
+    syncScrollLock();
     const maximise = item.querySelector("[data-maximise]");
     maximise?.setAttribute("aria-pressed", "false");
     if (active === item) {
@@ -185,7 +213,7 @@ function initialiseDesktop() {
         : visible(
             document.querySelector<HTMLElement>(".desktop-icon") ?? undefined
           );
-      (target ?? menuToggle)?.focus();
+      (target ?? menuToggle)?.focus({ preventScroll: true });
     }
   }
 
@@ -199,6 +227,7 @@ function initialiseDesktop() {
 
   function toggleMaximise(item: HTMLElement) {
     const maximised = item.classList.toggle("is-maximised");
+    syncScrollLock();
     item
       .querySelector("[data-maximise]")
       ?.setAttribute("aria-pressed", String(maximised));

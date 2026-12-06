@@ -103,4 +103,14 @@ const windowInfo = latest
     --pf-text-muted: var(--ink);
     --pf-text-secondary: var(--ink);
   }
+
+  @media (max-width: 760px), (pointer: coarse) {
+    .search-wrapper {
+      min-height: 44px;
+    }
+
+    .search-wrapper :global(.pagefind-ui) {
+      --pf-input-height: 44px;
+    }
+  }
 </style>

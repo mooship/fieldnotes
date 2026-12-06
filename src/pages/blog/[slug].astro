@@ -600,6 +600,22 @@ across navigations the same way `initReadingProgress` does.
     color: var(--paper);
   }
 
+  @media (max-width: 760px), (pointer: coarse) {
+    article :global(pre) {
+      padding-top: calc(var(--s1) + 44px + var(--s2));
+    }
+
+    article :global(.copy-btn) {
+      top: var(--s1);
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    .share-btn {
+      min-height: 44px;
+    }
+  }
+
   article :global(ul),
   article :global(ol) {
     padding-left: var(--s6);
