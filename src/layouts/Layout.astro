@@ -187,17 +187,30 @@ const jsonLd = {
     </nav>
     <div class="os-desktop">
       <nav class="desktop-icons no-print" aria-label="Desktop">
-        {APPS.filter((app) => app.desktop).map((app) => (
-          <a
-            href={app.href}
-            class="desktop-icon"
-            data-app={app.id}
-            data-window-target={app.window}
-          >
-            <Icon name={app.icon} size={48} />
-            <span>{app.name}</span>
-          </a>
-        ))}
+        {APPS.filter((app) => app.desktop).map((app) =>
+          app.href ? (
+            <a
+              href={app.href}
+              class="desktop-icon"
+              data-app={app.id}
+              data-window-target={app.window}
+            >
+              <Icon name={app.icon} size={48} />
+              <span>{app.name}</span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              class="desktop-icon is-program-launcher"
+              data-app={app.id}
+              data-program={app.programWindow}
+              hidden
+            >
+              <Icon name={app.icon} size={48} />
+              <span>{app.name}</span>
+            </button>
+          )
+        )}
       </nav>
       <div class="desktop-workspace">
         {desktop ? (
@@ -310,6 +323,9 @@ const jsonLd = {
       >
         <Icon name="drop" size={24} />
         <span>Menu</span>
+      </button>
+      <button type="button" class="panel-button panel-launcher is-program-launcher" data-program="terminal" aria-label="Terminal" title="Terminal" hidden>
+        <Icon name="terminal" size={20} />
       </button>
       <!-- biome-ignore lint/a11y/useSemanticElements: the window list is filled by script and a fieldset cannot be a flex item reliably -->
       <div class="panel-windows" role="group" aria-label="Open windows" data-window-list></div>

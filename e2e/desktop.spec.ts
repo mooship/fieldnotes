@@ -700,14 +700,15 @@ test("phone desktop icons form a four column grid", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await gotoReady(page, "/?view=desktop");
   const lefts = await shell(page)
-    .icons.getByRole("link")
-    .evaluateAll((links) =>
-      links.map((link) => Math.round(link.getBoundingClientRect().left))
+    .icons.locator(".desktop-icon:not([hidden])")
+    .evaluateAll((icons) =>
+      icons.map((icon) => Math.round(icon.getBoundingClientRect().left))
     );
-  expect(lefts).toHaveLength(11);
+  expect(lefts).toHaveLength(15);
   expect(new Set(lefts).size).toBe(4);
   expect(lefts.slice(0, 4)).toEqual(lefts.slice(4, 8));
-  expect(lefts.slice(8)).toEqual(lefts.slice(0, 3));
+  expect(lefts.slice(8, 12)).toEqual(lefts.slice(0, 4));
+  expect(lefts.slice(12)).toEqual(lefts.slice(0, 3));
 });
 
 test("on a phone the Menu is a full-width sheet with 44px targets", async ({
@@ -1184,7 +1185,7 @@ test("Invaders starts and Music plays and stops", async ({ page }) => {
   await expect(music.getByRole("status")).toContainText("Stopped");
 });
 
-test("closing a program from the Menu returns focus to the Menu button", async ({
+test("closing a program opened from the Menu returns focus to its desktop icon", async ({
   page,
 }) => {
   await gotoReady(page, "/?view=desktop");
@@ -1192,7 +1193,9 @@ test("closing a program from the Menu returns focus to the Menu button", async (
   await windowByTitle(page, "Files")
     .getByRole("button", { name: "Close Files" })
     .click();
-  await expect(shell(page).menuButton).toBeFocused();
+  await expect(
+    shell(page).icons.getByRole("button", { name: "Files", exact: true })
+  ).toBeFocused();
 });
 
 test("programs are hidden in plain view and on print", async ({ page }) => {
@@ -1396,4 +1399,22 @@ test("a long code block wraps instead of scrolling sideways on a phone", async (
   );
   expect(fits.length).toBeGreaterThan(0);
   expect(fits.every(Boolean)).toBe(true);
+});
+
+test("the Terminal is on the desktop and in the panel, not only in the Menu", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const { icons, panel } = shell(page);
+  for (const name of ["Terminal", "Files", "Invaders", "Music"]) {
+    await expect(
+      icons.getByRole("button", { name, exact: true })
+    ).toBeVisible();
+  }
+  await panel.getByRole("button", { name: "Terminal", exact: true }).click();
+  await expect(windowByTitle(page, "Terminal")).toBeVisible();
+  await gotoReady(page, "/?view=plain");
+  await expect(
+    icons.getByRole("button", { name: "Terminal", exact: true })
+  ).toBeHidden();
 });
