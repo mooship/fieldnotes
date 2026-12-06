@@ -8,6 +8,9 @@ const HOME_WINDOWS = [
   { id: "window-malak", title: "Malak", icon: "Malak" },
 ] as const;
 
+/** The panel is 44px tall; the rest leaves room for its top edge and the focus ring. */
+const PANEL_CLEARANCE = 56;
+
 async function gotoReady(page: Page, path: string) {
   await page.goto(path);
   const expectedView = path.includes("view=plain") ? "plain" : "desktop";
@@ -29,6 +32,123 @@ function shell(page: Page) {
 function windowByTitle(page: Page, title: string) {
   return page.getByRole("region", { name: title, exact: true });
 }
+
+test("About me links to Work, Writing and Projects in desktop and plain view", async ({
+  page,
+}) => {
+  for (const view of ["desktop", "plain"]) {
+    await gotoReady(page, `/?view=${view}`);
+    const links = page.getByRole("navigation", { name: "Start here" });
+    await expect(links).toBeVisible();
+    await expect(links.getByRole("link", { name: "Work" })).toHaveAttribute(
+      "href",
+      "/work"
+    );
+    await expect(links.getByRole("link", { name: "Writing" })).toHaveAttribute(
+      "href",
+      "/blog"
+    );
+    await expect(links.getByRole("link", { name: "Projects" })).toHaveAttribute(
+      "href",
+      "#window-projects"
+    );
+  }
+});
+
+test("the Projects link opens and focuses a closed Projects window from the keyboard", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  await page
+    .getByRole("button", { name: "Close Projects", exact: true })
+    .click();
+  await expect(page.locator("#window-projects")).toBeHidden();
+  const link = page
+    .getByRole("navigation", { name: "Start here" })
+    .getByRole("link", { name: "Projects" });
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#window-projects")).toBeVisible();
+  await expect(page.locator("#window-projects")).toBeFocused();
+  await page
+    .getByRole("button", { name: "Close Projects", exact: true })
+    .click();
+  await expect(link).toBeFocused();
+});
+
+test("the Projects link restores a minimised Projects window", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  await page
+    .getByRole("button", { name: "Minimise Projects", exact: true })
+    .click();
+  await expect(page.locator("#window-projects")).toBeHidden();
+  await page
+    .getByRole("navigation", { name: "Start here" })
+    .getByRole("link", { name: "Projects" })
+    .click();
+  await expect(page.locator("#window-projects")).toBeVisible();
+  await expect(page.locator("#window-projects")).toBeFocused();
+});
+
+test("the Projects link shows Projects even when About me is maximised", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  await page
+    .getByRole("button", { name: "Maximise About me", exact: true })
+    .click();
+  await expect(page.locator("#window-welcome")).toHaveClass(/is-maximised/);
+  await page
+    .getByRole("navigation", { name: "Start here" })
+    .getByRole("link", { name: "Projects" })
+    .click();
+  await expect(page.locator("#window-welcome")).not.toHaveClass(/is-maximised/);
+  await expect(
+    page.getByRole("button", { name: "Maximise About me", exact: true })
+  ).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#window-projects")).toBeFocused();
+  const covered = await page.locator("#window-projects").evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const top = document.elementFromPoint(
+      box.left + box.width / 2,
+      Math.min(box.top + 40, globalThis.innerHeight - 80)
+    );
+    return !el.contains(top);
+  });
+  expect(covered).toBe(false);
+});
+
+test("the Projects link works in plain view", async ({ page }) => {
+  await gotoReady(page, "/?view=plain");
+  await page
+    .getByRole("navigation", { name: "Start here" })
+    .getByRole("link", { name: "Projects" })
+    .click();
+  await expect(page.locator("#window-projects")).toBeVisible();
+  await expect(page.locator("#window-projects")).toBeInViewport();
+});
+
+test("the Work link navigates to the CV from the keyboard", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  await page
+    .getByRole("navigation", { name: "Start here" })
+    .getByRole("link", { name: "Work" })
+    .focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/work/);
+});
+
+test("the About me links are hidden in print", async ({ page }) => {
+  await gotoReady(page, "/?view=desktop");
+  await page.emulateMedia({ media: "print" });
+  await expect(
+    page.getByRole("navigation", { name: "Start here" })
+  ).toBeHidden();
+});
 
 test("keyboard users can close and reopen a window and focus returns to the opener", async ({
   page,
@@ -1499,6 +1619,28 @@ test.describe("touch devices", () => {
       .getByRole("button", { name: "Close Terminal" })
       .click();
     expect(await overflow()).toBe("visible");
+  });
+
+  test("the About me links are 44px targets inside the first screen", async ({
+    page,
+  }) => {
+    for (const size of [
+      { width: 360, height: 740 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(size);
+      await gotoReady(page, "/?view=desktop");
+      const links = page
+        .getByRole("navigation", { name: "Start here" })
+        .getByRole("link");
+      for (const link of await links.all()) {
+        const box = (await link.boundingBox())!;
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.y + box.height).toBeLessThanOrEqual(
+          size.height - PANEL_CLEARANCE
+        );
+      }
+    }
   });
 
   test("the icon grid leaves About me inside the first screen", async ({
