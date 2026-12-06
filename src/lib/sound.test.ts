@@ -66,6 +66,19 @@ describe("playSound", () => {
     expect(log).toContain(`stop @${10 + second.start + second.duration}`);
   });
 
+  it("gives Dig Site a tick, a rising win motif and a falling loss motif", () => {
+    expect(SOUNDS.dig).toHaveLength(1);
+    expect(SOUNDS.dig[0].duration).toBeLessThanOrEqual(0.06);
+    const pitches = (tones: readonly { frequency: number }[]) =>
+      tones.map((tone) => tone.frequency);
+    expect(pitches(SOUNDS.win)).toEqual(
+      [...pitches(SOUNDS.win)].sort((a, b) => a - b)
+    );
+    expect(pitches(SOUNDS.lose)).toEqual(
+      [...pitches(SOUNDS.lose)].sort((a, b) => b - a)
+    );
+  });
+
   it("keeps every sound quiet and short", () => {
     for (const tones of Object.values(SOUNDS)) {
       for (const tone of tones) {
