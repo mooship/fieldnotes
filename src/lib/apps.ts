@@ -53,7 +53,7 @@ export const APPS: readonly AppEntry[] = [
   {
     id: "projects",
     name: "Projects",
-    blurb: "Open source and support",
+    blurb: "Open source software I build",
     category: "pages",
     icon: "folder",
     href: "/",
@@ -68,6 +68,16 @@ export const APPS: readonly AppEntry[] = [
     icon: "document",
     href: "/",
     window: "personal",
+    desktop: true,
+  },
+  {
+    id: "malak",
+    name: "Malak",
+    blurb: "Help Malak continue her studies",
+    category: "pages",
+    icon: "heart",
+    href: "/",
+    window: "malak",
     desktop: true,
   },
   {
@@ -143,6 +153,31 @@ export const APPS: readonly AppEntry[] = [
     desktop: true,
   },
   {
+    id: "settings",
+    name: "Settings",
+    blurb: "Accent colour, text size, motion and sound",
+    category: "system",
+    icon: "settings",
+    programWindow: "settings",
+    desktop: true,
+  },
+  {
+    id: "monitor",
+    name: "System Monitor",
+    blurb: "Facts about this page and this build",
+    category: "system",
+    icon: "gauge",
+    programWindow: "monitor",
+  },
+  {
+    id: "about",
+    name: "About Petrichor",
+    blurb: "Version, build and what it runs on",
+    category: "system",
+    icon: "drop",
+    programWindow: "about",
+  },
+  {
     id: "colophon",
     name: "Colophon",
     blurb: "How this site is made",
@@ -179,6 +214,25 @@ export const APPS: readonly AppEntry[] = [
     desktop: true,
   },
 ];
+
+/**
+How many distinct pages (feeds are files, not pages) and programs the
+catalogue lists. The About and System Monitor windows share it.
+*/
+export function countApps(apps: readonly AppEntry[]): {
+  pages: number;
+  programs: number;
+} {
+  const addresses = new Set(
+    apps.flatMap((app) =>
+      app.href && app.category !== "feeds" ? [app.href] : []
+    )
+  );
+  return {
+    pages: addresses.size,
+    programs: apps.filter((app) => app.programWindow).length,
+  };
+}
 
 /**
 Apps whose name or blurb contains every word of the query, case ignored,

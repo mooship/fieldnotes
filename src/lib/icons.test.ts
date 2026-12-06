@@ -6,6 +6,12 @@ describe("ICON_NAMES", () => {
     expect(new Set(ICON_NAMES).size).toBe(ICON_NAMES.length);
   });
 
+  it("includes the icons the Malak, Settings and System Monitor entries use", () => {
+    expect(ICON_NAMES).toEqual(
+      expect.arrayContaining(["heart", "settings", "gauge"])
+    );
+  });
+
   it("uses lower-case kebab-case names", () => {
     for (const name of ICON_NAMES) {
       expect(name).toMatch(/^[a-z]+(-[a-z]+)*$/);

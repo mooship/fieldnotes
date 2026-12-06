@@ -6,7 +6,7 @@ import { SITE_TITLE } from "../lib/blog";
 import { Content as IntroContent } from "../sections/intro.md";
 import { Content as OpenSourceContent } from "../sections/opensource.md";
 import { Content as PersonalContent } from "../sections/personal.md";
-import { Content as SupportContent } from "../sections/support.md";
+import { Content as MalakContent } from "../sections/malak.md";
 ---
 
 <Layout
@@ -28,11 +28,18 @@ import { Content as SupportContent } from "../sections/support.md";
       </div>
     </DesktopWindow>
     <DesktopWindow id="projects" title="Projects" position="projects">
+      <div class="software-bar no-print">
+        <Icon name="folder" size={28} />
+        <p class="software-title">Software</p>
+        <p class="software-note">Open source projects</p>
+      </div>
       <OpenSourceContent />
-      <SupportContent />
     </DesktopWindow>
     <DesktopWindow id="personal" title="Personal" position="personal">
       <PersonalContent />
+    </DesktopWindow>
+    <DesktopWindow id="malak" title="Malak" position="malak">
+      <MalakContent />
     </DesktopWindow>
   </main>
 </Layout>

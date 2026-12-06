@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APPS, CATEGORIES, filterApps } from "./apps";
+import { APPS, type AppEntry, CATEGORIES, countApps, filterApps } from "./apps";
 import { ICON_NAMES } from "./icons";
 
 describe("APPS", () => {
@@ -19,6 +19,66 @@ describe("APPS", () => {
     for (const app of APPS) {
       expect(Boolean(app.href) !== Boolean(app.programWindow)).toBe(true);
     }
+  });
+});
+
+describe("countApps", () => {
+  const sample: AppEntry[] = [
+    {
+      id: "a",
+      name: "A",
+      blurb: "",
+      category: "pages",
+      icon: "face",
+      href: "/",
+    },
+    {
+      id: "b",
+      name: "B",
+      blurb: "",
+      category: "pages",
+      icon: "face",
+      href: "/",
+      window: "b",
+    },
+    {
+      id: "c",
+      name: "C",
+      blurb: "",
+      category: "pages",
+      icon: "face",
+      href: "/now",
+    },
+    {
+      id: "d",
+      name: "D",
+      blurb: "",
+      category: "feeds",
+      icon: "rss",
+      href: "/rss.xml",
+    },
+    {
+      id: "e",
+      name: "E",
+      blurb: "",
+      category: "system",
+      icon: "terminal",
+      programWindow: "e",
+    },
+  ];
+
+  it("counts distinct page addresses, leaving feeds out", () => {
+    expect(countApps(sample).pages).toBe(2);
+  });
+
+  it("counts programs", () => {
+    expect(countApps(sample).programs).toBe(1);
+  });
+
+  it("describes the real catalogue", () => {
+    const counts = countApps(APPS);
+    expect(counts.pages).toBeGreaterThan(0);
+    expect(counts.programs).toBeGreaterThan(0);
   });
 });
 
