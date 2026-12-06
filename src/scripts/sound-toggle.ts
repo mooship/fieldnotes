@@ -17,7 +17,7 @@ function readPreference(): boolean {
   try {
     return parseSoundPreference(localStorage.getItem(STORAGE_KEY));
   } catch {
-    return true;
+    return false;
   }
 }
 

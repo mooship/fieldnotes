@@ -398,17 +398,17 @@ test("the Settings sound control and the panel toggle stay in step", async ({
   await expect(toggle).toBeVisible();
   const settings = await openFromMenu(page, "Settings");
   const box = settings.getByRole("checkbox", { name: "Play interface sounds" });
-  await expect(box).toBeChecked();
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await box.uncheck();
+  await expect(box).not.toBeChecked();
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await box.check();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
   expect(
     await page.evaluate(() => localStorage.getItem("timothybrits-sound"))
-  ).toBe("off");
-  await toggle.click();
-  await expect(box).toBeChecked();
+  ).toBe("on");
   await toggle.click();
   await expect(box).not.toBeChecked();
+  await toggle.click();
+  await expect(box).toBeChecked();
 });
 
 test("every accent keeps the page and the open Menu free of axe violations", async ({

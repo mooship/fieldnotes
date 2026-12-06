@@ -1,6 +1,6 @@
 ---
 name: fresh-eyes-review
-description: Review a diff, a commit range or a pull request against AGENTS.md with no stake in the change, and report concrete findings only, most serious first. Use before pushing to main (there is no review gate on a direct push), after a larger change, or when asked to review.
+description: Review a diff, a commit range or a pull request against AGENTS.md with no stake in the change, and report concrete findings only, most serious first. Use before a pull request is merged, after a larger change, or when asked to review.
 ---
 
 # Fresh eyes review

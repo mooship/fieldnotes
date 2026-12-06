@@ -1,6 +1,6 @@
 ---
 name: fresh-eyes-reviewer
-description: Use this agent to review a diff or commit range against AGENTS.md with no stake in the change, before it is pushed to main. It is read-only by instruction, not by enforcement, and reports concrete findings only, most serious first. Give it the commit range or a pull request number.
+description: Use this agent to review a diff or commit range against AGENTS.md with no stake in the change, before its pull request is merged. It is read-only by instruction, not by enforcement, and reports concrete findings only, most serious first. Give it the commit range or a pull request number.
 tools: Glob, Grep, Read, Bash
 model: sonnet
 color: yellow

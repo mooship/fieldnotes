@@ -35,10 +35,11 @@ function fakeContext() {
 }
 
 describe("sound preference", () => {
-  it("is on unless stored as off", () => {
-    expect(parseSoundPreference(null)).toBe(true);
-    expect(parseSoundPreference("on")).toBe(true);
+  it("is off unless stored as on", () => {
+    expect(parseSoundPreference(null)).toBe(false);
     expect(parseSoundPreference("off")).toBe(false);
+    expect(parseSoundPreference("loud")).toBe(false);
+    expect(parseSoundPreference("on")).toBe(true);
   });
 
   it("round-trips through its stored form", () => {
