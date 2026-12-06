@@ -7,6 +7,7 @@ interface Props {
   position?: string;
   label?: string;
   info?: string;
+  program?: boolean;
 }
 
 const {
@@ -15,12 +16,14 @@ const {
   position = "reader",
   label = title,
   info,
+  program = false,
 } = Astro.props;
 ---
 
 <section
   id={`window-${id}`}
-  class:list={["os-window", `window-${position}`]}
+  class:list={["os-window", `window-${position}`, { "window-program": program }]}
+  hidden={program}
   data-window
   aria-label={title}
   tabindex="-1"
@@ -40,11 +43,53 @@ const {
       class="window-title"
       data-window-title
       aria-describedby="window-hint"
-      title="Escape closes this window."
+      title="Arrow keys move the window. Escape closes it."
     >
       {label}
     </button>
-    <span class="window-signal" aria-hidden="true"></span>
+    <details class="window-actions">
+      <summary
+        aria-label={`Window actions for ${title}`}
+        title="Window actions"
+      >
+        +
+      </summary>
+      {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add its own border and legend styling to the move controls */}
+      <div class="move-controls" role="group" aria-label={`Move ${title}`}>
+        <button
+          type="button"
+          data-move="left"
+          aria-label="Move left"
+          title="Move left"
+        >
+          <Icon name="arrow-left" />
+        </button>
+        <button
+          type="button"
+          data-move="up"
+          aria-label="Move up"
+          title="Move up"
+        >
+          <Icon name="arrow-up" />
+        </button>
+        <button
+          type="button"
+          data-move="down"
+          aria-label="Move down"
+          title="Move down"
+        >
+          <Icon name="arrow-down" />
+        </button>
+        <button
+          type="button"
+          data-move="right"
+          aria-label="Move right"
+          title="Move right"
+        >
+          <Icon name="arrow-right" />
+        </button>
+      </div>
+    </details>
   </div>
   {info && <p class="window-info">{info}</p>}
   <div class="window-content">

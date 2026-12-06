@@ -1,17 +1,51 @@
 ---
 import DesktopWindow from "../components/DesktopWindow.astro";
 import Layout from "../layouts/Layout.astro";
-import { formatDate, getBlogPosts, getPostSlug, SITE_TITLE } from "../lib/blog";
+import { TRACKS } from "../lib/music";
+import {
+  computeReadingTime,
+  formatDate,
+  getBlogPosts,
+  getPostSlug,
+  SITE_TITLE,
+} from "../lib/blog";
 import { Content as IntroContent } from "../sections/intro.md";
 import { Content as OpenSourceContent } from "../sections/opensource.md";
 import { Content as PersonalContent } from "../sections/personal.md";
 import { Content as SupportContent } from "../sections/support.md";
 
 const posts = await getBlogPosts();
-const recentPosts = posts.slice(0, 4);
+const files = posts.map((post) => ({
+  slug: getPostSlug(post.id),
+  title: post.data.title,
+  date: post.data.pubDate,
+  minutes: Number.parseInt(computeReadingTime(post.body), 10) || 1,
+}));
+const terminalContext = JSON.stringify({
+  windows: [
+    "welcome",
+    "writing",
+    "projects",
+    "personal",
+    "terminal",
+    "invaders",
+    "music",
+  ],
+  pages: [
+    { name: "now", path: "/now", description: "what I am doing now" },
+    { name: "work", path: "/work", description: "the condensed CV" },
+    { name: "uses", path: "/uses", description: "tools and setup" },
+    { name: "colophon", path: "/colophon", description: "how this site is built" },
+  ],
+  posts: files.map((file) => ({
+    slug: file.slug,
+    title: file.title,
+    date: formatDate(file.date),
+  })),
+});
 const latest = posts[0];
 const writingInfo = latest
-  ? `${posts.length} posts · latest ${formatDate(latest.data.pubDate)}`
+  ? `${posts.length} objects · latest ${formatDate(latest.data.pubDate)}`
   : undefined;
 ---
 
@@ -44,16 +78,29 @@ const writingInfo = latest
       info={writingInfo}
     >
       <h2 class="visually-hidden">Writing</h2>
-      <ul class="desktop-posts">
-        {recentPosts.map((post) => (
-          <li>
-            <a href={`/blog/${getPostSlug(post.id)}`}>{post.data.title}</a>
-            <time datetime={post.data.pubDate.toISOString()}>
-              {formatDate(post.data.pubDate)}
+      {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add its own border and legend styling to the sort buttons */}
+      <div class="file-toolbar" role="group" aria-label="Sort files by">
+        <button type="button" data-sort="date" aria-pressed="true">Date</button>
+        <button type="button" data-sort="name" aria-pressed="false">Name</button>
+        <button type="button" data-sort="length" aria-pressed="false">Length</button>
+      </div>
+      <ul class="file-list" data-files>
+        {files.map((file) => (
+          <li
+            data-name={`${file.slug}.md`}
+            data-date={file.date.toISOString()}
+            data-minutes={file.minutes}
+          >
+            <a href={`/blog/${file.slug}`}>{file.slug}.md</a>
+            <span class="file-title">{file.title}</span>
+            <time datetime={file.date.toISOString()}>
+              {formatDate(file.date)}
             </time>
+            <span class="file-size">{file.minutes} min</span>
           </li>
         ))}
       </ul>
+      <p class="visually-hidden" role="status" data-files-status></p>
       <a href="/blog">
         All writing <span aria-hidden="true">&rarr;</span>
       </a>
@@ -64,6 +111,51 @@ const writingInfo = latest
     </DesktopWindow>
     <DesktopWindow id="personal" title="Personal" position="personal">
       <PersonalContent />
+    </DesktopWindow>
+    <DesktopWindow id="terminal" title="Terminal" position="terminal" program>
+      <div class="term" data-terminal data-context={terminalContext}>
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable log must be reachable by keyboard so its output can be read */}
+        <div class="term-log" role="log" data-term-log tabindex="0" aria-label="Terminal output"></div>
+        <form class="term-form" data-term-form>
+          <label for="term-input">Command</label>
+          <input id="term-input" data-term-input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </form>
+      </div>
+    </DesktopWindow>
+    <DesktopWindow id="invaders" title="Invaders" position="invaders" program>
+      <div class="game" data-game>
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the game board takes keyboard input, so it must be focusable */}
+        <div class="game-field" data-game-board role="application" tabindex="0" aria-label="Game board. Arrow keys move, space fires, P pauses.">
+          <pre class="game-board" data-game-text aria-hidden="true">&nbsp;</pre>
+        </div>
+        <p class="game-status" role="status" data-game-status>Press Start. Arrow keys move, space fires.</p>
+        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add its own border and legend styling to the controls */}
+        <div class="game-controls game-controls-main" role="group" aria-label="Game">
+          <button type="button" data-game-action="start">Start</button>
+          <button type="button" data-game-action="pause">Pause</button>
+        </div>
+        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add its own border and legend styling to the controls */}
+        <div class="game-controls game-controls-move" role="group" aria-label="Move and fire">
+          <button type="button" data-game-action="left">Left</button>
+          <button type="button" class="game-fire" data-game-action="fire">Fire</button>
+          <button type="button" data-game-action="right">Right</button>
+        </div>
+      </div>
+    </DesktopWindow>
+    <DesktopWindow id="music" title="Music" position="music" program>
+      <div class="music" data-music>
+        <ul class="track-list">
+          {TRACKS.map((track, index) => (
+            <li>
+              <button type="button" data-track={index} aria-pressed="false">
+                {track.title}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button type="button" class="music-stop" data-music-stop>Stop</button>
+        <p class="music-status" role="status" data-music-status>Nothing playing. Choose a track.</p>
+      </div>
     </DesktopWindow>
   </main>
 </Layout>

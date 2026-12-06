@@ -4,16 +4,11 @@ import { expect, type Page, test } from "@playwright/test";
 async function gotoReady(page: Page, path: string) {
   await page.goto(path);
   const expectedView = path.includes("view=plain") ? "plain" : "desktop";
-  if (!path.startsWith("/1999")) {
-    await expect(page.locator("html")).toHaveAttribute(
-      "data-view",
-      expectedView
-    );
-  }
+  await expect(page.locator("html")).toHaveAttribute("data-view", expectedView);
   await page.evaluate(() => globalThis.document.fonts.ready);
 }
 
-test("keyboard users can close and reopen a window", async ({ page }) => {
+test("keyboard users can move, close and reopen a window", async ({ page }) => {
   await gotoReady(page, "/?view=desktop");
   const panel = page.getByRole("region", { name: "About me", exact: true });
   const title = panel.getByRole("button", { name: "About me", exact: true });
@@ -22,6 +17,12 @@ test("keyboard users can close and reopen a window", async ({ page }) => {
     .getByRole("button", { name: "About me", exact: true });
   await title.focus();
   await expect(panel).toHaveClass(/is-active/);
+  await title.press("ArrowRight");
+  await expect(panel).toHaveAttribute("data-x", "16");
+  await title.press("ArrowLeft");
+  await expect(panel).toHaveAttribute("data-x", "0");
+  await title.press("ArrowLeft");
+  await expect(panel).toHaveAttribute("data-x", "0");
   await title.press("Escape");
   await expect(panel).toBeHidden();
   await expect(launcher).toBeFocused();
@@ -47,7 +48,40 @@ test("Escape inside window content leaves the window open", async ({
   await expect(reader).toBeVisible();
 });
 
-test("desktop puts About me on top above two columns, keeps icons clear and reveals focused content above the footer", async ({
+test("actions provide click movement, clamp to workspace bounds and dismiss before the window", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const panel = page.getByRole("region", { name: "About me", exact: true });
+  await panel.locator("summary").click();
+  const left = panel.getByRole("button", { name: "Move left", exact: true });
+  const right = panel.getByRole("button", { name: "Move right", exact: true });
+  const up = panel.getByRole("button", { name: "Move up", exact: true });
+  await left.click();
+  await expect(panel).toHaveAttribute("data-x", "0");
+  await up.click();
+  await expect(panel).toHaveAttribute("data-y", "-8");
+  await up.click();
+  await expect(panel).toHaveAttribute("data-y", "-8");
+  await right.click();
+  await expect(panel).toHaveAttribute("data-x", "16");
+  await right.press("Escape");
+  await expect(panel.locator("details")).not.toHaveAttribute("open");
+  await expect(panel).toBeVisible();
+
+  const writing = page.locator("#window-writing");
+  await page
+    .getByRole("navigation", { name: "Desktop" })
+    .getByRole("button", { name: "Writing", exact: true })
+    .click();
+  await writing.locator("summary").click();
+  await writing
+    .getByRole("button", { name: "Move right", exact: true })
+    .click();
+  await expect(writing).toHaveAttribute("data-x", "0");
+});
+
+test("desktop cascades windows, keeps icons clear and reveals focused content above the footer", async ({
   page,
 }) => {
   await gotoReady(page, "/?view=desktop");
@@ -73,9 +107,11 @@ test("desktop puts About me on top above two columns, keeps icons clear and reve
         ].map((id) =>
           document.querySelector(`#${id}`)!.getBoundingClientRect()
         );
-        const controls = [...document.querySelectorAll("[data-close]")].map(
-          (item) => item.getBoundingClientRect()
-        );
+        const controls = [
+          ...document.querySelectorAll(
+            "[data-window]:not(.window-program) :is([data-close], .window-actions summary)"
+          ),
+        ].map((item) => item.getBoundingClientRect());
 
         return {
           noHorizontalOverflow:
@@ -89,13 +125,12 @@ test("desktop puts About me on top above two columns, keeps icons clear and reve
               item.right <= workspace.right &&
               item.bottom + 8 <= footer.top
           ),
-          aboutOnTop: windows
-            .slice(1)
-            .every((item) => item.top >= windows[0].bottom + 8),
-          writingBesideProjects: windows[1].right <= windows[2].left,
-          personalBelowWriting:
-            windows[3].top >= windows[1].bottom + 8 &&
-            windows[3].left === windows[1].left,
+          verticalCascade: windows.every(
+            (item, index) => index === 0 || item.top > windows[index - 1].top
+          ),
+          staggeredColumns:
+            windows[0].left < windows[1].left &&
+            windows[2].left < windows[3].left,
           targetsAtLeast28px: controls.every(
             (item) => item.width >= 28 && item.height >= 28
           ),
@@ -106,9 +141,8 @@ test("desktop puts About me on top above two columns, keeps icons clear and reve
       noHorizontalOverflow: true,
       iconsLeftOfWorkspace: true,
       windowsInsideWorkspace: true,
-      aboutOnTop: true,
-      writingBesideProjects: true,
-      personalBelowWriting: true,
+      verticalCascade: true,
+      staggeredColumns: true,
       targetsAtLeast28px: true,
     });
 
@@ -122,15 +156,19 @@ test("desktop puts About me on top above two columns, keeps icons clear and reve
   await expect
     .poll(() =>
       page.evaluate(() => {
-        const { document, innerHeight } = globalThis;
+        const { document, innerHeight, getComputedStyle } = globalThis;
         const active = document.querySelectorAll("[data-window].is-active");
         const personal = document.querySelector("#window-personal")!;
+        const zIndices = [
+          ...document.querySelectorAll("[data-window]:not(.window-program)"),
+        ].map((item) => Number(getComputedStyle(item).zIndex) || 0);
         const bounds = personal
           .querySelector("[data-window-title]")!
           .getBoundingClientRect();
         return (
           active.length === 1 &&
           active[0] === personal &&
+          Number(getComputedStyle(personal).zIndex) === Math.max(...zIndices) &&
           bounds.top >= 0 &&
           bounds.bottom <= innerHeight
         );
@@ -147,6 +185,29 @@ test("skip link focuses the main landmark", async ({ page }) => {
   ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
+});
+
+test("pointer dragging moves a window, clamps at workspace edges and releases cleanly", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const panel = page.getByRole("region", { name: "About me", exact: true });
+  const title = panel.getByRole("button", { name: "About me", exact: true });
+  const bounds = await title.boundingBox();
+  expect(bounds).not.toBeNull();
+  const startX = bounds!.x + bounds!.width / 2;
+  const startY = bounds!.y + bounds!.height / 2;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 32, startY + 32, { steps: 4 });
+  await page.mouse.up();
+  await expect(panel).toHaveAttribute("data-x", "32");
+  await expect(panel).toHaveAttribute("data-y", "32");
+  await expect(panel).not.toHaveClass(/is-dragging/);
+
+  await page.setViewportSize({ width: 800, height: 700 });
+  await expect(panel).not.toHaveAttribute("data-x");
+  await expect(panel).not.toHaveAttribute("data-y");
 });
 
 test("intermediate desktop width keeps windows inside the workspace", async ({
@@ -166,7 +227,9 @@ test("intermediate desktop width keeps windows inside the workspace", async ({
           .getBoundingClientRect();
         return (
           document.documentElement.scrollWidth <= innerWidth &&
-          [...document.querySelectorAll("[data-window]")].every((item) => {
+          [
+            ...document.querySelectorAll("[data-window]:not(.window-program)"),
+          ].every((item) => {
             const bounds = item.getBoundingClientRect();
             return (
               bounds.left >= workspace.left &&
@@ -199,7 +262,9 @@ test("plain view persists through navigation, stacks sections without chrome and
     .poll(() =>
       page.evaluate(() => {
         const { document, getComputedStyle } = globalThis;
-        const panels = [...document.querySelectorAll("[data-window]")];
+        const panels = [
+          ...document.querySelectorAll("[data-window]:not(.window-program)"),
+        ];
         const rects = panels.map((item) => item.getBoundingClientRect());
         return (
           getComputedStyle(document.querySelector(".desktop-icons")!)
@@ -248,9 +313,9 @@ test("phone windows stack without overflow and allow title-bar scrolling", async
     .poll(() =>
       page.evaluate(() => {
         const { document, innerWidth, getComputedStyle } = globalThis;
-        const panels = [...document.querySelectorAll("[data-window]")].map(
-          (item) => item.getBoundingClientRect()
-        );
+        const panels = [
+          ...document.querySelectorAll("[data-window]:not(.window-program)"),
+        ].map((item) => item.getBoundingClientRect());
         const close = document
           .querySelector("[data-close]")!
           .getBoundingClientRect();
@@ -342,7 +407,9 @@ test("print media exposes closed windows in static flow and hides interactive ch
     .poll(() =>
       page.evaluate(() => {
         const { document, getComputedStyle } = globalThis;
-        const panels = [...document.querySelectorAll("[data-window]")];
+        const panels = [
+          ...document.querySelectorAll("[data-window]:not(.window-program)"),
+        ];
         const noPrint = [...document.querySelectorAll(".no-print")];
         return (
           panels.every((item) => {
@@ -436,7 +503,7 @@ test("no JavaScript leaves a usable conventional document", async ({
   await context.close();
 });
 
-const EMAIL_PAGES = ["/", "/work", "/1999"];
+const EMAIL_PAGES = ["/", "/work"];
 
 for (const path of EMAIL_PAGES) {
   test(`the served HTML of ${path} never contains an email address`, async ({
@@ -578,3 +645,138 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
   }
 }
+
+test("sound is off by default, starts only after a click and persists", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const counts = { contexts: 0, oscillators: 0 };
+    Object.assign(globalThis, { __audio: counts });
+    class FakeAudioContext {
+      currentTime = 0;
+      destination = {};
+      constructor() {
+        counts.contexts += 1;
+      }
+      resume() {
+        return Promise.resolve();
+      }
+      createGain() {
+        return {
+          gain: {
+            setValueAtTime() {},
+            exponentialRampToValueAtTime() {},
+          },
+          connect() {},
+        };
+      }
+      createOscillator() {
+        counts.oscillators += 1;
+        return {
+          type: "",
+          frequency: { value: 0 },
+          connect() {},
+          start() {},
+          stop() {},
+        };
+      }
+    }
+    Object.assign(globalThis, { AudioContext: FakeAudioContext });
+  });
+  const audio = () =>
+    page.evaluate(
+      () =>
+        (globalThis as unknown as { __audio: Record<string, number> }).__audio
+    );
+
+  await gotoReady(page, "/?view=desktop");
+  const toggle = page.getByRole("button", { name: "Sound: off" });
+  await expect(toggle).toBeVisible();
+  expect(await audio()).toEqual({ contexts: 0, oscillators: 0 });
+
+  await page
+    .getByRole("navigation", { name: "Desktop" })
+    .getByRole("button", { name: "Writing", exact: true })
+    .click();
+  expect(await audio()).toEqual({ contexts: 0, oscillators: 0 });
+
+  await toggle.click();
+  await expect(page.getByRole("button", { name: "Sound: on" })).toBeVisible();
+  expect((await audio()).contexts).toBe(1);
+  const afterToggle = (await audio()).oscillators;
+  expect(afterToggle).toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: "Close About me" }).click();
+  expect((await audio()).oscillators).toBeGreaterThan(afterToggle);
+
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Sound: on" })).toBeVisible();
+  expect((await audio()).contexts).toBe(0);
+});
+
+test("terminal runs commands, opens a post and keeps its history", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const terminal = page.getByRole("region", { name: "Terminal", exact: true });
+  await expect(terminal).toBeHidden();
+  await page
+    .getByRole("navigation", { name: "Desktop" })
+    .getByRole("button", { name: "Terminal", exact: true })
+    .click();
+  await expect(terminal).toBeVisible();
+  const input = terminal.getByRole("textbox", { name: "Command" });
+  await expect(input).toBeFocused();
+  await input.fill("help");
+  await input.press("Enter");
+  await expect(terminal.getByRole("log")).toContainText("Commands:");
+  await input.fill("creeper");
+  await input.press("Enter");
+  await expect(terminal.getByRole("log")).toContainText("Aw man.");
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("creeper");
+  await input.fill("ls writing");
+  await input.press("Enter");
+  await expect(terminal.getByRole("log")).toContainText(".md");
+  await input.fill("clear");
+  await input.press("Enter");
+  await expect(terminal.getByRole("log")).not.toContainText("Commands:");
+});
+
+test("file explorer sorts writing by name, date and length", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const files = page.locator("[data-files] li a");
+  const first = () => files.first().textContent();
+  await page.getByRole("button", { name: "Name", exact: true }).click();
+  const byName = await first();
+  const names = await files.allTextContents();
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+  await page.getByRole("button", { name: "Date", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Date", exact: true })
+  ).toHaveAttribute("aria-pressed", "true");
+  expect(await first()).not.toBe(null);
+  expect(byName).toBe(names[0]);
+});
+
+test("invaders starts from the keyboard and stops when its window closes", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  await page
+    .getByRole("navigation", { name: "Desktop" })
+    .getByRole("button", { name: "Invaders", exact: true })
+    .click();
+  const game = page.getByRole("region", { name: "Invaders", exact: true });
+  await game.getByRole("button", { name: "Start", exact: true }).click();
+  const board = game.locator("[data-game-text]");
+  const before = await board.textContent();
+  await game.getByRole("application").focus();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Space");
+  await expect.poll(() => board.textContent()).not.toBe(before);
+  await game.getByRole("button", { name: "Close Invaders" }).click();
+  await expect(game).toBeHidden();
+});

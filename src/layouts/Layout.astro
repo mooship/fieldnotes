@@ -217,6 +217,18 @@ const jsonLd = {
               <Icon name="document" size={48} />
               <span>Personal</span>
             </button>
+            <button type="button" class="desktop-icon" data-open="terminal">
+              <Icon name="terminal" size={48} />
+              <span>Terminal</span>
+            </button>
+            <button type="button" class="desktop-icon" data-open="invaders">
+              <Icon name="alien" size={48} />
+              <span>Invaders</span>
+            </button>
+            <button type="button" class="desktop-icon" data-open="music">
+              <Icon name="music" size={48} />
+              <span>Music</span>
+            </button>
           </>
         ) : (
           <>
@@ -278,11 +290,20 @@ const jsonLd = {
         <a href="/rss.xml">RSS</a>
         <a href="/feed.json">JSON</a>
       </nav>
+      <span class="os-status" aria-hidden="true">
+        <span class="os-online">ONLINE</span>
+        <time data-clock></time>
+      </span>
+      <button type="button" class="sound-toggle" data-sound-toggle hidden>
+        Sound: off
+      </button>
       <span class="visually-hidden" role="status" data-desktop-status></span>
     </footer>
     <script>
       import "../scripts/desktop";
       import "../scripts/email";
+      import "../scripts/taskbar";
+      import "../scripts/programs";
     </script>
   </body>
 </html>

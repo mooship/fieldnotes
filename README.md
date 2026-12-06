@@ -1,6 +1,6 @@
 # Timothy Brits
 
-My personal site and blog, set out as a Metal Gear Solid codec screen. It's built with Astro, TypeScript 7 and plain CSS. Content sits in codec-style panels you can close and reopen, and a visible **Skip the OS** link switches to ordinary reading. There are tags, full-text search, three feeds and generated share images. The repository and the Cloudflare resources still use the old `fieldnotes` name.
+My personal site and blog, set out as a Metal Gear Solid codec screen. It's built with Astro, TypeScript 7 and plain CSS. Content sits in codec-style windows you can drag, close and reopen, with a terminal, a file explorer, a small game and a music player, and a visible **Skip the OS** link switches to ordinary reading. There are tags, full-text search, three feeds and generated share images. The repository and the Cloudflare resources still use the old `fieldnotes` name.
 
 ## Running it
 
@@ -25,8 +25,7 @@ The dev server runs at http://localhost:4321.
 | `pnpm run lint:check`       | The same lint without auto-fix (what CI runs)                       |
 | `pnpm run preview`          | Build, then serve the build with `astro preview` and local bindings |
 | `pnpm run deploy`           | Build, then `cf deploy` to Cloudflare Workers                       |
-| `pnpm run deploy:ci`        | Apply the D1 migrations, then `cf deploy` (what Cloudflare runs)    |
-| `pnpm run db:migrate:local` | Apply `migrations/` to the local D1 database                        |
+| `pnpm run deploy:ci`        | Run `cf deploy` (what Cloudflare runs)                              |
 | `pnpm run format`           | Biome format (not `.astro` files)                                   |
 | `pnpm test`                 | Vitest unit tests                                                   |
 | `pnpm run test:coverage`    | Check 100% coverage in `src/lib`                                    |
@@ -39,14 +38,14 @@ The dev server runs at http://localhost:4321.
 src/
   pages/            Routes: home, /now, /work, /uses, /colophon, 404, feeds,
                     robots.txt, llms.txt, the blog and tags, OG images,
-                    the /1999 experiment and its guestbook API,
                     /health
   sections/         Markdown for the home windows and the standalone pages
   content/blog/     Blog posts
   components/       DesktopWindow, Icon, PostListItem, TagList
-  layouts/          Layout.astro (desktop and reading pages), Layout1999.astro
-  scripts/          desktop.ts (windows, view preference, sizing), email.ts
-  lib/              Blog, feed, XML, guestbook, email, Turnstile and easter-egg
+  layouts/          Layout.astro (desktop and reading pages)
+  scripts/          desktop.ts (windows, view preference, sizing), programs.ts
+                    (terminal, explorer, game, music), taskbar.ts, audio.ts, email.ts
+  lib/              Blog, feed, XML, email, sound, terminal, game and music
                     helpers, each with a test file
   styles/           tokens, base, typography, code, print, desktop
   __mocks__/        Vitest stub for astro:content
@@ -73,13 +72,13 @@ Type is VT323 for display and IBM Plex Mono for body and code, served locally th
 
 `?view=plain` shows the same content in normal flow and `?view=desktop` brings the windows back. The menu-bar link switches the current route, and `fieldnotes-view` stores the choice locally. Without JavaScript the site defaults to plain. Below 761px the windows stack and touch scrolling stays native. Print includes all content without the chrome.
 
-Escape on a window's title bar closes the window. Escape inside the window body (the blog search field, for example) is left alone. Closing returns focus to the launcher, and reopening brings the window back. Focus never traps the keyboard. Reduced motion removes transitions.
+Focus a window's title bar and use the arrow keys to move it, or use the directional buttons in its actions menu. Escape on the title bar closes the actions menu if it's open, and otherwise closes the window. The footer has an opt-in **Sound** button: it is off by default and the blips are generated in the browser, with no audio files. Escape inside the window body (the blog search field, for example) is left alone. Closing returns focus to the launcher, and reopening brings the window back. Focus never traps the keyboard. Reduced motion removes transitions.
 
 Ink on paper is 13.02:1 and signal on paper is 10.17:1; signal on the desktop colour is 11.86:1. Desktop targets are at least 24px and phone close boxes 44px. Run the browser checks after changing focus, controls or layout.
 
 ## Stack
 
-- Astro with static output, plus on-demand routes for the guestbook API and a `/health` liveness check
+- Astro with static output, plus one on-demand `/health` liveness route
 - TypeScript 7.1 beta, with `@astrojs/ts-content-mapper` so `tsc` type-checks `.astro` files
 - Biome for formatting, linting and import sorting, plus ESLint for Baseline-only CSS and Markdown
 - Vitest with happy-dom
@@ -87,10 +86,9 @@ Ink on paper is 13.02:1 and signal on paper is 10.17:1; signal on the desktop co
 - `@astrojs/sitemap` and `astro-pagefind` for the sitemap and search
 - Share images drawn with `satori` and `sharp` in the site's own VT323 and IBM Plex Mono
 - RSS, Atom and JSON feeds
-- A guestbook at `/1999/guestbook`, stored in Cloudflare D1 and capped by Cloudflare's Rate Limiting binding
 - Cloudflare Workers through `@astrojs/cloudflare`. `public/_headers` sets a strict CSP and cache rules for that host, so any new external script, font, image or API call needs an entry there too.
 
-The build would run on most Astro hosts, but this repo is set up for Cloudflare Workers: `cloudflare.config.ts` declares the D1, Rate Limiting and secret bindings the guestbook needs.
+The build would run on most Astro hosts, but this repo is set up for Cloudflare Workers: `cloudflare.config.ts` declares the static assets binding and the Worker settings.
 
 ## Before a big push
 
