@@ -3,7 +3,10 @@ import { complete, optionsLine } from "./terminal-complete";
 import { buildFs, type TerminalContext } from "./terminal-fs";
 
 const ctx: TerminalContext = {
-  windows: ["terminal", "music"],
+  windows: [
+    { id: "terminal", description: "Type commands to find your way round" },
+    { id: "music", description: "Quiet synth loops, off until you ask" },
+  ],
   pages: [{ name: "now", path: "/now", description: "what I am up to" }],
   posts: [
     { slug: "hello-world", title: "Hello", date: "1 Jan", description: "a" },

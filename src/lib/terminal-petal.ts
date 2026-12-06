@@ -39,10 +39,10 @@ export function packageList(ctx: TerminalContext): PetalPackage[] {
       })
     ),
     ...ctx.windows.map(
-      (id): PetalPackage => ({
+      ({ id, description }): PetalPackage => ({
         name: id,
         section: "programs",
-        description: "a program that opens in its own window",
+        description,
         target: { type: "open-window", id },
       })
     ),

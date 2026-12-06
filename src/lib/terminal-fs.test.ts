@@ -23,7 +23,10 @@ import {
 import { lineText } from "./terminal-output";
 
 const ctx: TerminalContext = {
-  windows: ["terminal", "music"],
+  windows: [
+    { id: "terminal", description: "Type commands to find your way round" },
+    { id: "music", description: "Quiet synth loops, off until you ask" },
+  ],
   pages: [
     { name: "now", path: "/now", description: "what I am up to" },
     { name: "work", path: "/work", description: "the condensed cv" },
@@ -64,6 +67,12 @@ describe("buildFs", () => {
     const loaded = buildFs(ctx, createNotes(), { "hello-world": "Body" });
     expect(findFile(loaded, "hello-world")?.content).toBe("Body");
     expect(findFile(loaded, "turning-28")?.content).toBeUndefined();
+  });
+
+  it("describes a program with its own blurb", () => {
+    expect(findFile(root, "music")?.info).toBe(
+      "Quiet synth loops, off until you ask"
+    );
   });
 
   it("reads files as text", () => {

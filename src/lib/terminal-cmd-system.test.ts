@@ -15,6 +15,10 @@ describe("help and man", () => {
     expect(help).toContain("Tab completes");
   });
 
+  it("points at the writable folder so it can be found", () => {
+    expect(shell().text("help")).toContain("try: echo hi > ~/notes/a.txt");
+  });
+
   it("explains one command, by name or alias", () => {
     const sh = shell();
     expect(sh.text("man ls")).toContain("ls [-l] [-1] [path...]");

@@ -4,7 +4,10 @@ import { lineText } from "./terminal-output";
 import { packageList, petal } from "./terminal-petal";
 
 const ctx: TerminalContext = {
-  windows: ["terminal", "music"],
+  windows: [
+    { id: "terminal", description: "Type commands to find your way round" },
+    { id: "music", description: "Quiet synth loops, off until you ask" },
+  ],
   pages: [
     { name: "now", path: "/now", description: "what I am up to" },
     { name: "work", path: "/work", description: "the condensed cv" },
@@ -49,6 +52,24 @@ describe("petal list", () => {
     expect(out).toContain("now/pages");
     expect(out).toContain("what I am up to");
     expect(out).toContain("terminal/programs");
+  });
+
+  it("shows each program's own blurb and keeps the original casing", () => {
+    const out = text(["list"]);
+    expect(out).toContain("Type commands to find your way round");
+    expect(out).toContain("Quiet synth loops, off until you ask");
+    expect(out).not.toContain("a program that opens in its own window");
+  });
+
+  it("aligns the descriptions in one column", () => {
+    const rows = text(["list"]).split("\n").slice(1);
+    const columns = rows.map((row) =>
+      /\/(projects|pages|programs)\s+/.exec(row)
+    );
+    const ends = columns.map(
+      (match) => (match?.index ?? 0) + (match?.[0].length ?? 0)
+    );
+    expect(new Set(ends).size).toBe(1);
   });
 
   it("has no action", () => {

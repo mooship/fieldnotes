@@ -14,9 +14,41 @@ export type VfsError =
   | "not-dir"
   | "busy"
   | "into-self"
-  | "unreadable";
+  | "unreadable"
+  | "full";
 
 export const NOTES = "notes";
+
+export const MAX_FILE_SIZE = 64 * 1024;
+export const MAX_NOTES_SIZE = 256 * 1024;
+export const MAX_ENTRIES = 200;
+
+function usage(dir: DirNode): { size: number; entries: number } {
+  let size = 0;
+  let entries = 0;
+  for (const child of dir.children) {
+    entries += 1;
+    if (child.type === "file") {
+      size += child.content?.length ?? 0;
+    } else {
+      const inner = usage(child);
+      size += inner.size;
+      entries += inner.entries;
+    }
+  }
+  return { size, entries };
+}
+
+/**
+Whether `~/notes` can take more entries and text. Sizes count characters, so a
+loop that doubles a file stops at the cap instead of eating the visitor's memory.
+*/
+function hasRoom(root: RootNode, newEntries: number, addedSize: number) {
+  const { size, entries } = usage(lookup(root, [NOTES]) as DirNode);
+  return (
+    entries + newEntries <= MAX_ENTRIES && size + addedSize <= MAX_NOTES_SIZE
+  );
+}
 
 /** Only `~/notes` and what is inside it can be changed. Everything else on the site is read-only. */
 export function isWritable(segments: string[]): boolean {
@@ -66,11 +98,19 @@ export function writeFile(
   if (existing?.type === "dir") {
     return "is-dir";
   }
+  const before = existing?.content ?? "";
+  const text = append ? `${before}${content}` : content;
+  if (
+    text.length > MAX_FILE_SIZE ||
+    !hasRoom(root, existing ? 0 : 1, text.length - before.length)
+  ) {
+    return "full";
+  }
   if (existing) {
-    existing.content = append ? `${existing.content ?? ""}${content}` : content;
+    existing.content = text;
     return undefined;
   }
-  dir.children.push(noteFile(name, content));
+  dir.children.push(noteFile(name, text));
   return undefined;
 }
 
@@ -105,11 +145,18 @@ export function makeDir(
     return typeof dir === "string" ? dir : "denied";
   }
   let dir = lookup(root, [segments[0]]) as DirNode;
+  let checked = false;
   for (const [index, name] of segments.slice(1).entries()) {
     let next = exact(dir, name);
     if (!next) {
       if (!parents && index < segments.length - 2) {
         return "missing";
+      }
+      if (!checked) {
+        checked = true;
+        if (!hasRoom(root, segments.length - 1 - index, 0)) {
+          return "full";
+        }
       }
       next = { type: "dir", name, children: [] };
       dir.children.push(next);

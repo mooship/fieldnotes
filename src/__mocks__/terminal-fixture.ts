@@ -9,7 +9,11 @@ import {
 import { lineText } from "../lib/terminal-output";
 
 export const ctx: TerminalContext = {
-  windows: ["terminal", "files", "music"],
+  windows: [
+    { id: "terminal", description: "Type commands to find your way round" },
+    { id: "files", description: "Browse the site like a folder" },
+    { id: "music", description: "Quiet synth loops, off until you ask" },
+  ],
   pages: [
     { name: "now", path: "/now", description: "what I am up to" },
     { name: "work", path: "/work", description: "the condensed cv" },

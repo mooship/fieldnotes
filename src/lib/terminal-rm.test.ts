@@ -11,7 +11,7 @@ import {
 } from "./terminal-rm";
 
 const ctx: TerminalContext = {
-  windows: ["terminal"],
+  windows: [{ id: "terminal", description: "Type commands" }],
   pages: [{ name: "now", path: "/now", description: "what I am up to" }],
   posts: [
     { slug: "hello-world", title: "Hello", date: "1 Jan", description: "a" },

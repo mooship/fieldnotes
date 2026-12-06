@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildFs,
+  type DirNode,
   fileText,
   lookup,
   type RootNode,
@@ -9,6 +10,9 @@ import {
 import {
   copyTree,
   isWritable,
+  MAX_ENTRIES,
+  MAX_FILE_SIZE,
+  MAX_NOTES_SIZE,
   makeDir,
   moveNode,
   remove,
@@ -17,7 +21,7 @@ import {
 } from "./terminal-vfs";
 
 const ctx: TerminalContext = {
-  windows: ["terminal"],
+  windows: [{ id: "terminal", description: "Type commands" }],
   pages: [{ name: "now", path: "/now", description: "what I am up to" }],
   posts: [
     {
@@ -322,5 +326,97 @@ describe("moveNode", () => {
     expect(moveNode(root, ["notes", "a"], ["notes", "no", "b"])).toBe(
       "missing"
     );
+  });
+});
+
+describe("size limits", () => {
+  const big = (size: number) => "x".repeat(size);
+  const fill = (root: RootNode, count: number, dir = ["notes"]) => {
+    for (let i = 0; i < count; i += 1) {
+      expect(touch(root, [...dir, `f${i}`])).toBeUndefined();
+    }
+  };
+
+  it("refuses a file past the per-file cap and leaves it as it was", () => {
+    const root = fresh();
+    expect(
+      writeFile(root, ["notes", "a"], big(MAX_FILE_SIZE), false)
+    ).toBeUndefined();
+    expect(writeFile(root, ["notes", "a"], "y", true)).toBe("full");
+    expect(content(root, ["notes", "a"])).toBe(big(MAX_FILE_SIZE));
+    expect(writeFile(root, ["notes", "b"], big(MAX_FILE_SIZE + 1), false)).toBe(
+      "full"
+    );
+    expect(names(root, ["notes"])).toEqual(["a"]);
+  });
+
+  it("refuses a write that would take the notes folder past its total", () => {
+    const root = fresh();
+    const files = MAX_NOTES_SIZE / MAX_FILE_SIZE;
+    for (let i = 0; i < files; i += 1) {
+      expect(
+        writeFile(root, ["notes", `f${i}`], big(MAX_FILE_SIZE), false)
+      ).toBeUndefined();
+    }
+    expect(writeFile(root, ["notes", "more"], "x", false)).toBe("full");
+    expect(names(root, ["notes"])).toHaveLength(files);
+    expect(writeFile(root, ["notes", "f0"], "short", false)).toBeUndefined();
+    expect(writeFile(root, ["notes", "more"], "x", false)).toBeUndefined();
+  });
+
+  it("counts text in nested folders and a file with no text as empty", () => {
+    const root = fresh();
+    makeDir(root, ["notes", "d"], false);
+    const notes = lookup(root, ["notes"]);
+    if (notes?.type === "dir") {
+      notes.children.push({
+        type: "file",
+        name: "bare",
+        kind: "note",
+        title: "bare",
+        date: "",
+        info: "",
+      });
+    }
+    for (let i = 0; i < MAX_NOTES_SIZE / MAX_FILE_SIZE; i += 1) {
+      writeFile(root, ["notes", "d", `f${i}`], big(MAX_FILE_SIZE), false);
+    }
+    expect(writeFile(root, ["notes", "a"], "x", false)).toBe("full");
+  });
+
+  it("refuses new entries past the entry cap, but not changes to old ones", () => {
+    const root = fresh();
+    fill(root, MAX_ENTRIES);
+    expect(touch(root, ["notes", "extra"])).toBe("full");
+    expect(makeDir(root, ["notes", "d"], false)).toBe("full");
+    expect(writeFile(root, ["notes", "f0"], "ok", false)).toBeUndefined();
+    expect(remove(root, ["notes", "f1"], false)).toBeUndefined();
+    expect(touch(root, ["notes", "extra"])).toBeUndefined();
+  });
+
+  it("counts every folder mkdir -p would create before making any", () => {
+    const root = fresh();
+    fill(root, MAX_ENTRIES - 1);
+    expect(makeDir(root, ["notes", "a", "b", "c"], true)).toBe("full");
+    expect(names(root, ["notes"])).toHaveLength(MAX_ENTRIES - 1);
+    expect(makeDir(root, ["notes", "a"], true)).toBeUndefined();
+  });
+
+  it("counts entries inside folders, and a copy stops at the cap", () => {
+    const root = fresh();
+    makeDir(root, ["notes", "d"], false);
+    fill(root, MAX_ENTRIES - 2, ["notes", "d"]);
+    const source = lookup(root, ["notes", "d"]);
+    expect(source).toBeDefined();
+    expect(
+      copyTree(
+        root,
+        source as DirNode,
+        ["notes", "d"],
+        ["notes", "e"],
+        () => ""
+      )
+    ).toBe("full");
+    expect(touch(root, ["notes", "extra"])).toBe("full");
   });
 });

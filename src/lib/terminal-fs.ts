@@ -1,7 +1,7 @@
 import { type Line, plain, seg } from "./terminal-output";
 
 export interface TerminalContext {
-  windows: string[];
+  windows: { id: string; description: string }[];
   pages: { name: string; path: string; description: string }[];
   posts: { slug: string; title: string; date: string; description: string }[];
   feeds: { name: string; path: string; description: string }[];
@@ -96,13 +96,13 @@ export function buildFs(
     dir(
       "programs",
       ctx.windows.map(
-        (id): FileNode => ({
+        ({ id, description }): FileNode => ({
           type: "file",
           name: id,
           kind: "program",
           title: id,
           date: "",
-          info: "a program that opens in its own window",
+          info: description,
           target: { type: "open-window", id },
         })
       )

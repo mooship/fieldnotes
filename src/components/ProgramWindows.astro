@@ -20,13 +20,17 @@ const files = posts.map((post) => ({
   minutes: Number.parseInt(computeReadingTime(post.body), 10) || 1,
 }));
 const terminalContext = JSON.stringify({
-  windows: APPS.flatMap((app) => (app.programWindow ? [app.programWindow] : [])),
+  windows: APPS.flatMap((app) =>
+    app.programWindow
+      ? [{ id: app.programWindow, description: app.blurb }]
+      : []
+  ),
   pages: APPS.flatMap((app) =>
     app.href &&
     !app.window &&
     app.href !== "/blog" &&
     app.category !== "feeds"
-      ? [{ name: app.id, path: app.href, description: app.blurb.toLowerCase() }]
+      ? [{ name: app.id, path: app.href, description: app.blurb }]
       : []
   ),
   posts: posts.map((post, index) => ({
@@ -41,7 +45,7 @@ const terminalContext = JSON.stringify({
           {
             name: app.href.slice(1),
             path: app.href,
-            description: app.blurb.toLowerCase(),
+            description: app.blurb,
           },
         ]
       : []

@@ -2,6 +2,10 @@ export type HistoryResult =
   | { ok: true; line: string; changed: boolean }
   | { ok: false; error: string };
 
+export const MAX_HISTORY = 500;
+export const MAX_LINE_LENGTH = 4096;
+export const LINE_TOO_LONG = `line too long (the limit is ${MAX_LINE_LENGTH} characters)`;
+
 const EVENT = /^(!|-\d+|\d+|[A-Za-z][^\s;|&<>'"]*)/;
 
 function find(designator: string, history: string[]): string | undefined {

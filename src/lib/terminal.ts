@@ -17,7 +17,12 @@ import {
   resolvePath,
   type TerminalContext,
 } from "./terminal-fs";
-import { expandHistory } from "./terminal-history";
+import {
+  expandHistory,
+  LINE_TOO_LONG,
+  MAX_HISTORY,
+  MAX_LINE_LENGTH,
+} from "./terminal-history";
 import { micoCommand } from "./terminal-mico";
 import { type Line, lineText, plain, seg } from "./terminal-output";
 import { type Command, literalWord, parse, type Word } from "./terminal-parse";
@@ -215,7 +220,17 @@ function runSimple(
     return result;
   }
   const text = result.out.map(lineText).join("\n");
-  writeFile(root, target.segments, text ? `${text}\n` : "", true);
+  const error = writeFile(root, target.segments, text ? `${text}\n` : "", true);
+  if (error) {
+    return {
+      out: [],
+      err: [
+        ...result.err,
+        errorLine(`psh: ${target.name}: ${vfsMessage(error)}`),
+      ],
+      status: 1,
+    };
+  }
   return { ...result, out: [] };
 }
 
@@ -249,6 +264,9 @@ export function runCommand(
     session.status = status;
     return { lines, cwd: session.cwd };
   };
+  if (input.length > MAX_LINE_LENGTH) {
+    return answer([errorLine(`psh: ${LINE_TOO_LONG}`)], 2);
+  }
   const collapsed = input.trim().replace(/\s+/g, " ");
   if (!collapsed) {
     return { lines: [], cwd: session.cwd };
@@ -310,8 +328,14 @@ export function prepareLine(
   if (!result.ok) {
     return { line: raw, expanded: false, error: result.error };
   }
+  if (raw.length > MAX_LINE_LENGTH || result.line.length > MAX_LINE_LENGTH) {
+    return { line: raw, expanded: false, error: LINE_TOO_LONG };
+  }
   if (result.line.trim()) {
     session.history.push(result.line);
+    if (session.history.length > MAX_HISTORY) {
+      session.history.splice(0, session.history.length - MAX_HISTORY);
+    }
   }
   return { line: result.line, expanded: result.changed };
 }

@@ -130,6 +130,18 @@ describe("pwd and ls", () => {
     expect(sh.text("ls pages/now.md pages/work.md")).toBe("now.md  work.md");
   });
 
+  it("prints nothing for an empty notes folder, but shows it in home", () => {
+    const sh = shell();
+    expect(sh.run("ls notes").lines).toEqual([]);
+    expect(sh.run("ls ~/notes").lines).toEqual([]);
+    expect(sh.run("ls notes/").lines).toEqual([]);
+    expect(sh.session.status).toBe(0);
+    expect(sh.text("ls")).toContain("notes/");
+    expect(sh.text("ls ~")).toContain("notes/");
+    sh.run("echo hi > ~/notes/a.txt");
+    expect(sh.text("ls ~/notes")).toBe("a.txt");
+  });
+
   it("lists the files a glob matches", () => {
     expect(shell().text("ls writing/*")).toBe("hello-world.md  turning-28.md");
   });

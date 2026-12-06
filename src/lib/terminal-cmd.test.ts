@@ -49,6 +49,7 @@ describe("vfsMessage", () => {
     expect(vfsMessage("denied")).toBe("Permission denied");
     expect(vfsMessage("missing")).toBe("No such file or directory");
     expect(vfsMessage("busy")).toBe("Device or resource busy");
+    expect(vfsMessage("full")).toBe("No space left on device");
   });
 });
 

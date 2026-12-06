@@ -78,6 +78,7 @@ const VFS_MESSAGES: Record<VfsError, string> = {
   busy: "Device or resource busy",
   "into-self": "Invalid argument",
   unreadable: "Input/output error",
+  full: "No space left on device",
 };
 
 export const vfsMessage = (error: VfsError): string => VFS_MESSAGES[error];

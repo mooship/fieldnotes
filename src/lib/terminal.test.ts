@@ -8,7 +8,9 @@ import {
   runCommand,
   runLine,
 } from "./terminal";
+import { MAX_HISTORY, MAX_LINE_LENGTH } from "./terminal-history";
 import { lineText } from "./terminal-output";
+import { MAX_FILE_SIZE } from "./terminal-vfs";
 
 describe("runCommand basics", () => {
   it("prints nothing for an empty line and keeps the folder and status", () => {
@@ -246,6 +248,106 @@ describe("pipes", () => {
       type: "navigate",
       path: "/now",
     });
+  });
+});
+
+describe("a first session", () => {
+  it("searches, pipes and moves round as a visitor would", () => {
+    const sh = shell();
+    expect(sh.text("grep -i dinosaur writing/*")).toBe(
+      "writing/hello-world.md:A first post about Dinosaurs.\nwriting/turning-28.md:No dinosaur here, honest."
+    );
+    expect(sh.text("cat writing/hello-world.md | head -n 3")).toBe(
+      "Hello world\n1 Jan 2026\n"
+    );
+    expect(sh.run("cd writing/").cwd).toBe("~/writing");
+    expect(sh.text("ls")).toBe("hello-world.md  turning-28.md");
+    expect(sh.run("cd ~/feeds").cwd).toBe("~/feeds");
+    expect(sh.text("cd -")).toBe("/home/visitor/writing");
+    expect(sh.run("cd").cwd).toBe("~");
+    expect(sh.run("cd programs").cwd).toBe("~/programs");
+    expect(sh.text("cd nowhere/")).toBe(
+      "cd: no such file or directory: nowhere/"
+    );
+    expect(sh.text("cd ~/nowhere")).toBe(
+      "cd: no such file or directory: /home/visitor/nowhere"
+    );
+    expect(sh.session.cwd).toBe("~/programs");
+  });
+});
+
+describe("size limits", () => {
+  it("fails a redirect that would pass the file cap and keeps the old text", () => {
+    const sh = shell();
+    sh.run(`echo ${"x".repeat(1000)} > notes/f`);
+    for (let i = 0; i < 20; i += 1) {
+      sh.run("cat notes/f notes/f >> notes/f");
+    }
+    const result = sh.run("cat notes/f notes/f >> notes/f");
+    expect(result.lines.map(lineText)).toEqual([
+      "psh: notes/f: No space left on device",
+    ]);
+    expect(sh.session.status).toBe(1);
+    const size = sh.text("cat notes/f").length;
+    expect(size).toBeLessThanOrEqual(MAX_FILE_SIZE);
+    expect(sh.text("cat notes/f").length).toBe(size);
+  });
+
+  it("cannot grow a file past the cap with a long loop under semicolons", () => {
+    const sh = shell();
+    sh.run("echo seed > notes/f");
+    const loop = Array.from(
+      { length: 100 },
+      () => "cat notes/f notes/f >> notes/f"
+    ).join("; ");
+    const result = sh.run(loop);
+    expect(result.lines.length).toBeGreaterThan(0);
+    const size = sh.text("cat notes/f").length;
+    expect(size).toBeLessThanOrEqual(MAX_FILE_SIZE);
+    expect(size).toBeGreaterThan(MAX_FILE_SIZE / 2);
+  });
+
+  it("does not grow a file with cat f f > f, which empties it first as a shell does", () => {
+    const sh = shell();
+    sh.run("echo seed > notes/f");
+    sh.run("cat notes/f notes/f > notes/f");
+    expect(sh.text("cat notes/f")).toBe("");
+  });
+
+  it("refuses a line that is too long, in the runner and before it is recorded", () => {
+    const sh = shell();
+    const long = `echo ${"a".repeat(MAX_LINE_LENGTH)}`;
+    const result = sh.run(long);
+    expect(result.lines.map(lineText)).toEqual([
+      `psh: line too long (the limit is ${MAX_LINE_LENGTH} characters)`,
+    ]);
+    expect(sh.session.status).toBe(2);
+    expect(prepareLine(long, sh.session)).toEqual({
+      line: long,
+      expanded: false,
+      error: `line too long (the limit is ${MAX_LINE_LENGTH} characters)`,
+    });
+    expect(sh.session.history).toEqual([]);
+    expect(sh.run(`echo ${"a".repeat(100)}`).lines).toHaveLength(1);
+  });
+
+  it("refuses a history expansion that makes the line too long", () => {
+    const { session } = shell({ history: ["a".repeat(MAX_LINE_LENGTH - 10)] });
+    const result = prepareLine("!! !!", session);
+    expect(result.error).toBe(
+      `line too long (the limit is ${MAX_LINE_LENGTH} characters)`
+    );
+    expect(session.history).toHaveLength(1);
+  });
+
+  it("keeps only the newest history entries", () => {
+    const { session } = shell();
+    for (let i = 0; i < MAX_HISTORY + 5; i += 1) {
+      prepareLine(`echo ${i}`, session);
+    }
+    expect(session.history).toHaveLength(MAX_HISTORY);
+    expect(session.history[0]).toBe("echo 5");
+    expect(session.history.at(-1)).toBe(`echo ${MAX_HISTORY + 4}`);
   });
 });
 

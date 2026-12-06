@@ -41,6 +41,9 @@ function help(): CommandResult {
     ),
   ]);
   lines.push([
+    seg("~/notes is yours to write in, try: echo hi > ~/notes/a.txt", "dim"),
+  ]);
+  lines.push([
     seg("There are other things to type, if you know your games.", "dim"),
   ]);
   return done(lines);
