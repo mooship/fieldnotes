@@ -1,6 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+const HOME_WINDOWS = [
+  { id: "window-welcome", title: "About me", icon: "Hello" },
+  { id: "window-writing", title: "Writing", icon: undefined },
+  { id: "window-projects", title: "Projects", icon: "Projects" },
+  { id: "window-personal", title: "Personal", icon: "Personal" },
+] as const;
+
 async function gotoReady(page: Page, path: string) {
   await page.goto(path);
   const expectedView = path.includes("view=plain") ? "plain" : "desktop";
@@ -8,23 +15,66 @@ async function gotoReady(page: Page, path: string) {
   await page.evaluate(() => globalThis.document.fonts.ready);
 }
 
-test("keyboard users can close and reopen a window", async ({ page }) => {
+function shell(page: Page) {
+  const panel = page.locator("footer.os-panel");
+  return {
+    panel,
+    menuButton: panel.getByRole("button", { name: "Menu", exact: true }),
+    windowList: panel.getByRole("group", { name: "Open windows" }),
+    menu: page.locator("#os-menu"),
+    icons: page.getByRole("navigation", { name: "Desktop", exact: true }),
+  };
+}
+
+function windowByTitle(page: Page, title: string) {
+  return page.getByRole("region", { name: title, exact: true });
+}
+
+test("keyboard users can close and reopen a window and focus returns to the opener", async ({
+  page,
+}) => {
   await gotoReady(page, "/?view=desktop");
-  const panel = page.getByRole("region", { name: "About me", exact: true });
-  const title = panel.getByRole("button", { name: "About me", exact: true });
-  const launcher = page
-    .getByRole("navigation", { name: "Desktop" })
-    .getByRole("button", { name: "About me", exact: true });
-  await title.focus();
-  await expect(panel).toHaveClass(/is-active/);
-  await title.press("Escape");
-  await expect(panel).toBeHidden();
-  await expect(launcher).toBeFocused();
-  await expect(launcher).toHaveAttribute("aria-expanded", "false");
-  await launcher.press("Enter");
-  await expect(panel).toBeVisible();
-  await expect(title).toBeFocused();
-  await expect(launcher).toHaveAttribute("aria-expanded", "true");
+  const { icons, windowList } = shell(page);
+  const about = page.locator("#window-welcome");
+  const aboutButton = windowList.getByRole("button", {
+    name: "About me",
+    exact: true,
+  });
+  const helloIcon = icons.getByRole("link", { name: "Hello", exact: true });
+
+  await expect(aboutButton).toHaveAttribute("aria-pressed", "true");
+  await about.focus();
+  await expect(about).toHaveClass(/is-active/);
+  await about.press("Escape");
+  await expect(about).toBeHidden();
+  await expect(aboutButton).toHaveCount(0);
+  await expect(helloIcon).toBeFocused();
+
+  await helloIcon.press("Enter");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(about).toBeVisible();
+  await expect(about).toBeFocused();
+  await expect(aboutButton).toHaveAttribute("aria-pressed", "true");
+
+  const projects = page.locator("#window-projects");
+  await icons.getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(projects).toBeFocused();
+  await projects
+    .getByRole("button", { name: "Close Projects", exact: true })
+    .press("Escape");
+  await expect(projects).toBeHidden();
+  await expect(
+    icons.getByRole("link", { name: "Projects", exact: true })
+  ).toBeFocused();
+
+  await icons.getByRole("link", { name: "Personal", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Close Personal", exact: true })
+    .click();
+  await expect(page.locator("#window-personal")).toBeHidden();
+  await expect(
+    icons.getByRole("link", { name: "Personal", exact: true })
+  ).toBeFocused();
 });
 
 test("Escape inside window content leaves the window open", async ({
@@ -36,66 +86,73 @@ test("Escape inside window content leaves the window open", async ({
   await search.fill("empires");
   await search.press("Escape");
   await expect(reader).toBeVisible();
-  const firstPost = reader.locator(".post-content a").first();
+  const firstPost = reader.locator("ul a").first();
   await firstPost.focus();
   await firstPost.press("Escape");
   await expect(reader).toBeVisible();
 });
 
-test("desktop puts About me on top above two columns, keeps icons clear and reveals focused content above the footer", async ({
+test("closing a reader window empties the window list and falls back to the first icon", async ({
+  page,
+}) => {
+  await gotoReady(page, "/now");
+  const { windowList, icons } = shell(page);
+  const reader = page.locator("#window-reader");
+  await expect(
+    windowList.getByRole("button", { name: "Now", exact: true })
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Close Now", exact: true }).click();
+  await expect(reader).toBeHidden();
+  await expect(windowList.getByRole("button")).toHaveCount(0);
+  await expect(
+    icons.getByRole("link", { name: "Hello", exact: true })
+  ).toBeFocused();
+});
+
+test("desktop puts About me on top above two columns, keeps icons clear and the footer above the panel", async ({
   page,
 }) => {
   await gotoReady(page, "/?view=desktop");
   await expect(page.getByRole("main")).toBeVisible();
   await expect
     .poll(() =>
-      page.evaluate(() => {
-        const { document, innerWidth } = globalThis;
-        const workspace = document
-          .querySelector(".desktop-workspace")!
-          .getBoundingClientRect();
-        const footer = document
-          .querySelector("footer")!
-          .getBoundingClientRect();
-        const icons = [...document.querySelectorAll(".desktop-icon")].map(
-          (item) => item.getBoundingClientRect()
-        );
-        const windows = [
-          "window-welcome",
-          "window-writing",
-          "window-projects",
-          "window-personal",
-        ].map((id) =>
-          document.querySelector(`#${id}`)!.getBoundingClientRect()
-        );
-        const controls = [...document.querySelectorAll("[data-close]")].map(
-          (item) => item.getBoundingClientRect()
-        );
-
-        return {
-          noHorizontalOverflow:
-            document.documentElement.scrollWidth <= innerWidth,
-          iconsLeftOfWorkspace: icons.every(
-            (item) => item.right <= workspace.left
-          ),
-          windowsInsideWorkspace: windows.every(
-            (item) =>
-              item.left >= workspace.left &&
-              item.right <= workspace.right &&
-              item.bottom + 8 <= footer.top
-          ),
-          aboutOnTop: windows
-            .slice(1)
-            .every((item) => item.top >= windows[0].bottom + 8),
-          writingBesideProjects: windows[1].right <= windows[2].left,
-          personalBelowWriting:
-            windows[3].top >= windows[1].bottom + 8 &&
-            windows[3].left === windows[1].left,
-          targetsAtLeast28px: controls.every(
-            (item) => item.width >= 28 && item.height >= 28
-          ),
-        };
-      })
+      page.evaluate(
+        (ids) => {
+          const { document, innerWidth } = globalThis;
+          const workspace = document
+            .querySelector(".desktop-workspace")!
+            .getBoundingClientRect();
+          const icons = document
+            .querySelector(".desktop-icons")!
+            .getBoundingClientRect();
+          const windows = ids.map((id) =>
+            document.querySelector(`#${id}`)!.getBoundingClientRect()
+          );
+          const controls = [...document.querySelectorAll("[data-close]")].map(
+            (item) => item.getBoundingClientRect()
+          );
+          return {
+            noHorizontalOverflow:
+              document.documentElement.scrollWidth <= innerWidth,
+            iconsLeftOfWorkspace: icons.right <= workspace.left,
+            windowsInsideWorkspace: windows.every(
+              (item) =>
+                item.left >= workspace.left && item.right <= workspace.right
+            ),
+            aboutOnTop: windows
+              .slice(1)
+              .every((item) => item.top >= windows[0].bottom + 8),
+            writingBesideProjects: windows[1].right <= windows[2].left,
+            personalBelowWriting:
+              windows[3].top >= windows[1].bottom + 8 &&
+              windows[3].left === windows[1].left,
+            targetsAtLeast28px: controls.every(
+              (item) => item.width >= 28 && item.height >= 28
+            ),
+          };
+        },
+        HOME_WINDOWS.map((item) => item.id)
+      )
     )
     .toEqual({
       noHorizontalOverflow: true,
@@ -107,28 +164,80 @@ test("desktop puts About me on top above two columns, keeps icons clear and reve
       targetsAtLeast28px: true,
     });
 
-  await page
-    .getByRole("navigation", { name: "Desktop" })
-    .getByRole("button", { name: "Personal", exact: true })
-    .click();
-  await expect(
-    page.getByRole("region", { name: "Personal", exact: true })
-  ).toHaveClass(/is-active/);
+  await page.evaluate(() =>
+    globalThis.scrollTo(0, globalThis.document.body.scrollHeight)
+  );
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const { document } = globalThis;
+        const panel = document
+          .querySelector("footer.os-panel")!
+          .getBoundingClientRect();
+        const footer = document
+          .querySelector(".site-footer")!
+          .getBoundingClientRect();
+        const windows = [...document.querySelectorAll("[data-window]")].map(
+          (item) => item.getBoundingClientRect()
+        );
+        return (
+          panel.height > 0 &&
+          footer.bottom <= panel.top &&
+          windows.every((item) => item.bottom <= footer.top)
+        );
+      })
+    )
+    .toBe(true);
+});
+
+test("opening a window brings its title bar clear of the panel", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const { icons } = shell(page);
+  await icons.getByRole("link", { name: "Personal", exact: true }).click();
+  await expect(windowByTitle(page, "Personal")).toHaveClass(/is-active/);
   await expect
     .poll(() =>
       page.evaluate(() => {
         const { document, innerHeight } = globalThis;
         const active = document.querySelectorAll("[data-window].is-active");
         const personal = document.querySelector("#window-personal")!;
-        const bounds = personal
-          .querySelector("[data-window-title]")!
+        const bar = personal
+          .querySelector(".window-bar")!
+          .getBoundingClientRect();
+        const panel = document
+          .querySelector("footer.os-panel")!
           .getBoundingClientRect();
         return (
           active.length === 1 &&
           active[0] === personal &&
-          bounds.top >= 0 &&
-          bounds.bottom <= innerHeight
+          bar.top >= 0 &&
+          bar.bottom <= Math.min(innerHeight, panel.top)
         );
+      })
+    )
+    .toBe(true);
+});
+
+test("keyboard focus on the last link of a window is not hidden behind the panel", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await gotoReady(page, "/?view=desktop");
+  const lastLink = page
+    .locator("#window-personal a, #window-projects a")
+    .last();
+  await lastLink.focus();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const { document } = globalThis;
+        const focused = document.activeElement!.getBoundingClientRect();
+        const panel = document
+          .querySelector("footer.os-panel")!
+          .getBoundingClientRect();
+        return focused.bottom <= panel.top;
       })
     )
     .toBe(true);
@@ -157,7 +266,7 @@ test("intermediate desktop width keeps windows inside the workspace", async ({
           .querySelector(".desktop-workspace")!
           .getBoundingClientRect();
         const footer = document
-          .querySelector("footer")!
+          .querySelector(".site-footer")!
           .getBoundingClientRect();
         return (
           document.documentElement.scrollWidth <= innerWidth &&
@@ -175,6 +284,274 @@ test("intermediate desktop width keeps windows inside the workspace", async ({
     .toBe(true);
 });
 
+test("the panel lists open windows, the plain-view link and a clock", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const { panel, menuButton, windowList } = shell(page);
+  await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+  await expect(menuButton).toHaveAttribute("aria-controls", "os-menu");
+  for (const { title } of HOME_WINDOWS) {
+    await expect(
+      windowList.getByRole("button", { name: title, exact: true })
+    ).toBeVisible();
+  }
+  await expect(
+    windowList.getByRole("button", { name: "About me", exact: true })
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    windowList.getByRole("button", { name: "Projects", exact: true })
+  ).toHaveAttribute("aria-pressed", "false");
+  await expect(panel.locator('[data-view-toggle="desktop"]')).toBeVisible();
+  await expect(panel.locator("[data-clock]")).not.toBeEmpty();
+});
+
+test("the window list switches the active window", async ({ page }) => {
+  await gotoReady(page, "/?view=desktop");
+  const { windowList } = shell(page);
+  const projectsButton = windowList.getByRole("button", {
+    name: "Projects",
+    exact: true,
+  });
+  await projectsButton.click();
+  await expect(page.locator("#window-projects")).toBeFocused();
+  await expect(page.locator("#window-projects")).toHaveClass(/is-active/);
+  await expect(projectsButton).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    windowList.getByRole("button", { name: "About me", exact: true })
+  ).toHaveAttribute("aria-pressed", "false");
+});
+
+test("a window can be minimised and restored from the window list", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const { windowList } = shell(page);
+  const writing = page.locator("#window-writing");
+  const listButton = windowList.getByRole("button", {
+    name: "Writing",
+    exact: true,
+  });
+
+  await page
+    .getByRole("button", { name: "Minimise Writing", exact: true })
+    .click();
+  await expect(writing).toBeHidden();
+  await expect(listButton).toBeVisible();
+  await expect(listButton).toHaveAttribute("aria-pressed", "false");
+  await expect(listButton).toBeFocused();
+
+  await listButton.click();
+  await expect(writing).toBeVisible();
+  await expect(writing).toBeFocused();
+  await expect(listButton).toHaveAttribute("aria-pressed", "true");
+
+  await listButton.click();
+  await expect(writing).toBeHidden();
+  await expect(listButton).toBeVisible();
+});
+
+test("a window can be maximised and restored, and closing resets it", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const about = page.locator("#window-welcome");
+  const maximise = page.getByRole("button", {
+    name: "Maximise About me",
+    exact: true,
+  });
+  await expect(maximise).toHaveAttribute("aria-pressed", "false");
+  await maximise.click();
+  await expect(about).toHaveClass(/is-maximised/);
+  await expect(maximise).toHaveAttribute("aria-pressed", "true");
+  await maximise.click();
+  await expect(about).not.toHaveClass(/is-maximised/);
+  await expect(maximise).toHaveAttribute("aria-pressed", "false");
+
+  await maximise.click();
+  await page
+    .getByRole("button", { name: "Close About me", exact: true })
+    .click();
+  await expect(about).not.toHaveClass(/is-maximised/);
+  await expect(about.locator("[data-maximise]")).toHaveAttribute(
+    "aria-pressed",
+    "false"
+  );
+});
+
+test("the Menu opens, filters, moves with the arrow keys and closes with Escape", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const { menu, menuButton } = shell(page);
+  const search = menu.getByRole("searchbox", {
+    name: "Search apps and pages",
+  });
+  const visibleItems = menu.locator("li[data-app-item]:not([hidden])");
+  await expect(menu).toBeHidden();
+
+  await menuButton.click();
+  await expect(menu).toBeVisible();
+  await expect(menuButton).toHaveAttribute("aria-expanded", "true");
+  await expect(search).toBeFocused();
+  const total = await visibleItems.count();
+  expect(total).toBeGreaterThanOrEqual(8);
+
+  await search.fill("colophon");
+  await expect(visibleItems).toHaveCount(1);
+  await expect(visibleItems.first()).toContainText("Colophon");
+  await search.fill("zzzz");
+  await expect(visibleItems).toHaveCount(0);
+  await expect(menu.getByText("Nothing matches that search.")).toBeVisible();
+  await search.fill("");
+  await expect(visibleItems).toHaveCount(total);
+
+  await search.press("ArrowDown");
+  await expect(menu.getByRole("link", { name: /^Hello/ })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(menu.getByRole("link", { name: /^Writing/ })).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(menu.getByRole("link", { name: /^Hello/ })).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(
+    menu.locator("[data-app-item]:not([hidden]) .menu-app").last()
+  ).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+  await expect(menuButton).toBeFocused();
+});
+
+test("Escape closes the Menu from the search box and Menu toggles shut", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const { menu, menuButton } = shell(page);
+  await menuButton.click();
+  await expect(menu.getByRole("searchbox")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(menuButton).toBeFocused();
+
+  await menuButton.click();
+  await expect(menu).toBeVisible();
+  await menuButton.click();
+  await expect(menu).toBeHidden();
+});
+
+test("clicking outside the Menu closes it", async ({ page }) => {
+  await gotoReady(page, "/?view=desktop");
+  const { menu, menuButton } = shell(page);
+  await menuButton.click();
+  await expect(menu).toBeVisible();
+  await page.locator("#window-welcome .window-content").click();
+  await expect(menu).toBeHidden();
+  await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+});
+
+test("Menu categories filter the app list", async ({ page }) => {
+  await gotoReady(page, "/?view=desktop");
+  const { menu, menuButton } = shell(page);
+  await menuButton.click();
+  const categories = menu.getByRole("group", { name: "Categories" });
+  const all = categories.getByRole("button", {
+    name: "All applications",
+    exact: true,
+  });
+  const names = menu.locator("[data-app-item]:not([hidden]) .menu-app-name");
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+
+  const writing = categories.getByRole("button", {
+    name: "Writing",
+    exact: true,
+  });
+  await writing.click();
+  await expect(writing).toHaveAttribute("aria-pressed", "true");
+  await expect(all).toHaveAttribute("aria-pressed", "false");
+  await expect(names).toHaveText(["Writing"]);
+
+  const pages = categories.getByRole("button", { name: "Pages", exact: true });
+  await pages.click();
+  await expect(pages).toHaveAttribute("aria-pressed", "true");
+  await expect(writing).toHaveAttribute("aria-pressed", "false");
+  await expect(names).toHaveText([
+    "Hello",
+    "Projects",
+    "Personal",
+    "Now",
+    "Work",
+    "Uses",
+  ]);
+
+  await menu.getByRole("searchbox").fill("uses");
+  await expect(names).toHaveText(["Uses"]);
+
+  await all.click();
+  await menu.getByRole("searchbox").fill("");
+  await expect(names).toHaveCount(12);
+});
+
+test("an app in the Menu opens its window in place and closes the Menu", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const { menu, menuButton, windowList } = shell(page);
+  const projects = page.locator("#window-projects");
+  await page
+    .getByRole("button", { name: "Close Projects", exact: true })
+    .click();
+  await expect(projects).toBeHidden();
+
+  await menuButton.click();
+  await menu.getByRole("link", { name: /^Projects/ }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(menu).toBeHidden();
+  await expect(projects).toBeVisible();
+  await expect(projects).toBeFocused();
+  await expect(
+    windowList.getByRole("button", { name: "Projects", exact: true })
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("an app in the Menu navigates to its page from another route", async ({
+  page,
+}) => {
+  await gotoReady(page, "/now");
+  const { menu, menuButton } = shell(page);
+  await menuButton.click();
+  await menu.getByRole("link", { name: /^Colophon/ }).click();
+  await expect(page).toHaveURL(/\/colophon$/);
+  await expect(page.locator("html")).toHaveAttribute("data-view", "desktop");
+  await expect(windowByTitle(page, "Colophon")).toBeVisible();
+});
+
+test("Close all windows in the Menu closes every window and returns focus to Menu", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const { menu, menuButton, windowList } = shell(page);
+  await menuButton.click();
+  await menu
+    .getByRole("button", { name: "Close all windows", exact: true })
+    .click();
+  await expect(menu).toBeHidden();
+  for (const { id } of HOME_WINDOWS) {
+    await expect(page.locator(`#${id}`)).toBeHidden();
+  }
+  await expect(windowList.getByRole("button")).toHaveCount(0);
+  await expect(menuButton).toBeFocused();
+});
+
+test("Plain view in the Menu switches to the plain view", async ({ page }) => {
+  await gotoReady(page, "/?view=desktop");
+  const { menu, menuButton } = shell(page);
+  await menuButton.click();
+  await menu.getByRole("button", { name: "Plain view", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-view", "plain");
+  await expect(page).toHaveURL(/view=plain/);
+});
+
 test("plain view persists through navigation, stacks sections without chrome and restores closed content", async ({
   page,
 }) => {
@@ -182,7 +559,7 @@ test("plain view persists through navigation, stacks sections without chrome and
   await page
     .getByRole("button", { name: "Close About me", exact: true })
     .click();
-  await page.getByRole("link", { name: "Skip the OS" }).click();
+  await shell(page).panel.locator('[data-view-toggle="desktop"]').click();
   await expect(page.locator("html")).toHaveAttribute("data-view", "plain");
   await expect(
     page.getByRole("heading", { name: "Timothy Brits", exact: true })
@@ -194,13 +571,17 @@ test("plain view persists through navigation, stacks sections without chrome and
     .poll(() =>
       page.evaluate(() => {
         const { document, getComputedStyle } = globalThis;
+        const visible = (selector: string) =>
+          getComputedStyle(document.querySelector(selector)!).display !==
+          "none";
         const panels = [...document.querySelectorAll("[data-window]")];
         const rects = panels.map((item) => item.getBoundingClientRect());
         return (
-          getComputedStyle(document.querySelector(".desktop-icons")!)
-            .display === "none" &&
-          getComputedStyle(document.querySelector(".window-bar")!).display ===
-            "none" &&
+          visible(".plain-nav") &&
+          !visible(".desktop-icons") &&
+          !visible(".window-bar") &&
+          !visible("footer.os-panel") &&
+          !visible("#os-menu") &&
           panels.every(
             (item) => getComputedStyle(item).position === "static"
           ) &&
@@ -215,9 +596,25 @@ test("plain view persists through navigation, stacks sections without chrome and
     .getByRole("navigation", { name: "Main", exact: true })
     .getByRole("link", { name: "Writing", exact: true })
     .click();
+  await expect(page).toHaveURL(/\/blog$/);
   await expect(page.locator("html")).toHaveAttribute("data-view", "plain");
   await page.getByRole("link", { name: "Back to desktop" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-view", "desktop");
+});
+
+test("a stored plain preference applies on the next visit and ?view=desktop overrides it", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=plain");
+  await page.goto("/now");
+  await expect(page.locator("html")).toHaveAttribute("data-view", "plain");
+  await gotoReady(page, "/now?view=desktop");
+  await expect(shell(page).panel).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      globalThis.localStorage.getItem("timothybrits-view")
+    )
+  ).toBe("desktop");
 });
 
 test("a blog post with a code block does not overflow a phone", async ({
@@ -234,7 +631,7 @@ test("a blog post with a code block does not overflow a phone", async ({
   ).toBe(true);
 });
 
-test("phone windows stack without overflow and allow title-bar scrolling", async ({
+test("phone windows stack without overflow and keep 44px touch targets", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 700 });
@@ -246,8 +643,15 @@ test("phone windows stack without overflow and allow title-bar scrolling", async
         const panels = [...document.querySelectorAll("[data-window]")].map(
           (item) => item.getBoundingClientRect()
         );
-        const close = document
-          .querySelector("[data-close]")!
+        const closes = [...document.querySelectorAll("[data-close]")].map(
+          (item) => item.getBoundingClientRect()
+        );
+        const hidden = (selector: string) =>
+          [...document.querySelectorAll(selector)].every(
+            (item) => getComputedStyle(item).display === "none"
+          );
+        const menuToggle = document
+          .querySelector("[data-menu-toggle]")!
           .getBoundingClientRect();
         return {
           overflow: document.documentElement.scrollWidth > innerWidth,
@@ -257,7 +661,12 @@ test("phone windows stack without overflow and allow title-bar scrolling", async
           ),
           touch: getComputedStyle(document.querySelector(".window-bar")!)
             .touchAction,
-          target: Math.min(close.width, close.height),
+          closeTarget: Math.min(
+            ...closes.map((r) => Math.min(r.width, r.height))
+          ),
+          noMinimiseOrMaximise: hidden("[data-minimise], [data-maximise]"),
+          noWindowList: hidden("[data-window-list]"),
+          menuTarget: menuToggle.height >= 44,
         };
       })
     )
@@ -265,8 +674,60 @@ test("phone windows stack without overflow and allow title-bar scrolling", async
       overflow: false,
       stacked: true,
       touch: "auto",
-      target: 44,
+      closeTarget: 44,
+      noMinimiseOrMaximise: true,
+      noWindowList: true,
+      menuTarget: true,
     });
+});
+
+test("phone desktop icons form a four column grid", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await gotoReady(page, "/?view=desktop");
+  const lefts = await shell(page)
+    .icons.getByRole("link")
+    .evaluateAll((links) =>
+      links.map((link) => Math.round(link.getBoundingClientRect().left))
+    );
+  expect(lefts).toHaveLength(8);
+  expect(new Set(lefts).size).toBe(4);
+  expect(lefts.slice(0, 4)).toEqual(lefts.slice(4));
+});
+
+test("on a phone the Menu is a full-width sheet with 44px targets", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await gotoReady(page, "/?view=desktop");
+  const { menu, menuButton, panel } = shell(page);
+  await menuButton.click();
+  await expect(menu).toBeVisible();
+  const measured = await page.evaluate(() => {
+    const { document, innerWidth } = globalThis;
+    const sheet = document.querySelector("#os-menu")!.getBoundingClientRect();
+    const panelBox = document
+      .querySelector("footer.os-panel")!
+      .getBoundingClientRect();
+    const small = (selector: string) =>
+      [...document.querySelectorAll(selector)]
+        .filter((item) => item.getClientRects().length > 0)
+        .map((item) => item.getBoundingClientRect())
+        .filter((item) => item.height < 44 || item.width < 44).length;
+    return {
+      fullWidth: sheet.left === 0 && sheet.right === innerWidth,
+      abovePanel: sheet.bottom <= panelBox.top,
+      smallTargets:
+        small(".menu-place") + small(".menu-category") + small(".menu-app"),
+      overflow: document.documentElement.scrollWidth > innerWidth,
+    };
+  });
+  expect(measured).toEqual({
+    fullWidth: true,
+    abovePanel: true,
+    smallTargets: 0,
+    overflow: false,
+  });
+  await expect(panel).toBeVisible();
 });
 
 test("blog post reader window aligns rail beside article on desktop and stacks on phone", async ({
@@ -288,7 +749,7 @@ test("blog post reader window aligns rail beside article on desktop and stacks o
           .querySelector(".post-body")!
           .getBoundingClientRect();
         const footer = document
-          .querySelector("footer")!
+          .querySelector(".site-footer")!
           .getBoundingClientRect();
         return (
           document.documentElement.scrollWidth <= innerWidth &&
@@ -321,6 +782,16 @@ test("blog post reader window aligns rail beside article on desktop and stacks o
     .toBe(true);
 });
 
+test("a post reader window is titled with the post title", async ({ page }) => {
+  await gotoReady(page, "/blog/local-elections-4-november");
+  const heading = await page.getByRole("heading", { level: 1 }).textContent();
+  await expect(
+    page
+      .locator("#window-reader")
+      .getByRole("button", { name: `Close ${heading?.trim()}`, exact: true })
+  ).toBeVisible();
+});
+
 test("print media exposes closed windows in static flow and hides interactive chrome", async ({
   page,
 }) => {
@@ -328,9 +799,7 @@ test("print media exposes closed windows in static flow and hides interactive ch
   await page
     .getByRole("button", { name: "Close About me", exact: true })
     .click();
-  await expect(
-    page.getByRole("region", { name: "About me", exact: true })
-  ).toBeHidden();
+  await expect(windowByTitle(page, "About me")).toBeHidden();
 
   await page.emulateMedia({ media: "print" });
   await expect
@@ -351,7 +820,7 @@ test("print media exposes closed windows in static flow and hides interactive ch
     .toBe(true);
 });
 
-test("dark system preference switches the palette and print stays light", async ({
+test("one light palette applies whatever the colour scheme preference, and print stays black on white", async ({
   page,
 }) => {
   const surfaces = () =>
@@ -362,23 +831,23 @@ test("dark system preference switches the palette and print stays light", async 
         scheme: getComputedStyle(document.documentElement).colorScheme,
         paper: getComputedStyle(panel).backgroundColor,
         ink: getComputedStyle(panel).color,
+        taskbar: getComputedStyle(document.querySelector("footer.os-panel")!)
+          .backgroundColor,
       };
     });
+  const palette = {
+    scheme: "light",
+    paper: "rgb(244, 244, 242)",
+    ink: "rgb(43, 43, 43)",
+    taskbar: "rgb(43, 43, 43)",
+  };
 
   await page.emulateMedia({ colorScheme: "light" });
   await gotoReady(page, "/?view=desktop");
-  expect(await surfaces()).toEqual({
-    scheme: "dark",
-    paper: "rgb(6, 32, 26)",
-    ink: "rgb(140, 245, 200)",
-  });
+  expect(await surfaces()).toEqual(palette);
 
   await page.emulateMedia({ colorScheme: "dark" });
-  await expect.poll(surfaces).toEqual({
-    scheme: "dark",
-    paper: "rgb(6, 32, 26)",
-    ink: "rgb(140, 245, 200)",
-  });
+  await expect.poll(surfaces).toEqual(palette);
 
   await page.emulateMedia({ media: "print" });
   await expect.poll(surfaces).toMatchObject({
@@ -390,9 +859,15 @@ test("dark system preference switches the palette and print stays light", async 
 test("reduced motion removes desktop transitions", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await gotoReady(page, "/?view=desktop");
+  const { menuButton, panel } = shell(page);
   expect(
-    await page
-      .locator("#window-welcome")
+    await menuButton.evaluate(
+      (item) => getComputedStyle(item).transitionProperty
+    )
+  ).toBe("none");
+  expect(
+    await panel
+      .getByRole("link", { name: "Switch to plain view" })
       .evaluate((item) => getComputedStyle(item).transitionProperty)
   ).toBe("none");
 });
@@ -409,6 +884,36 @@ test("plain phone navigation exposes every main page", async ({ page }) => {
       navigation.getByRole("link", { name, exact: true })
     ).toBeVisible();
   }
+  await expect(
+    navigation.getByRole("link", { name: "Back to desktop", exact: true })
+  ).toBeVisible();
+});
+
+test("desktop icons expose every main page and phones keep them reachable", async ({
+  page,
+}) => {
+  for (const size of [
+    { width: 1280, height: 800 },
+    { width: 320, height: 700 },
+  ]) {
+    await page.setViewportSize(size);
+    await gotoReady(page, "/?view=desktop");
+    const icons = shell(page).icons;
+    for (const name of [
+      "Hello",
+      "Writing",
+      "Projects",
+      "Personal",
+      "Now",
+      "Work",
+      "Uses",
+      "Colophon",
+    ]) {
+      await expect(
+        icons.getByRole("link", { name, exact: true })
+      ).toBeVisible();
+    }
+  }
 });
 
 test("no JavaScript leaves a usable conventional document", async ({
@@ -421,13 +926,22 @@ test("no JavaScript leaves a usable conventional document", async ({
   });
   const page = await context.newPage();
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-view", "plain");
   await expect(page.getByRole("main")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Timothy Brits", exact: true })
+  ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Writing", exact: true })
   ).toBeVisible();
   await expect(
+    page.getByRole("navigation", { name: "Main", exact: true })
+  ).toBeVisible();
+  await expect(
     page.getByRole("navigation", { name: "Desktop", exact: true })
   ).toBeHidden();
+  await expect(page.locator("footer.os-panel")).toBeHidden();
+  await expect(page.locator("#os-menu")).toBeHidden();
   await context.close();
 });
 
@@ -516,60 +1030,66 @@ test("copy email button copies the address to the clipboard", async ({
   ).toBe("hello@timothybrits.co.za");
 });
 
-for (const colorScheme of ["light", "dark"] as const) {
-  for (const width of [320, 1280]) {
-    for (const path of [
-      "/?view=desktop",
-      "/?view=plain",
-      "/blog",
-      "/blog/local-elections-4-november",
-      "/now",
-      "/work",
-      "/uses",
-      "/colophon",
-    ]) {
-      test(`WCAG A/AA scan (${colorScheme}) at ${width}px: ${path}`, async ({
-        page,
-      }) => {
-        await page.emulateMedia({ colorScheme });
-        await page.setViewportSize({ width, height: 900 });
-        await gotoReady(page, path);
-        await expect(page.getByRole("main")).toBeVisible();
-        await expect
-          .poll(() =>
-            page.evaluate(() => {
-              const { document, innerWidth } = globalThis;
-              const main = document
-                .querySelector("main")!
-                .getBoundingClientRect();
-              const footer = document
-                .querySelector("footer")!
-                .getBoundingClientRect();
-              const windows = [
-                ...document.querySelectorAll<HTMLElement>("[data-window]"),
-              ].filter((item) => !item.hidden);
-              return (
-                document.documentElement.scrollWidth <= innerWidth &&
-                main.width > 0 &&
-                main.height > 0 &&
-                windows.every(
-                  (item) => item.getBoundingClientRect().bottom <= footer.top
-                )
-              );
-            })
-          )
-          .toBe(true);
-        const results = await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-          .analyze();
-        expect(results.violations).toEqual([]);
-        if (path.startsWith("/?view=")) {
-          await page.screenshot({
-            path: test.info().outputPath("layout.png"),
-            fullPage: true,
-          });
-        }
-      });
-    }
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+for (const width of [320, 1280]) {
+  for (const path of [
+    "/?view=desktop",
+    "/?view=plain",
+    "/blog",
+    "/blog/local-elections-4-november",
+    "/now",
+    "/work",
+    "/uses",
+    "/colophon",
+  ]) {
+    test(`WCAG A/AA scan at ${width}px: ${path}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await gotoReady(page, path);
+      await expect(page.getByRole("main")).toBeVisible();
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const { document, innerWidth } = globalThis;
+            const main = document
+              .querySelector("main")!
+              .getBoundingClientRect();
+            const footer = document
+              .querySelector(".site-footer")!
+              .getBoundingClientRect();
+            const windows = [
+              ...document.querySelectorAll<HTMLElement>("[data-window]"),
+            ].filter((item) => !item.hidden);
+            return (
+              document.documentElement.scrollWidth <= innerWidth &&
+              main.width > 0 &&
+              main.height > 0 &&
+              windows.every(
+                (item) => item.getBoundingClientRect().bottom <= footer.top
+              )
+            );
+          })
+        )
+        .toBe(true);
+      const results = await new AxeBuilder({ page })
+        .withTags(AXE_TAGS)
+        .analyze();
+      expect(results.violations).toEqual([]);
+      if (path.startsWith("/?view=")) {
+        await page.screenshot({
+          path: test.info().outputPath("layout.png"),
+          fullPage: true,
+        });
+      }
+    });
   }
+
+  test(`WCAG A/AA scan at ${width}px with the Menu open`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await gotoReady(page, "/?view=desktop");
+    await shell(page).menuButton.click();
+    await expect(shell(page).menu).toBeVisible();
+    const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+    expect(results.violations).toEqual([]);
+  });
 }
