@@ -366,7 +366,7 @@ html.is-restoring .site-footer {
 }
 
 .dog-ear {
-  fill: var(--icon-fold);
+  fill: var(--rule);
 }
 
 .dog-nose {
