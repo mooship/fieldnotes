@@ -160,6 +160,16 @@ export const COMMANDS: readonly CommandInfo[] = [
     ],
   },
   {
+    name: "petal",
+    group: "System",
+    usage: "petal list | install <name> | search <word> | update",
+    summary: "a tiny package manager for this site",
+    details: [
+      "list shows the projects, pages and programs as packages.",
+      "install opens one, search filters them, update shows the newest post.",
+    ],
+  },
+  {
     name: "echo",
     group: "System",
     usage: "echo <text>",
@@ -186,6 +196,16 @@ export const COMMAND_NAMES: readonly string[] = COMMANDS.flatMap((command) => [
   command.name,
   ...(command.aliases ?? []),
 ]);
+
+/** Words that work but stay out of help, man and typo suggestions. Tab still finishes them. */
+export const HIDDEN_COMMAND_NAMES: readonly string[] = [
+  "bed",
+  "couch",
+  "mico",
+  "pet",
+  "sit",
+  "treat",
+];
 
 export function findCommand(name: string): CommandInfo | undefined {
   return COMMANDS.find(

@@ -36,6 +36,7 @@ const ctx: TerminalContext = {
     },
   ],
   feeds: [{ name: "rss.xml", path: "/rss.xml", description: "an RSS feed" }],
+  projects: [],
 };
 
 const root = buildFs(ctx);

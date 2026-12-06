@@ -11,6 +11,7 @@ const ctx: TerminalContext = {
     { slug: "turning-28", title: "Turning", date: "3 Jan", description: "c" },
   ],
   feeds: [{ name: "rss.xml", path: "/rss.xml", description: "feed" }],
+  projects: [],
 };
 const root = buildFs(ctx);
 
@@ -79,6 +80,30 @@ describe("complete arguments", () => {
     expect(complete("sound ", "~", root).options).toEqual(["on", "off"]);
     expect(complete("man cow", "~", root).value).toBe("man cowsay");
     expect(complete("help ra", "~", root).value).toBe("help rain");
+  });
+
+  it("completes petal subcommands once, then leaves the name alone", () => {
+    expect(complete("petal ins", "~", root).value).toBe("petal install ");
+    expect(complete("petal ", "~", root).options).toEqual([
+      "install",
+      "list",
+      "search",
+      "update",
+    ]);
+    expect(complete("petal install ", "~", root)).toEqual({
+      value: "petal install ",
+      options: [],
+    });
+    expect(complete("petal install no", "~", root).options).toEqual([]);
+  });
+
+  it("completes the hidden words and pet's one argument", () => {
+    expect(complete("mi", "~", root).value).toBe("mico ");
+    expect(complete("cou", "~", root).value).toBe("couch ");
+    expect(complete("pet m", "~", root).value).toBe("pet mico");
+    expect(complete("pet ", "~", root).value).toBe("pet mico");
+    expect(complete("pet x", "~", root).value).toBe("pet x");
+    expect(complete("pet mico ", "~", root).value).toBe("pet mico ");
   });
 
   it("does not guess for other commands or a missing folder", () => {

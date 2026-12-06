@@ -69,7 +69,7 @@ Type is Ubuntu Sans for the interface and reading text and JetBrains Mono for co
 
 ### Accessible views
 
-`?view=plain` shows the same content in normal flow and `?view=desktop` brings the windows back. The panel link and the Menu switch the current route, and `timothybrits-view` stores the choice locally. Without JavaScript the site defaults to plain. Below 761px the windows stack and touch scrolling stays native. Print includes all content without the chrome.
+`?view=plain` shows the same content in normal flow and `?view=desktop` brings the windows back. The panel link and the Menu switch the current route, and `timothybrits-view` stores the choice locally. The wallpaper shifts between dawn, day, dusk and night colours with the visitor's local hour, a tap on the bare wallpaper makes a ripple, and a bell in the panel lists new posts, with `timothybrits-seen-posts` remembering which ones were read. The Terminal also has `petal`, a small package manager over the projects, pages and programs. Without JavaScript the site defaults to plain. Below 761px the windows stack and touch scrolling stays native. Print includes all content without the chrome.
 
 Escape on a window or its title bar closes the window; Escape in the Menu closes the Menu. Escape inside the window body (the blog search field, for example) is left alone. Closing returns focus to what opened the window, minimise keeps a button in the window list, and focus never traps the keyboard. Reduced motion removes transitions.
 

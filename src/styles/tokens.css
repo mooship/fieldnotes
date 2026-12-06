@@ -4,11 +4,20 @@
 /* Accents set in Settings replace the sage, link and signal tokens (values in src/lib/settings.ts). Each pair, ratio on its surface:
    Petrol: white on button #1d6270 6.92, on hover #154e5a 9.25, text #7cc1cd on panel 6.99, link #17535f on paper 7.82, hover #0f3b44 11.03, signal #1f6f7d 5.26.
    Clay: white on button #9b4a27 6.17, on hover #803b1e 8.20, text #e8a883 on panel 6.99, link #8a3f1f on paper 6.78, hover #6b2f15 9.34, signal #a04b27 5.40. */
+/* Wallpaper moods, set from the visitor's local hour on the root as data-time (dawn 5 to 8, day 8 to 17, dusk 17 to 20, night 20 to 5). Day is the default. */
+/* White text on the wallpaper, worst case per mood is the glow colour at full strength under a 7% white ring. Base, glow, glow with ring: dawn 10.75, 5.20, 4.52. day 11.67, 5.29, 4.60. dusk 12.10, 5.61, 4.82. night 15.06, 7.98, 6.66. Every mood stays above 4.5. */
+/* A tap ripple is a 2px ring at 45% white that fades as it grows, so it never sits under a label for more than a moment. */
 /* Spacing runs on a 4px unit. Controls are 7u (28px) on desktop and 11u (44px) on phones. */
 :root {
   color-scheme: light;
   --desktop: #123f3b;
-  --desktop-glow: #2f7a62;
+  --desktop-glow: #2d7860;
+  --desktop-dawn: #1d4440;
+  --desktop-glow-dawn: #3a7860;
+  --desktop-dusk: #183a47;
+  --desktop-glow-dusk: #486f66;
+  --desktop-night: #0c2b2a;
+  --desktop-glow-night: #1f5a4e;
   --paper: #f4f4f2;
   --paper-deep: #e6e6e3;
   --ink: #2b2b2b;
@@ -50,10 +59,12 @@
   --s12: 48px;
   --panel-height: 44px;
   --shadow-offset: 8px;
+  --z-ripple: 5;
   --z-reading-progress: 20;
   --z-window-active: 30;
   --z-program: 40;
   --z-menu: 80;
   --z-panel: 90;
+  --z-wipe: 200;
   --z-skip-link: 9999;
 }

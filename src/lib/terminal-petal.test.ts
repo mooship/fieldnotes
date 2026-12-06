@@ -1,0 +1,143 @@
+import { describe, expect, it } from "vitest";
+import type { TerminalContext } from "./terminal-fs";
+import { lineText } from "./terminal-output";
+import { packageList, petal } from "./terminal-petal";
+
+const ctx: TerminalContext = {
+  windows: ["terminal", "music"],
+  pages: [
+    { name: "now", path: "/now", description: "what I am up to" },
+    { name: "work", path: "/work", description: "the condensed cv" },
+  ],
+  posts: [
+    { slug: "newest", title: "The newest", date: "2 Feb", description: "b" },
+    { slug: "older", title: "Older", date: "1 Jan", description: "a" },
+  ],
+  feeds: [],
+  projects: [
+    {
+      name: "mapcairn",
+      url: "https://example.org/mapcairn",
+      description: "Maps for the public.",
+    },
+  ],
+};
+
+const text = (args: string[], context = ctx) =>
+  petal(args, context).lines.map(lineText).join("\n");
+
+describe("packageList", () => {
+  it("lists projects, then pages, then programs", () => {
+    expect(packageList(ctx).map((pkg) => `${pkg.name}/${pkg.section}`)).toEqual(
+      [
+        "mapcairn/projects",
+        "now/pages",
+        "work/pages",
+        "terminal/programs",
+        "music/programs",
+      ]
+    );
+  });
+});
+
+describe("petal list", () => {
+  it("prints every package with its section and description", () => {
+    const out = text(["list"]);
+    expect(out).toContain("Listing... Done");
+    expect(out).toContain("mapcairn/projects");
+    expect(out).toContain("Maps for the public.");
+    expect(out).toContain("now/pages");
+    expect(out).toContain("what I am up to");
+    expect(out).toContain("terminal/programs");
+  });
+
+  it("has no action", () => {
+    expect(petal(["list"], ctx).action).toBeUndefined();
+  });
+
+  it("copes with a site that has no projects", () => {
+    expect(text(["list"], { ...ctx, projects: [] })).not.toContain("projects");
+  });
+});
+
+describe("petal install", () => {
+  it("opens a known project in a new tab", () => {
+    const result = petal(["install", "MapCairn"], ctx);
+    expect(result.action).toEqual({
+      type: "open-external",
+      url: "https://example.org/mapcairn",
+    });
+    expect(result.lines.map(lineText).join("\n")).toContain(
+      "Installing mapcairn"
+    );
+  });
+
+  it("navigates to a known page", () => {
+    expect(petal(["install", "now"], ctx).action).toEqual({
+      type: "navigate",
+      path: "/now",
+    });
+  });
+
+  it("opens a known program", () => {
+    expect(petal(["install", "music"], ctx).action).toEqual({
+      type: "open-window",
+      id: "music",
+    });
+  });
+
+  it("refuses a name it does not know, including a web address", () => {
+    const result = petal(["install", "https://evil.example"], ctx);
+    expect(result.action).toBeUndefined();
+    expect(text(["install", "https://evil.example"])).toContain(
+      "E: Unable to locate package https://evil.example"
+    );
+  });
+
+  it("asks for a name", () => {
+    expect(text(["install"])).toContain("E: No package name given");
+    expect(petal(["install"], ctx).action).toBeUndefined();
+  });
+});
+
+describe("petal search", () => {
+  it("matches names and descriptions, every word", () => {
+    const out = text(["search", "maps", "public"]);
+    expect(out).toContain("mapcairn/projects");
+    expect(out).not.toContain("now/pages");
+  });
+
+  it("is case blind and matches the section", () => {
+    expect(text(["search", "PROGRAMS"])).toContain("music/programs");
+  });
+
+  it("says when nothing matches", () => {
+    expect(text(["search", "zzz"])).toContain("No packages match 'zzz'.");
+  });
+
+  it("needs a word", () => {
+    expect(text(["search"])).toContain("Usage: petal search <word>");
+  });
+});
+
+describe("petal update", () => {
+  it("says everything is current and names the newest post", () => {
+    const out = text(["update"]);
+    expect(out).toContain("All packages are up to date.");
+    expect(out).toContain("Latest writing: The newest");
+    expect(out).toContain("/blog/newest");
+  });
+
+  it("skips the post line when there are no posts", () => {
+    const out = text(["update"], { ...ctx, posts: [] });
+    expect(out).toContain("All packages are up to date.");
+    expect(out).not.toContain("Latest writing");
+  });
+});
+
+describe("petal usage", () => {
+  it("prints usage with no subcommand or an unknown one", () => {
+    expect(text([])).toContain("Usage: petal list");
+    expect(text(["remove", "x"])).toContain("petal: unknown command 'remove'");
+  });
+});

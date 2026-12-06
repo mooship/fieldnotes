@@ -18,7 +18,10 @@ import {
   type TerminalContext,
   treeLines,
 } from "./terminal-fs";
+import { micoCommand } from "./terminal-mico";
 import { blank, type Line, plain, seg } from "./terminal-output";
+import { type ExternalTarget, petal } from "./terminal-petal";
+import { rm, type WipeAction } from "./terminal-rm";
 import { formatDateTime, formatDuration } from "./terminal-time";
 
 export type { TerminalContext } from "./terminal-fs";
@@ -32,6 +35,8 @@ export type TerminalAction =
       intervalMs: number;
       done: Line[];
     }
+  | ExternalTarget
+  | WipeAction
   | Target;
 
 export type AnimateAction = Extract<TerminalAction, { type: "animate" }>;
@@ -226,6 +231,14 @@ export function runCommand(
   if (cheat) {
     return done(cheat.map(plain));
   }
+  const mico = micoCommand(
+    collapsed.toLowerCase(),
+    session.history,
+    new Date(env.now).getUTCFullYear()
+  );
+  if (mico) {
+    return done(mico);
+  }
   const [word, ...args] = collapsed.split(" ");
   const command = word.toLowerCase();
   const rest = args.join(" ");
@@ -350,10 +363,26 @@ export function runCommand(
         intervalMs: RAIN_INTERVAL_MS,
         done: [plain("The rain eases.")],
       });
-    case "sudo":
-      return done([
-        plain("Nice try. This incident will be reported to nobody."),
-      ]);
+    case "petal": {
+      const result = petal(args, ctx);
+      return done(result.lines, result.action);
+    }
+    case "rm":
+    case "sudo": {
+      const sudo = command === "sudo";
+      if (sudo && args[0]?.toLowerCase() !== "rm") {
+        return done([
+          plain("Nice try. This incident will be reported to nobody."),
+        ]);
+      }
+      const result = rm(sudo ? args.slice(1) : args, {
+        cwd,
+        root,
+        sudo,
+        reducedMotion: env.reducedMotion,
+      });
+      return done(result.lines, result.action);
+    }
     default: {
       const suggestion = closestCommand(command);
       return done([

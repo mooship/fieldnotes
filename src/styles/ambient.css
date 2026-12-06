@@ -1,0 +1,402 @@
+/* Small touches on top of the desktop: the pretend deletion, wallpaper moods and ripples, the sleeping dog and the notification bell. */
+
+/* Wallpaper moods swap the two colours the wallpaper gradient reads. Without the attribute the day colours from tokens.css apply. */
+html[data-time="dawn"] {
+  --desktop: var(--desktop-dawn);
+  --desktop-glow: var(--desktop-glow-dawn);
+}
+
+html[data-time="dusk"] {
+  --desktop: var(--desktop-dusk);
+  --desktop-glow: var(--desktop-glow-dusk);
+}
+
+html[data-time="night"] {
+  --desktop: var(--desktop-night);
+  --desktop-glow: var(--desktop-glow-night);
+}
+
+/* One soft ring where the bare wallpaper was tapped. The script skips it in plain view and under reduced motion. */
+@keyframes ripple-out {
+  from {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(0.1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.wallpaper-ripple {
+  position: fixed;
+  z-index: var(--z-ripple);
+  width: 160px;
+  height: 160px;
+  border: 2px solid color-mix(in srgb, var(--icon-white) 45%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: ripple-out 900ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .wallpaper-ripple {
+    display: none;
+  }
+}
+
+/* The pretend deletion. Everything here is a class on the root or a short-lived element, so nothing real changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .os-panel {
+    transition: background-color 600ms;
+  }
+
+  .os-panel > * {
+    transition: opacity 600ms;
+  }
+}
+
+html.is-crumbling .os-panel {
+  background: var(--shadow);
+}
+
+html.is-crumbling .os-panel > * {
+  opacity: 0.15;
+}
+
+@keyframes wipe-drop {
+  to {
+    opacity: 0;
+    transform: translateY(var(--s10)) rotate(2deg);
+  }
+}
+
+@keyframes wipe-return {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes wipe-progress {
+  to {
+    width: 100%;
+  }
+}
+
+html.is-crumbling .os-window:not(#window-terminal),
+html.is-crumbling .desktop-icon,
+html.is-crumbling .site-footer {
+  animation: wipe-drop 600ms ease-in both;
+}
+
+html.is-crumbling .desktop-icon:nth-child(6n + 2) {
+  animation-delay: 160ms;
+}
+
+html.is-crumbling .desktop-icon:nth-child(6n + 3) {
+  animation-delay: 320ms;
+}
+
+html.is-crumbling .desktop-icon:nth-child(6n + 4) {
+  animation-delay: 480ms;
+}
+
+html.is-crumbling .desktop-icon:nth-child(6n + 5) {
+  animation-delay: 640ms;
+}
+
+html.is-crumbling .desktop-icon:nth-child(6n) {
+  animation-delay: 800ms;
+}
+
+html.is-crumbling .os-window:nth-child(3n + 1) {
+  animation-delay: 900ms;
+}
+
+html.is-crumbling .os-window:nth-child(3n + 2) {
+  animation-delay: 1200ms;
+}
+
+html.is-crumbling .os-window:nth-child(3n) {
+  animation-delay: 1500ms;
+}
+
+html.is-restoring .os-window,
+html.is-restoring .desktop-icon,
+html.is-restoring .site-footer {
+  animation: wipe-return 700ms ease-out both;
+}
+
+.term-wipe {
+  display: block;
+}
+
+.wipe-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-wipe);
+  display: grid;
+  place-content: center;
+  padding: var(--s6);
+  background: var(--shadow);
+  color: var(--panel-ink);
+  font: 400 1rem / 1.5 var(--font-mono);
+  opacity: 0;
+  transition: opacity 500ms;
+}
+
+.wipe-screen[data-stage="panic"],
+.wipe-screen[data-stage="restore"] {
+  opacity: 1;
+}
+
+.wipe-screen[data-stage="recover"] {
+  transition-duration: 700ms;
+}
+
+.wipe-panic {
+  max-width: 60ch;
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wipe-panic::first-line {
+  color: var(--sage-text);
+  font-weight: 600;
+}
+
+.wipe-restore {
+  max-width: 60ch;
+  margin-top: var(--s6);
+  visibility: hidden;
+}
+
+.wipe-screen[data-stage="restore"] .wipe-restore,
+.wipe-screen[data-stage="recover"] .wipe-restore {
+  visibility: visible;
+}
+
+.wipe-restore p {
+  margin: 0 0 var(--s2);
+  color: var(--panel-ink);
+  font: inherit;
+}
+
+.wipe-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--panel-hi);
+}
+
+.wipe-bar span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--sage-text);
+  animation: wipe-progress 2s linear forwards;
+}
+
+@media print {
+  .wipe-screen {
+    display: none !important;
+  }
+}
+
+/* Notifications: a bell in the tray and a popover of the newest unread posts. Contrast on panel #2b2b2b: sage-text 5.77, panel-mute 7.10, white on the count badge #4f6b33 6.03. */
+.panel-notif {
+  position: relative;
+  flex: none;
+}
+
+.panel-notif[hidden] {
+  display: none;
+}
+
+.notif-count {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  padding: 0 var(--s1);
+  border-radius: 8px;
+  background: var(--sage-btn);
+  color: var(--icon-white);
+  font: 600 0.6875rem / 16px var(--font-sans);
+  text-align: center;
+}
+
+.notif-count[hidden] {
+  display: none;
+}
+
+.notif-popover {
+  position: fixed;
+  right: calc(var(--s2) + env(safe-area-inset-right));
+  bottom: calc(var(--panel-height) + env(safe-area-inset-bottom) + var(--s1));
+  z-index: var(--z-menu);
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - var(--s4)));
+  max-height: calc(100svh - var(--panel-height) - var(--s8));
+  overflow-y: auto;
+  padding: var(--s3);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius-window);
+  background: var(--panel);
+  color: var(--panel-ink);
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--shadow) 60%, transparent);
+  font: 400 0.875rem / 1.4 var(--font-sans);
+}
+
+.notif-popover[hidden] {
+  display: none;
+}
+
+.notif-popover :focus-visible {
+  outline: 3px solid var(--icon-white);
+  outline-offset: 2px;
+}
+
+.notif-title {
+  margin: 0 0 var(--s2);
+  color: var(--panel-ink);
+  font: 600 0.875rem / 1.3 var(--font-sans);
+}
+
+.notif-list {
+  display: grid;
+  gap: var(--s1);
+  margin: 0 0 var(--s3);
+  padding: 0;
+  list-style: none;
+}
+
+.notif-list[hidden],
+.notif-empty[hidden],
+.notif-mark[hidden] {
+  display: none;
+}
+
+.notif-list a {
+  display: block;
+  min-height: 28px;
+  padding: var(--s1) var(--s2);
+  border-radius: var(--radius);
+  color: var(--sage-text);
+  text-decoration: underline;
+}
+
+.notif-list a:hover {
+  background: var(--panel-hi);
+  color: var(--sage-text);
+}
+
+.notif-date {
+  display: block;
+  padding: 0 var(--s2);
+  color: var(--panel-mute);
+  font-size: 0.8125rem;
+}
+
+.notif-empty {
+  margin: 0;
+  color: var(--panel-mute);
+}
+
+.notif-mark {
+  min-height: 28px;
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--panel-hi);
+  color: var(--panel-ink);
+  font: 600 0.8125rem / 1 var(--font-sans);
+  cursor: pointer;
+}
+
+.notif-mark:hover {
+  background: var(--panel-line);
+}
+
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .notif-popover {
+    right: 0;
+    left: 0;
+    width: auto;
+    border-right: 0;
+    border-left: 0;
+    border-radius: var(--radius-window) var(--radius-window) 0 0;
+  }
+
+  .notif-list a,
+  .notif-mark {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* A small dog that curls up above the clock after a minute without activity. */
+.sleeping-dog {
+  position: fixed;
+  bottom: calc(var(--panel-height) + env(safe-area-inset-bottom) - 2px);
+  z-index: var(--z-panel);
+  width: 28px;
+  height: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms;
+}
+
+.sleeping-dog.is-visible {
+  opacity: 1;
+}
+
+.sleeping-dog svg {
+  display: block;
+}
+
+.dog-fur {
+  fill: var(--icon-white);
+}
+
+.dog-ear {
+  fill: var(--rule);
+}
+
+.dog-nose {
+  fill: var(--icon-dark);
+}
+
+.dog-line {
+  fill: none;
+  stroke: var(--icon-dark);
+  stroke-linecap: round;
+  stroke-width: 1;
+}
+
+.dog-tail {
+  fill: none;
+  stroke: var(--icon-white);
+  stroke-linecap: round;
+  stroke-width: 2.4;
+}
+
+.dog-z {
+  fill: none;
+  stroke: var(--sage-text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.2;
+}
+
+@media print {
+  .sleeping-dog {
+    display: none !important;
+  }
+}

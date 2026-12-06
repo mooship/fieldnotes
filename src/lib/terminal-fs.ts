@@ -5,6 +5,7 @@ export interface TerminalContext {
   pages: { name: string; path: string; description: string }[];
   posts: { slug: string; title: string; date: string; description: string }[];
   feeds: { name: string; path: string; description: string }[];
+  projects: { name: string; url: string; description: string }[];
 }
 
 export type EntryKind = "post" | "page" | "program" | "feed";

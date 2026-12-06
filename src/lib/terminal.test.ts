@@ -33,6 +33,13 @@ const ctx: TerminalContext = {
     { name: "rss.xml", path: "/rss.xml", description: "an RSS feed" },
     { name: "feed.json", path: "/feed.json", description: "a JSON feed" },
   ],
+  projects: [
+    {
+      name: "mapcairn",
+      url: "https://example.org/mapcairn",
+      description: "Maps for the public.",
+    },
+  ],
 };
 
 const env: TerminalEnv = {
@@ -80,8 +87,27 @@ describe("runCommand basics", () => {
     expect(Object.keys(CHEATS).length).toBeGreaterThanOrEqual(10);
   });
 
-  it("refuses sudo", () => {
-    expect(text("sudo rm -rf /")).toContain("Nice try");
+  it("refuses sudo for anything but rm", () => {
+    expect(text("sudo ls")).toContain("Nice try");
+    expect(text("sudo")).toContain("Nice try");
+  });
+
+  it("starts the wipe for rm -rf / and its sudo form", () => {
+    expect(run("rm -rf /").action?.type).toBe("wipe");
+    const sudo = run("SUDO rm -rf /");
+    expect(sudo.action?.type).toBe("wipe");
+    expect(sudo.lines.map(lineText).join("\n")).toContain("[sudo] password");
+  });
+
+  it("only prints text under reduced motion", () => {
+    const result = run("rm -rf /", home, { reducedMotion: true });
+    expect(result.action).toBeUndefined();
+    expect(result.lines.map(lineText).join("\n")).toContain("Just kidding");
+  });
+
+  it("keeps rm for anything else tame", () => {
+    expect(text("rm pages/now.md")).toContain("Permission denied");
+    expect(text("sudo rm hello-world.md")).toContain("those are staying");
   });
 });
 
@@ -93,6 +119,43 @@ describe("unknown commands", () => {
 
   it("falls back to help when nothing is close", () => {
     expect(text("frobnicate")).toContain("Try help.");
+  });
+});
+
+describe("Mico", () => {
+  it("answers from the injected date and the session history", () => {
+    expect(text("mico")).toContain("about 7 years old");
+    expect(text("MICO")).toContain("Pekingese");
+    const pets: TerminalSession = {
+      cwd: "~",
+      history: ["pet mico", "pet mico"],
+    };
+    expect(text("pet mico", pets)).toContain("leans into it");
+    expect(text("good  boy")).toContain("best");
+  });
+
+  it("stays out of help, man and typo suggestions", () => {
+    for (const word of ["mico", "pet mico", "couch", "treat"]) {
+      expect(text("help")).not.toContain(word);
+    }
+    expect(text("man mico")).toContain("No manual entry");
+    expect(text("mic")).not.toContain("mico");
+  });
+});
+
+describe("petal", () => {
+  it("runs through the command table and passes the action on", () => {
+    expect(text("petal list")).toContain("mapcairn/projects");
+    expect(run("petal install now").action).toEqual({
+      type: "navigate",
+      path: "/now",
+    });
+    expect(text("petal")).toContain("Usage: petal");
+  });
+
+  it("is in help and man", () => {
+    expect(text("help")).toContain("petal");
+    expect(text("man petal")).toContain("petal list | install <name>");
   });
 });
 
