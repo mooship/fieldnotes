@@ -213,15 +213,16 @@ test.describe("wallpaper", () => {
     await page.goto("/?view=desktop");
     await expect(html(page)).toHaveAttribute("data-view", "desktop");
     await expect(html(page)).toHaveAttribute("data-time", "dawn");
-    await expect(html(page)).toHaveCSS("background-color", "rgb(31, 70, 81)");
+    await expect(html(page)).toHaveCSS("background-color", "rgb(61, 74, 98)");
     await page.clock.runFor(2 * 60 * 60 * 1000 + 11 * 60 * 1000);
     await expect(html(page)).toHaveAttribute("data-time", "day");
     await expect(html(page)).toHaveCSS("background-color", "rgb(13, 58, 69)");
     await page.clock.runFor(10 * 60 * 60 * 1000);
     await expect(html(page)).toHaveAttribute("data-time", "dusk");
+    await expect(html(page)).toHaveCSS("background-color", "rgb(46, 31, 88)");
     await page.clock.runFor(3 * 60 * 60 * 1000);
     await expect(html(page)).toHaveAttribute("data-time", "night");
-    await expect(html(page)).toHaveCSS("background-color", "rgb(7, 36, 44)");
+    await expect(html(page)).toHaveCSS("background-color", "rgb(4, 20, 27)");
   });
 
   test("a tap on the bare wallpaper makes one ripple, a tap on a window none", async ({

@@ -68,6 +68,34 @@ describe("contrastRatio", () => {
     }
   });
 
+  it("keeps the four wallpaper moods visibly different", () => {
+    const css = readFileSync("src/styles/tokens.css", "utf8");
+    const value = (name: string) =>
+      new RegExp(`${name}: (#[0-9a-f]{6});`).exec(css)?.[1] as string;
+    const channel = (hex: string, index: number) =>
+      Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
+    const distance = (first: string, second: string) =>
+      Math.hypot(
+        ...[0, 1, 2].map(
+          (index) => channel(first, index) - channel(second, index)
+        )
+      );
+    const moods = ["", "-dawn", "-dusk", "-night"];
+    for (const [index, first] of moods.entries()) {
+      for (const second of moods.slice(index + 1)) {
+        expect(
+          distance(value(`--desktop${first}`), value(`--desktop${second}`))
+        ).toBeGreaterThanOrEqual(40);
+        expect(
+          distance(
+            value(`--desktop-glow${first}`),
+            value(`--desktop-glow${second}`)
+          )
+        ).toBeGreaterThanOrEqual(40);
+      }
+    }
+  });
+
   it("keeps every Dig Site number readable on a dug tile", () => {
     const digits = [
       "#1f4fa3",
