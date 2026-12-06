@@ -2412,7 +2412,7 @@ for (const project of PROJECT_PAGES) {
     const link = windowByTitle(page, "Projects").locator(
       `a[href="/projects/${project.slug}"]`
     );
-    await expect(link).toHaveText("Read more");
+    await expect(link).toHaveText(`About ${project.title}`);
     await link.click();
     await expect(page).toHaveURL(new RegExp(`/projects/${project.slug}$`));
   });
