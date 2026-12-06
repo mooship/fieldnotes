@@ -38,6 +38,22 @@ test.describe("on a desktop", () => {
     );
   });
 
+  test("hands the keyboard back to the prompt after a quick button", async ({
+    page,
+  }) => {
+    await openTerminal(page);
+    const tap = (name: string) =>
+      page
+        .getByRole("group", { name: "Quick commands" })
+        .getByRole("button", { name, exact: true });
+    for (const name of ["neofetch", "rain", "clear"]) {
+      await tap(name).click();
+      await expect(input(page)).toBeFocused();
+    }
+    await page.keyboard.type("echo typed after a button");
+    await expect(input(page)).toHaveValue("echo typed after a button");
+  });
+
   test("moves through the virtual filesystem and opens pages", async ({
     page,
   }) => {
@@ -318,6 +334,9 @@ test.describe("on a phone", () => {
     await buttons.filter({ hasText: /^ls$/ }).click();
     await expect(log(page)).toContainText("visitor@petrichor:~$ ls");
     await expect(log(page)).toContainText("writing/");
+    await expect(input(page)).not.toBeFocused();
+    await buttons.filter({ hasText: /^neofetch$/ }).click();
+    await buttons.filter({ hasText: /^clear$/ }).click();
     await expect(input(page)).not.toBeFocused();
   });
 

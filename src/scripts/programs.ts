@@ -331,7 +331,12 @@ function initialiseTerminal(signal: AbortSignal) {
   )) {
     button.addEventListener(
       "click",
-      () => void execute(button.dataset.termRun ?? ""),
+      () => {
+        void execute(button.dataset.termRun ?? "");
+        if (finePointer.matches) {
+          input.focus({ preventScroll: true });
+        }
+      },
       { signal }
     );
   }
