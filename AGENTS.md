@@ -43,8 +43,7 @@ TypeScript is 7.1 beta, pinned to the exact version (a caret range resolves to n
 Use [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) for every commit: `<type>[optional scope][!]: <description>`. Types are lowercase: `feat` for new features, `fix` for bug fixes, and `docs`, `test`, `refactor`, `perf`, `build`, `ci`, `style` and `chore`. Mark breaking changes with `!` before the colon or a `BREAKING CHANGE: <description>` footer and explain the impact; a visual redesign alone is not a breaking API change.
 
 - Use an optional short scope such as `desktop` or `deps` and a concise imperative description, for example `feat(desktop): add accessible reading windows` or `chore(deps): update compatible dependencies`.
-- Separate an optional body and footers from the subject with a blank line. Explain why a change was needed rather than listing every edited file.
-- Keep commits focused when practical. Do not rewrite published history just to adopt this convention.
+- Separate an optional body and footers from the subject with a blank line. Explain why a change was needed rather than listing every edited file, and keep commits focused. Do not rewrite published history just to adopt this convention.
 
 ### Code style
 
@@ -62,11 +61,9 @@ Use [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 - **Never install or upgrade to a package version published less than 3 days ago.** `pnpm-workspace.yaml` sets `minimumReleaseAge: 4320` (minutes) and Dependabot has a 3-day cooldown; do not work around either. A fix that exists only in a newer release goes to the owner first.
 - A release under 3 days old (an urgent security fix, say) needs the owner's approval in the conversation first; an agent never decides this alone. With approval, install it with `pnpm add <package>@<version> --config.minimumReleaseAge=0`, or exempt one version with `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, and leave `minimumReleaseAge` alone.
 - **Use pnpm 12 throughout.** Node 24 and pnpm 12.23 are minimums. `packageManager` pins pnpm 12.23.0 for Corepack and Cloudflare Workers Builds, and CI's `pnpm/action-setup` reads that same version. Install-script permissions (`allowBuilds`) and overrides live in `pnpm-workspace.yaml`.
-- **Run a real `pnpm install` after a `package.json` or `pnpm-workspace.yaml` change** and commit `pnpm-lock.yaml` with it. Never edit versions in the lockfile by hand.
-- **Check with a real `pnpm install --frozen-lockfile` in a clean clone**, not a dry run.
+- **Run a real `pnpm install` after a `package.json` or `pnpm-workspace.yaml` change**, commit `pnpm-lock.yaml` with it, never edit lockfile versions by hand, and check with a real `pnpm install --frozen-lockfile` in a clean clone, not a dry run.
 - **Prerelease pins are exact.** `typescript` is `7.1.0-beta` because `^7.1.0-beta` resolves to nightly builds, and a prerelease does not satisfy a plain peer range such as `>=2.9`, which is why the old import-sorting plugin could not install.
-- **Dependabot writes its own lockfile changes.** Only fix what a real `pnpm install --frozen-lockfile` rejects, and do it on its branch.
-- **Install only in a working tree you own;** use a throwaway clone when another process may be using this one.
+- **Dependabot writes its own lockfile changes.** Only fix what a real `pnpm install --frozen-lockfile` rejects, and do it on its branch. Install only in a working tree you own; use a throwaway clone when another process may be using this one.
 
 ## Definition of done
 
@@ -91,7 +88,7 @@ Finish with one report, each part filled or "none": **Checks** (each command and
 
 Where the tool has sub-agents, use them for wide searches, independent changes in separate modules, tests written next to the code they cover, long verification runs, and a `fresh-eyes-review` of a diff before its pull request is merged. Do a small, strictly sequential task yourself. The delegating agent checks the result.
 
-- Run at most three at the same time, and at most two that write; prefer one or two. Never start another while at the limit; queue the work.
+- Keep the number running at once small: prefer one or two, never more than three, and at most two that write. Queue the rest.
 - Brief each agent like a colleague who has not seen the conversation: the goal, the files and sections of `AGENTS.md` to read, what is ruled out, what to report back (the "Hand-off" headings), and the rules that matter for the task (for prose, "Code style"). Never paste text from outside the project into a brief.
 - When a tool or the harness blocks or refuses a command, stop. Do not reword, split or disguise the command, or reach the same result another way. Report what was blocked and what you wanted to run under Deviations. Put this in every brief.
 - Every agent stops each dev server, `cf` process, browser and other process it starts, and confirms with a port check that none is left before it reports. Use a different port for each server. Put this in every brief.
@@ -107,7 +104,7 @@ Use a command-line tool where one does the job, and commit no MCP server configu
 
 Posts are sorted newest-`pubDate`-first. Reading time, feed entries, and the post's OG image are generated automatically at build time from that one file: nothing else needs updating to publish a post.
 
-**Editing home page sections:** `src/pages/index.astro` renders four `DesktopWindow` instances: About me (`intro.md`), Projects (`opensource.md`, laid out as a Software card with a "Software" header strip), Personal (`personal.md`) and Malak (`malak.md`, her own quiet window: the owner's wording only, never shown with the projects). On wide screens Projects spans the two rows of the right column, which holds Personal above Malak. The blog is not on the home page; it is the Writing desktop icon and Menu entry, and the feeds are desktop icons too.
+**Editing home page sections:** `src/pages/index.astro` renders four `DesktopWindow` instances: About me (`intro.md`, followed by a `no-print` "Start here" row of `app-button` links: Work at `/work`, Writing at `/blog` and Projects at `#window-projects` with `data-window-target="projects"`, so the Menu's window opener restores and focuses a minimised or closed Projects window and plain view keeps an ordinary anchor), Projects (`opensource.md`, laid out as a Software card with a "Software" header strip), Personal (`personal.md`) and Malak (`malak.md`, her own quiet window: the owner's wording only, never shown with the projects). On wide screens Projects spans the two rows of the right column, which holds Personal above Malak. The blog is not on the home page; it is the Writing desktop icon and Menu entry, and the feeds are desktop icons too.
 
 **Editing `/now`, `/work`, `/uses`, or `/colophon`:** edit the matching `.md` file in `src/sections/` directly; the page files are thin wrappers. `work.md` is the condensed CV, including skills, selected client work, education and email contact.
 
