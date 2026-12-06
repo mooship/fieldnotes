@@ -1,6 +1,6 @@
 # Timothy Brits
 
-My personal site and blog, set out as Petrichor, a small desktop with a panel, a searchable Menu, windows you can minimise, maximise and close, and a few programs (Terminal, Files, Invaders and Music). It's built with Astro, TypeScript 7 and plain CSS. A visible **Plain view** link switches to ordinary reading. There are tags, full-text search, three feeds and generated share images.
+My personal site and blog, set out as Petrichor, a small desktop with a panel, a searchable Menu, windows you can minimise, maximise and close, and a few programs (Terminal, Files, Invaders, Music, Settings, System Monitor and About Petrichor). It's built with Astro, TypeScript 7 and plain CSS. A visible **Plain view** link switches to ordinary reading. There are tags, full-text search, three feeds and generated share images.
 
 ## Running it
 
@@ -54,7 +54,7 @@ e2e/                Playwright seed and desktop accessibility checks
 
 ## Editing content
 
-1. Home windows come from `src/sections/`. About me is `intro.md`, Projects combines `opensource.md` and `support.md`, and Personal is `personal.md`. The blog is reached from the Writing desktop icon. `src/pages/index.astro` maps sections to windows.
+1. Home windows come from `src/sections/`. About me is `intro.md`, Projects is `opensource.md`, Personal is `personal.md` and Malak is `malak.md`. The blog is reached from the Writing desktop icon. `src/pages/index.astro` maps sections to windows.
 2. `/now`, `/work`, `/uses` and `/colophon` read the markdown file of the same name in `src/sections/`. The Work page is a short CV, not a second record of employment details.
 3. Posts go in `src/content/blog/`. Frontmatter takes `title`, `description`, `pubDate`, `updatedDate`, `draft` and `tags` (an array). `draft: true` keeps a post out of the blog index, all three feeds, the sitemap and `llms.txt`.
 4. Run `pnpm run lint`, `pnpm test` and `pnpm run build` before pushing.

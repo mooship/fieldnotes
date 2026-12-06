@@ -238,7 +238,7 @@
 
 .facts > div {
   display: grid;
-  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
   gap: var(--s1) var(--s4);
   padding: var(--s2) 0;
   border-bottom: 1px solid var(--rule);
