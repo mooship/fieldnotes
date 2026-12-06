@@ -207,8 +207,7 @@ function initialiseDesktop() {
     item.hidden = true;
     item.classList.remove("is-maximised", "is-active");
     syncScrollLock();
-    const maximise = item.querySelector("[data-maximise]");
-    maximise?.setAttribute("aria-pressed", "false");
+    markMaximised(item, false);
     if (active === item) {
       active = undefined;
     }
@@ -243,12 +242,16 @@ function initialiseDesktop() {
     }
   }
 
+  function markMaximised(item: HTMLElement, maximised: boolean) {
+    const button = item.querySelector<HTMLElement>("[data-maximise]");
+    button?.setAttribute("aria-pressed", String(maximised));
+    button?.setAttribute("title", maximised ? "Restore" : "Maximise");
+  }
+
   function toggleMaximise(item: HTMLElement) {
     const maximised = item.classList.toggle("is-maximised");
     syncScrollLock();
-    item
-      .querySelector("[data-maximise]")
-      ?.setAttribute("aria-pressed", String(maximised));
+    markMaximised(item, maximised);
     announce(`${titleOf(item)} ${maximised ? "maximised" : "restored"}`);
   }
 
@@ -304,12 +307,27 @@ function initialiseDesktop() {
     { signal, capture: true }
   );
 
+  let menuLockedAt: number | undefined;
+  signal.addEventListener("abort", () => {
+    root.classList.remove("has-open-menu");
+  });
+
   function setMenu(open: boolean, returnFocus = true) {
     if (!menu || !menuToggle) {
       return;
     }
     menu.hidden = !open;
     menuToggle.setAttribute("aria-expanded", String(open));
+    root.classList.toggle("has-open-menu", open);
+    if (open) {
+      menuLockedAt ??= window.scrollY;
+    } else if (menuLockedAt !== undefined) {
+      const restore = menuLockedAt;
+      menuLockedAt = undefined;
+      if (window.scrollY !== restore) {
+        window.scrollTo(0, restore);
+      }
+    }
     if (open) {
       if (matchMedia("(pointer: fine)").matches) {
         searchInput?.focus();

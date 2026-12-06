@@ -524,7 +524,9 @@ test.describe("on a touch phone", () => {
           )
         )
       );
-      expect(smallest).toBeGreaterThanOrEqual(44);
+      expect(smallest).toBeGreaterThanOrEqual(
+        name.source.includes("Small") ? 34 : 44
+      );
     }
     const layout = await page.evaluate(() => {
       const { document, innerWidth } = globalThis;
@@ -610,4 +612,95 @@ test.describe("on a touch phone", () => {
     const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(results.violations).toEqual([]);
   });
+});
+
+test.describe("Dig Site on small touch screens", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("the toolbar stays at the top while the board scrolls", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoReady(page);
+    const win = await openFromMenu(page);
+    await win.getByRole("radio", { name: /^Medium/ }).check();
+    const measure = () =>
+      page.evaluate(() => {
+        const content = globalThis.document.querySelector<HTMLElement>(
+          "#window-digsite .window-content"
+        )!;
+        const bar =
+          globalThis.document.querySelector<HTMLElement>(".dig-toolbar")!;
+        return {
+          top: Math.round(bar.getBoundingClientRect().top),
+          contentTop: Math.round(content.getBoundingClientRect().top),
+          scrollTop: content.scrollTop,
+          room: content.scrollHeight - content.clientHeight,
+          background: getComputedStyle(bar).backgroundColor,
+        };
+      });
+    const before = await measure();
+    expect(before.room).toBeGreaterThan(100);
+    await page.evaluate(() => {
+      globalThis.document.querySelector(
+        "#window-digsite .window-content"
+      )!.scrollTop = 150;
+    });
+    const after = await measure();
+    expect(after.scrollTop).toBe(150);
+    expect(after.top).toBe(after.contentTop);
+    expect(after.background).toBe("rgb(244, 244, 242)");
+    await expect(
+      win.getByRole("button", { name: "Flag mode" })
+    ).toBeInViewport();
+  });
+
+  test("Small fits at 320px and Medium shows a scroll cue", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await gotoReady(page);
+    const win = await openFromMenu(page);
+    const field = page.locator("[data-dig-field]");
+    const small = await field.evaluate((item) => ({
+      wide: item.scrollWidth <= item.clientWidth,
+      tall: item.scrollHeight <= item.clientHeight,
+      edge: item
+        .querySelector(".dig-row:first-child > :last-child")!
+        .getBoundingClientRect().right,
+    }));
+    expect(small.wide).toBe(true);
+    expect(small.tall).toBe(true);
+    expect(small.edge).toBeLessThanOrEqual(320);
+    await win.getByRole("radio", { name: /^Medium/ }).check();
+    await expect(field).toHaveClass(/can-scroll-end/);
+    const tile = (await page.locator(".dig-tile").first().boundingBox())!;
+    expect(tile.width).toBeGreaterThanOrEqual(44);
+  });
+
+  test("the toolbar is a single row in landscape", async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await gotoReady(page);
+    await openFromMenu(page);
+    const bar = (await page.locator(".dig-toolbar").boundingBox())!;
+    expect(bar.height).toBeLessThan(100);
+    await expect(
+      page.getByRole("button", { name: "Flag mode" })
+    ).toBeInViewport();
+  });
+});
+
+test("Flag mode outlines the board edge, not the whole field", async ({
+  page,
+}) => {
+  await gotoReady(page);
+  const win = await openFromMenu(page);
+  await win.getByRole("button", { name: "Flag mode" }).click();
+  const outlines = await page.evaluate(() => [
+    getComputedStyle(globalThis.document.querySelector(".dig-field")!)
+      .outlineStyle,
+    getComputedStyle(globalThis.document.querySelector(".dig-grid")!)
+      .outlineStyle,
+  ]);
+  expect(outlines).toEqual(["none", "solid"]);
 });

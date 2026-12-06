@@ -12,6 +12,12 @@
     print-color-adjust: exact;
   }
 
+  html,
+  body,
+  [data-view] body {
+    background: var(--paper) !important;
+  }
+
   body {
     max-width: none;
     padding: 0;

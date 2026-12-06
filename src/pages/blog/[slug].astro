@@ -62,7 +62,7 @@ const isTocVisible = tocHeadings.length > 0;
             <span class="visually-hidden">Published: </span>
             {formatDate(post.data.pubDate)}
           </time>
-          {readingTime && <span> · {readingTime}</span>}
+          {readingTime && <span class="read-time">{readingTime}</span>}
         </p>
         {post.data.updatedDate && (
           <time
@@ -419,6 +419,11 @@ across navigations the same way `initReadingProgress` does.
 
   .post-rail .meta-label {
     margin: 0;
+  }
+
+  .post-rail .read-time {
+    display: block;
+    margin-top: var(--s1);
   }
 
   .post-rail .updated {

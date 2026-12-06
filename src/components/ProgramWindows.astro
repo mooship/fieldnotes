@@ -88,7 +88,7 @@ const quickCommands = ["help", "ls", "neofetch", "whoami", "rain", "clear"];
         data-date={file.date.toISOString()}
         data-minutes={file.minutes}
       >
-        <a href={`/blog/${file.slug}`}>{file.slug}.md</a>
+        <a href={`/blog/${file.slug}`} title={`${file.slug}.md`}>{file.slug}.md</a>
         <span class="file-title">{file.title}</span>
         <time datetime={file.date.toISOString()}>{formatDate(file.date)}</time>
         <span class="file-size">{file.minutes} min</span>

@@ -32,7 +32,7 @@ export default [
         "error",
         {
           available: "newly",
-          allowProperties: ["text-wrap", "user-select"],
+          allowProperties: ["accent-color", "text-wrap", "user-select"],
           allowSelectors: ["selection"],
         },
       ],

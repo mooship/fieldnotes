@@ -9,6 +9,22 @@
   display: none;
 }
 
+.dig-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  gap: var(--s3);
+  margin-inline: calc(var(--dig-pad) * -1);
+  padding: var(--s2) var(--dig-pad);
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.os-window.window-digsite .window-content {
+  --dig-pad: var(--s4);
+}
+
 .dig-size-note {
   color: var(--ink-soft);
   font-size: 0.8125rem;
@@ -53,7 +69,26 @@
 
 .dig-field {
   container-type: inline-size;
+  padding: var(--s1);
   overflow: auto;
+}
+
+.dig-field.can-scroll-end {
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+.dig-field.can-scroll-start {
+  mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent);
+}
+
+.dig-field.can-scroll-start.can-scroll-end {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 28px,
+    #000 calc(100% - 28px),
+    transparent
+  );
 }
 
 .dig-grid {
@@ -74,9 +109,8 @@
   background: var(--ink-soft);
 }
 
-.dig-field.is-flag-mode {
+.dig-field.is-flag-mode .dig-grid {
   outline: 3px solid var(--sage-btn);
-  outline-offset: 2px;
 }
 
 .dig-row {
@@ -308,6 +342,10 @@
     --tile-max: 52px;
   }
 
+  .dig-grid[data-size="small"] {
+    --tile-min: 24px;
+  }
+
   .dig-help summary {
     padding: var(--s3) 0;
   }
@@ -315,6 +353,34 @@
 
 @media (max-width: 760px), (pointer: coarse) {
   .os-window.window-digsite .window-content {
-    padding: var(--s3) var(--s2);
+    --dig-pad: var(--s2);
+    padding: 0 var(--s2) var(--s3);
+  }
+}
+
+@media (max-height: 500px) and (pointer: coarse) {
+  .dig-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s1) var(--s3);
+    padding-block: var(--s1);
+  }
+
+  .dig-bar {
+    flex: 1;
+  }
+
+  .dig-sizes legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .dig-size-note {
+    display: none;
   }
 }

@@ -212,9 +212,16 @@ function initialiseDigSite(signal: AbortSignal) {
     tiles[focusIndex]?.setAttribute("tabindex", "0");
   };
 
+  const syncScrollCue = () => {
+    const max = field.scrollWidth - field.clientWidth;
+    field.classList.toggle("can-scroll-start", field.scrollLeft > 1);
+    field.classList.toggle("can-scroll-end", field.scrollLeft < max - 1);
+  };
+
   const build = () => {
     const spec = sizeById(sizeId);
     board = createBoard(spec);
+    grid.dataset.size = spec.id;
     grid.style.setProperty("--cols", String(spec.cols));
     grid.setAttribute("aria-rowcount", String(spec.rows));
     grid.setAttribute("aria-colcount", String(spec.cols));
@@ -254,6 +261,7 @@ function initialiseDigSite(signal: AbortSignal) {
     showLeft();
     showBest();
     show("Dig any tile to begin. The first dig is always safe.");
+    syncScrollCue();
   };
 
   const newDig = (announce = true) => {
@@ -519,9 +527,13 @@ function initialiseDigSite(signal: AbortSignal) {
     );
   }
   narrow.addEventListener("change", applySize, { signal });
+  field.addEventListener("scroll", syncScrollCue, { signal, passive: true });
+  const sizeWatcher = new ResizeObserver(syncScrollCue);
+  sizeWatcher.observe(field);
   win.addEventListener("os:open", resumeClock, { signal });
   win.addEventListener("os:close", pauseClock, { signal });
   signal.addEventListener("abort", () => {
+    sizeWatcher.disconnect();
     cancelPress();
     pauseClock();
   });
