@@ -30,6 +30,69 @@ function windowByTitle(page: Page, title: string) {
   return page.getByRole("region", { name: title, exact: true });
 }
 
+test("About me links to Work, Writing and Projects in desktop and plain view", async ({
+  page,
+}) => {
+  for (const view of ["desktop", "plain"]) {
+    await gotoReady(page, `/?view=${view}`);
+    const links = page.getByRole("navigation", { name: "Start here" });
+    await expect(links).toBeVisible();
+    await expect(links.getByRole("link", { name: "Work" })).toHaveAttribute(
+      "href",
+      "/work"
+    );
+    await expect(links.getByRole("link", { name: "Writing" })).toHaveAttribute(
+      "href",
+      "/blog"
+    );
+    await expect(links.getByRole("link", { name: "Projects" })).toHaveAttribute(
+      "href",
+      "#window-projects"
+    );
+  }
+});
+
+test("the Projects link opens and focuses a closed Projects window from the keyboard", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  await page
+    .getByRole("button", { name: "Close Projects", exact: true })
+    .click();
+  await expect(page.locator("#window-projects")).toBeHidden();
+  const link = page
+    .getByRole("navigation", { name: "Start here" })
+    .getByRole("link", { name: "Projects" });
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#window-projects")).toBeVisible();
+  await expect(page.locator("#window-projects")).toBeFocused();
+  await page
+    .getByRole("button", { name: "Close Projects", exact: true })
+    .click();
+  await expect(link).toBeFocused();
+});
+
+test("the Work link navigates to the CV from the keyboard", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  await page
+    .getByRole("navigation", { name: "Start here" })
+    .getByRole("link", { name: "Work" })
+    .focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/work/);
+});
+
+test("the About me links are hidden in print", async ({ page }) => {
+  await gotoReady(page, "/?view=desktop");
+  await page.emulateMedia({ media: "print" });
+  await expect(
+    page.getByRole("navigation", { name: "Start here" })
+  ).toBeHidden();
+});
+
 test("keyboard users can close and reopen a window and focus returns to the opener", async ({
   page,
 }) => {
@@ -1424,6 +1487,26 @@ test.describe("touch devices", () => {
       .getByRole("button", { name: "Close Terminal" })
       .click();
     expect(await overflow()).toBe("visible");
+  });
+
+  test("the About me links are 44px targets inside the first screen", async ({
+    page,
+  }) => {
+    for (const size of [
+      { width: 360, height: 740 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(size);
+      await gotoReady(page, "/?view=desktop");
+      const links = page
+        .getByRole("navigation", { name: "Start here" })
+        .getByRole("link");
+      for (const link of await links.all()) {
+        const box = (await link.boundingBox())!;
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.y + box.height).toBeLessThanOrEqual(size.height - 56);
+      }
+    }
   });
 
   test("the icon grid leaves About me inside the first screen", async ({
