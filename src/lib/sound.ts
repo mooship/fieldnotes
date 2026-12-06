@@ -60,8 +60,9 @@ export interface AudioContextLike {
   createOscillator(): OscillatorLike;
 }
 
+/** Sound is on unless the visitor has switched it off. */
 export function parseSoundPreference(value: string | null): boolean {
-  return value === "on";
+  return value !== "off";
 }
 
 export function serialiseSoundPreference(enabled: boolean): string {

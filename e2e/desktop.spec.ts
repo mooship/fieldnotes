@@ -177,7 +177,7 @@ test("desktop puts About me on top above two columns, keeps icons clear and the 
           .querySelector("footer.os-panel")!
           .getBoundingClientRect();
         const footer = document
-          .querySelector(".site-footer")!
+          .querySelector(".desktop-workspace")!
           .getBoundingClientRect();
         const windows = [
           ...document.querySelectorAll("[data-window]:not(.is-program)"),
@@ -185,7 +185,7 @@ test("desktop puts About me on top above two columns, keeps icons clear and the 
         return (
           panel.height > 0 &&
           footer.bottom <= panel.top &&
-          windows.every((item) => item.bottom <= footer.top)
+          windows.every((item) => item.bottom <= footer.bottom)
         );
       })
     )
@@ -268,7 +268,7 @@ test("intermediate desktop width keeps windows inside the workspace", async ({
           .querySelector(".desktop-workspace")!
           .getBoundingClientRect();
         const footer = document
-          .querySelector(".site-footer")!
+          .querySelector(".desktop-workspace")!
           .getBoundingClientRect();
         return (
           document.documentElement.scrollWidth <= innerWidth &&
@@ -279,7 +279,7 @@ test("intermediate desktop width keeps windows inside the workspace", async ({
             return (
               bounds.left >= workspace.left &&
               bounds.right <= innerWidth &&
-              bounds.bottom + 8 <= footer.top
+              bounds.bottom + 8 <= footer.bottom
             );
           })
         );
@@ -757,14 +757,14 @@ test("blog post reader window aligns rail beside article on desktop and stacks o
           .querySelector(".post-body")!
           .getBoundingClientRect();
         const footer = document
-          .querySelector(".site-footer")!
+          .querySelector(".desktop-workspace")!
           .getBoundingClientRect();
         return (
           document.documentElement.scrollWidth <= innerWidth &&
           rail.left >= reader.left &&
           rail.right <= body.left &&
           body.right <= reader.right &&
-          reader.bottom + 8 <= footer.top
+          reader.bottom + 8 <= footer.bottom
         );
       })
     )
@@ -1065,7 +1065,7 @@ for (const width of [320, 1280]) {
               .querySelector("main")!
               .getBoundingClientRect();
             const footer = document
-              .querySelector(".site-footer")!
+              .querySelector(".desktop-workspace")!
               .getBoundingClientRect();
             const windows = [
               ...document.querySelectorAll<HTMLElement>("[data-window]"),
@@ -1075,7 +1075,7 @@ for (const width of [320, 1280]) {
               main.width > 0 &&
               main.height > 0 &&
               windows.every(
-                (item) => item.getBoundingClientRect().bottom <= footer.top
+                (item) => item.getBoundingClientRect().bottom <= footer.bottom
               )
             );
           })
@@ -1196,18 +1196,37 @@ test("programs are hidden in plain view and on print", async ({ page }) => {
   await expect(page.locator("#window-music")).toBeHidden();
 });
 
-test("the sound toggle is off by default and remembers its choice", async ({
+test("sound is on by default and the toggle remembers being switched off", async ({
   page,
 }) => {
   await gotoReady(page, "/?view=desktop");
   const toggle = shell(page).panel.getByRole("button", { name: "Sound" });
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await page.reload();
   await expect(
     shell(page).panel.getByRole("button", { name: "Sound" })
-  ).toHaveAttribute("aria-pressed", "true");
+  ).toHaveAttribute("aria-pressed", "false");
+});
+
+test("the feeds are desktop icons, not free-standing text", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  const { icons } = shell(page);
+  for (const [name, href] of [
+    ["RSS", "/rss.xml"],
+    ["Atom", "/atom.xml"],
+    ["JSON feed", "/feed.json"],
+  ]) {
+    await expect(
+      icons.getByRole("link", { name, exact: true })
+    ).toHaveAttribute("href", href);
+  }
+  await expect(page.locator(".site-footer")).toBeHidden();
+  await gotoReady(page, "/?view=plain");
+  await expect(page.locator(".site-footer")).toBeVisible();
 });
 
 test("a focused control is never hidden behind the panel", async ({ page }) => {

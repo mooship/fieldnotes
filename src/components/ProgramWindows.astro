@@ -19,7 +19,10 @@ const files = posts.map((post) => ({
 const terminalContext = JSON.stringify({
   windows: APPS.flatMap((app) => (app.programWindow ? [app.programWindow] : [])),
   pages: APPS.flatMap((app) =>
-    app.href && !app.window && app.href !== "/blog"
+    app.href &&
+    !app.window &&
+    app.href !== "/blog" &&
+    app.category !== "feeds"
       ? [{ name: app.id, path: app.href, description: app.blurb.toLowerCase() }]
       : []
   ),

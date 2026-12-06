@@ -88,9 +88,14 @@ function initialiseTerminal(signal: AbortSignal) {
   );
 
   const terminalWindow = root.closest<HTMLElement>("[data-window]");
-  terminalWindow?.addEventListener("os:open", () => input.focus(), { signal });
+  const focusInput = () => {
+    if (matchMedia("(pointer: fine)").matches) {
+      input.focus();
+    }
+  };
+  terminalWindow?.addEventListener("os:open", focusInput, { signal });
   if (terminalWindow && !terminalWindow.hidden) {
-    input.focus();
+    focusInput();
   }
 }
 

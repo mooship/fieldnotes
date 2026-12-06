@@ -86,7 +86,10 @@ const jsonLd = {
     -->
     <Font cssVariable="--font-sans" preload />
     <Font cssVariable="--font-mono" />
-    <meta name="viewport" content="width=device-width, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {canonical && <link rel="canonical" href={canonical} />}
@@ -150,7 +153,13 @@ const jsonLd = {
     <nav class="plain-nav no-print" aria-label="Main">
       <a href="/" class="plain-brand">{SITE_TITLE}</a>
       <ul>
-        {APPS.filter((app) => app.href && !app.window && app.id !== "hello").map(
+        {APPS.filter(
+          (app) =>
+            app.href &&
+            !app.window &&
+            app.id !== "hello" &&
+            app.category !== "feeds"
+        ).map(
           (app) => (
             <li>
               <a

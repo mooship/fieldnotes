@@ -21,6 +21,7 @@ export const ICON_NAMES = [
   "page",
   "power",
   "search",
+  "rss",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

@@ -1,6 +1,12 @@
 import type { IconName } from "./icons";
 
-export type AppCategory = "pages" | "writing" | "games" | "media" | "system";
+export type AppCategory =
+  | "pages"
+  | "writing"
+  | "games"
+  | "media"
+  | "system"
+  | "feeds";
 
 /**
 One thing the menu, the desktop icons and the window list can open. A page
@@ -29,6 +35,7 @@ export const CATEGORIES: readonly {
   { id: "writing", name: "Writing" },
   { id: "games", name: "Games" },
   { id: "media", name: "Sound and video" },
+  { id: "feeds", name: "Feeds" },
   { id: "system", name: "System" },
 ];
 
@@ -41,15 +48,6 @@ export const APPS: readonly AppEntry[] = [
     icon: "face",
     href: "/",
     window: "welcome",
-    desktop: true,
-  },
-  {
-    id: "writing",
-    name: "Writing",
-    blurb: "The blog and its search",
-    category: "writing",
-    icon: "document",
-    href: "/blog",
     desktop: true,
   },
   {
@@ -106,6 +104,42 @@ export const APPS: readonly AppEntry[] = [
     category: "system",
     icon: "books",
     href: "/colophon",
+    desktop: true,
+  },
+  {
+    id: "writing",
+    name: "Writing",
+    blurb: "The blog, still here, with search",
+    category: "writing",
+    icon: "document",
+    href: "/blog",
+    desktop: true,
+  },
+  {
+    id: "rss",
+    name: "RSS",
+    blurb: "Subscribe in a feed reader",
+    category: "feeds",
+    icon: "rss",
+    href: "/rss.xml",
+    desktop: true,
+  },
+  {
+    id: "atom",
+    name: "Atom",
+    blurb: "The same posts as an Atom feed",
+    category: "feeds",
+    icon: "rss",
+    href: "/atom.xml",
+    desktop: true,
+  },
+  {
+    id: "json-feed",
+    name: "JSON feed",
+    blurb: "The same posts as a JSON feed",
+    category: "feeds",
+    icon: "rss",
+    href: "/feed.json",
     desktop: true,
   },
   {

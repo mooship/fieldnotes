@@ -264,7 +264,11 @@ function initialiseDesktop() {
     menu.hidden = !open;
     menuToggle.setAttribute("aria-expanded", String(open));
     if (open) {
-      searchInput?.focus();
+      if (matchMedia("(pointer: fine)").matches) {
+        searchInput?.focus();
+      } else {
+        menu.querySelector<HTMLElement>(".menu-app:not([hidden])")?.focus();
+      }
     } else if (returnFocus) {
       menuToggle.focus();
     }

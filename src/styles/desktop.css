@@ -15,7 +15,7 @@ body {
 /* Wallpaper: deep green with soft light and faint rain ripples. */
 .os-desktop {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: var(--s8);
   padding: var(--s6) var(--s8) var(--s6) var(--s4);
   min-height: calc(100svh - var(--panel-height));
@@ -34,9 +34,12 @@ body {
 }
 
 .desktop-icons {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 88px;
+  grid-template-rows: repeat(auto-fill, 76px);
+  align-content: start;
+  height: calc(100svh - var(--panel-height) - var(--s12));
 }
 
 .desktop-icon svg {
@@ -88,19 +91,14 @@ body {
   grid-column: 1 / -1;
 }
 
-.window-writing {
+.window-projects {
   grid-column: 1;
   grid-row: 2;
 }
 
 .window-personal {
-  grid-column: 1;
-  grid-row: 3;
-}
-
-.window-projects {
   grid-column: 2;
-  grid-row: 2 / span 2;
+  grid-row: 2;
 }
 
 .os-window {
@@ -287,7 +285,7 @@ body {
 }
 
 .site-footer {
-  display: flex;
+  display: none;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--s3);
@@ -591,7 +589,12 @@ body button {
   max-height: none;
   margin: 0;
   border-radius: 0;
-  overflow: auto;
+  overflow: hidden;
+}
+
+.os-window.is-maximised > .window-content,
+.os-window.is-program > .window-content {
+  overflow-y: auto;
 }
 
 .os-window.is-maximised > .window-bar {
@@ -606,7 +609,7 @@ body button {
   z-index: var(--z-program);
   width: min(640px, calc(100vw - var(--s8)));
   max-height: calc(100svh - var(--panel-height) - var(--s12) - var(--s8));
-  overflow: auto;
+  overflow: hidden;
 }
 
 .os-window.window-files {
@@ -751,6 +754,10 @@ html[data-view="plain"] {
   padding-left: 0;
 }
 
+[data-view="plain"] .site-footer {
+  display: flex;
+}
+
 [data-view="plain"] .site-footer,
 [data-view="plain"] .site-footer a {
   color: var(--ink);
@@ -797,7 +804,6 @@ body .astro-code span {
   }
 
   .window-welcome,
-  .window-writing,
   .window-projects,
   .window-personal {
     grid-column: 1;
@@ -821,10 +827,19 @@ body .astro-code span {
   }
 
   .desktop-icons {
-    display: grid;
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: none;
     gap: var(--s1);
+    height: auto;
     margin-bottom: var(--s4);
+  }
+
+  .window-content .astro-code,
+  .window-content pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .desktop-icon {

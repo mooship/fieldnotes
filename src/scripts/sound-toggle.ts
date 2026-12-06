@@ -17,7 +17,7 @@ function readPreference(): boolean {
   try {
     return parseSoundPreference(localStorage.getItem(STORAGE_KEY));
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -68,7 +68,9 @@ function initialiseSound() {
     state.enabled = enabled;
     savePreference(enabled);
     render();
-    play("on");
+    if (enabled) {
+      play("on");
+    }
     const status = document.querySelector<HTMLElement>("[data-desktop-status]");
     if (status) {
       status.textContent = enabled ? "Sound on" : "Sound off";

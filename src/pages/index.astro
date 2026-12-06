@@ -2,18 +2,11 @@
 import DesktopWindow from "../components/DesktopWindow.astro";
 import Icon from "../components/Icon.astro";
 import Layout from "../layouts/Layout.astro";
-import { formatDate, getBlogPosts, getPostSlug, SITE_TITLE } from "../lib/blog";
+import { SITE_TITLE } from "../lib/blog";
 import { Content as IntroContent } from "../sections/intro.md";
 import { Content as OpenSourceContent } from "../sections/opensource.md";
 import { Content as PersonalContent } from "../sections/personal.md";
 import { Content as SupportContent } from "../sections/support.md";
-
-const posts = await getBlogPosts();
-const recentPosts = posts.slice(0, 4);
-const latest = posts[0];
-const writingInfo = latest
-  ? `${posts.length} posts · latest ${formatDate(latest.data.pubDate)}`
-  : undefined;
 ---
 
 <Layout
@@ -33,27 +26,6 @@ const writingInfo = latest
           <IntroContent />
         </div>
       </div>
-    </DesktopWindow>
-    <DesktopWindow
-      id="writing"
-      title="Writing"
-      position="writing"
-      info={writingInfo}
-    >
-      <h2 class="visually-hidden">Writing</h2>
-      <ul class="desktop-posts">
-        {recentPosts.map((post) => (
-          <li>
-            <a href={`/blog/${getPostSlug(post.id)}`}>{post.data.title}</a>
-            <time datetime={post.data.pubDate.toISOString()}>
-              {formatDate(post.data.pubDate)}
-            </time>
-          </li>
-        ))}
-      </ul>
-      <a href="/blog">
-        All writing <span aria-hidden="true">&rarr;</span>
-      </a>
     </DesktopWindow>
     <DesktopWindow id="projects" title="Projects" position="projects">
       <OpenSourceContent />
