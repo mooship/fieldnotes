@@ -1,4 +1,4 @@
-/* The four programs: Terminal, Files, Invaders and Music. Console surfaces stay dark inside the light windows. */
+/* The programs: Terminal, Files and Music. Console surfaces stay dark inside the light windows. */
 /* Terminal colours on #101b19: ink 15.41, sage 7.18, cyan 9.03, yellow 10.62, coral 8.59, dim 7.43. */
 .term {
   --term-bg: #101b19;

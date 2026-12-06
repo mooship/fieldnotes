@@ -1,0 +1,157 @@
+/** The part of `localStorage` the settings need, so tests can pass a plain fake. */
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+/**
+The custom properties an accent changes. The values for Sage are the
+ones in `tokens.css`; a test keeps the two in step. Every pair meets the
+contrast ratios listed in `tokens.css` (checked in `settings.test.ts`).
+*/
+export const ACCENTS = [
+  {
+    id: "sage",
+    name: "Sage",
+    tokens: {
+      "--sage": "#7a9a58",
+      "--sage-text": "#8fb064",
+      "--sage-btn": "#4f6b33",
+      "--sage-btn-hover": "#3f5a26",
+      "--link": "#34591d",
+      "--link-hover": "#1f3a10",
+      "--signal": "#3d6b22",
+      "--icon-sage-light": "#a9c27f",
+    },
+  },
+  {
+    id: "petrol",
+    name: "Petrol",
+    tokens: {
+      "--sage": "#3f8c98",
+      "--sage-text": "#7cc1cd",
+      "--sage-btn": "#1d6270",
+      "--sage-btn-hover": "#154e5a",
+      "--link": "#17535f",
+      "--link-hover": "#0f3b44",
+      "--signal": "#1f6f7d",
+      "--icon-sage-light": "#9fd3dc",
+    },
+  },
+  {
+    id: "clay",
+    name: "Clay",
+    tokens: {
+      "--sage": "#b86a42",
+      "--sage-text": "#e8a883",
+      "--sage-btn": "#9b4a27",
+      "--sage-btn-hover": "#803b1e",
+      "--link": "#8a3f1f",
+      "--link-hover": "#6b2f15",
+      "--signal": "#a04b27",
+      "--icon-sage-light": "#e6b799",
+    },
+  },
+] as const;
+
+export const TEXT_SIZES = [
+  { id: "default", name: "Default", scale: "100%" },
+  { id: "large", name: "Large", scale: "112.5%" },
+  { id: "larger", name: "Larger", scale: "125%" },
+] as const;
+
+export const MOTIONS = [
+  { id: "system", name: "Follow system" },
+  { id: "reduce", name: "Always reduce" },
+] as const;
+
+export type AccentId = (typeof ACCENTS)[number]["id"];
+export type TextSizeId = (typeof TEXT_SIZES)[number]["id"];
+export type MotionId = (typeof MOTIONS)[number]["id"];
+
+export interface Appearance {
+  accent: AccentId;
+  textSize: TextSizeId;
+  motion: MotionId;
+}
+
+export const DEFAULT_APPEARANCE: Appearance = {
+  accent: "sage",
+  textSize: "default",
+  motion: "system",
+};
+
+/** Each choice has its own key. Sound keeps `timothybrits-sound`, owned by the sound toggle. */
+export const STORAGE_KEYS: Record<keyof Appearance, string> = {
+  accent: "timothybrits-accent",
+  textSize: "timothybrits-text-size",
+  motion: "timothybrits-motion",
+};
+
+function choose<T extends string>(
+  options: readonly { id: T }[],
+  raw: string | null,
+  fallback: T
+): T {
+  return options.find((option) => option.id === raw)?.id ?? fallback;
+}
+
+export function parseAccent(raw: string | null): AccentId {
+  return choose(ACCENTS, raw, DEFAULT_APPEARANCE.accent);
+}
+
+export function parseTextSize(raw: string | null): TextSizeId {
+  return choose(TEXT_SIZES, raw, DEFAULT_APPEARANCE.textSize);
+}
+
+export function parseMotion(raw: string | null): MotionId {
+  return choose(MOTIONS, raw, DEFAULT_APPEARANCE.motion);
+}
+
+export function accentTokens(id: AccentId): Record<string, string> {
+  return {
+    ...(ACCENTS.find((accent) => accent.id === id) ?? ACCENTS[0]).tokens,
+  };
+}
+
+/** The root font size for a text size, as a percentage so a browser default still counts. */
+export function fontScale(id: TextSizeId): string {
+  return (TEXT_SIZES.find((size) => size.id === id) ?? TEXT_SIZES[0]).scale;
+}
+
+/** Saved choices, or the defaults when storage is missing, blocked or holds junk. */
+export function readAppearance(storage: StorageLike | undefined): Appearance {
+  try {
+    return {
+      accent: parseAccent(storage?.getItem(STORAGE_KEYS.accent) ?? null),
+      textSize: parseTextSize(storage?.getItem(STORAGE_KEYS.textSize) ?? null),
+      motion: parseMotion(storage?.getItem(STORAGE_KEYS.motion) ?? null),
+    };
+  } catch {
+    return { ...DEFAULT_APPEARANCE };
+  }
+}
+
+/** Storage can be blocked: the choice then lasts for this page only. */
+export function saveChoice(
+  storage: StorageLike | undefined,
+  name: keyof Appearance,
+  value: string
+): void {
+  try {
+    storage?.setItem(STORAGE_KEYS[name], value);
+  } catch {
+    return;
+  }
+}
+
+export function resetAppearance(storage: StorageLike | undefined): void {
+  try {
+    for (const key of Object.values(STORAGE_KEYS)) {
+      storage?.removeItem(key);
+    }
+  } catch {
+    return;
+  }
+}

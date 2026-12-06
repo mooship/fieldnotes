@@ -68,6 +68,9 @@ function initialiseSound() {
     state.enabled = enabled;
     savePreference(enabled);
     render();
+    document.dispatchEvent(
+      new CustomEvent("timothybrits:sound-state", { detail: { enabled } })
+    );
     if (enabled) {
       play("on");
     }

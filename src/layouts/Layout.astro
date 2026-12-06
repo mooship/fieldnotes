@@ -6,10 +6,12 @@ import "../styles/code.css";
 import "../styles/print.css";
 import "../styles/desktop.css";
 import "../styles/programs.css";
+import "../styles/apps.css";
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import DesktopWindow from "../components/DesktopWindow.astro";
 import ProgramWindows from "../components/ProgramWindows.astro";
+import SystemWindows from "../components/SystemWindows.astro";
 import Icon from "../components/Icon.astro";
 import { APPS, CATEGORIES } from "../lib/apps";
 import { SITE_AUTHOR, SITE_TITLE } from "../lib/blog";
@@ -228,6 +230,7 @@ const jsonLd = {
           </main>
         )}
         <ProgramWindows />
+        <SystemWindows />
         <footer class="site-footer no-print">
           <span>Timothy Brits · Pretoria, South Africa</span>
           <nav aria-label="Feed subscriptions">
@@ -345,6 +348,7 @@ const jsonLd = {
     <script>
       import "../scripts/desktop";
       import "../scripts/email";
+      import "../scripts/settings";
       import "../scripts/sound-toggle";
     </script>
   </body>

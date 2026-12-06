@@ -5,6 +5,7 @@ const HOME_WINDOWS = [
   { id: "window-welcome", title: "About me", icon: "Hello" },
   { id: "window-projects", title: "Projects", icon: "Projects" },
   { id: "window-personal", title: "Personal", icon: "Personal" },
+  { id: "window-malak", title: "Malak", icon: "Malak" },
 ] as const;
 
 async function gotoReady(page: Page, path: string) {
@@ -480,6 +481,7 @@ test("Menu categories filter the app list", async ({ page }) => {
     "Hello",
     "Projects",
     "Personal",
+    "Malak",
     "Now",
     "Work",
     "Uses",
@@ -500,7 +502,7 @@ test("Menu categories filter the app list", async ({ page }) => {
 
   await all.click();
   await menu.getByRole("searchbox").fill("");
-  await expect(names).toHaveCount(14);
+  await expect(names).toHaveCount(18);
 });
 
 test("an app in the Menu opens its window in place and closes the Menu", async ({
@@ -704,11 +706,12 @@ test("phone desktop icons form a four column grid", async ({ page }) => {
     .evaluateAll((icons) =>
       icons.map((icon) => Math.round(icon.getBoundingClientRect().left))
     );
-  expect(lefts).toHaveLength(14);
+  expect(lefts).toHaveLength(16);
   expect(new Set(lefts).size).toBe(4);
-  expect(lefts.slice(0, 4)).toEqual(lefts.slice(4, 8));
-  expect(lefts.slice(8, 12)).toEqual(lefts.slice(0, 4));
-  expect(lefts.slice(12)).toEqual(lefts.slice(0, 2));
+  for (let start = 0; start < lefts.length; start += 4) {
+    const row = lefts.slice(start, start + 4);
+    expect(row).toEqual(lefts.slice(0, row.length));
+  }
 });
 
 test("on a phone the Menu is a full-width sheet with 44px targets", async ({
@@ -923,6 +926,7 @@ test("desktop icons expose every main page and phones keep them reachable", asyn
       "Writing",
       "Projects",
       "Personal",
+      "Malak",
       "Now",
       "Work",
       "Uses",
@@ -1388,7 +1392,7 @@ test.describe("touch devices", () => {
           return label.scrollWidth <= icon.clientWidth;
         })
       );
-    expect(labels).toHaveLength(14);
+    expect(labels).toHaveLength(16);
     expect(labels.every(Boolean)).toBe(true);
   });
 

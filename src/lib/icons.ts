@@ -22,6 +22,9 @@ export const ICON_NAMES = [
   "search",
   "rss",
   "dino",
+  "heart",
+  "settings",
+  "gauge",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

@@ -163,7 +163,11 @@ function initialiseDesktop() {
     "os:open",
     (event) => {
       const item = event.target as HTMLElement;
-      if (!programsLoaded && item.classList.contains("is-program")) {
+      if (
+        !programsLoaded &&
+        item.classList.contains("is-program") &&
+        !item.dataset.module
+      ) {
         programsLoaded = true;
         void import("./programs");
       }

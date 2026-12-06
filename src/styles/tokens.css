@@ -1,6 +1,9 @@
 /* Petrichor. Windows and reading surfaces are light, the panel and menu are dark, the wallpaper is deep green. */
 /* Contrast on paper #f4f4f2: ink #2b2b2b 12.86, ink-soft #454540 8.75, link #34591d 7.35, signal #3d6b22 5.74. */
 /* Contrast on panel #2b2b2b: panel-ink #f0f0ec 12.39, panel-mute #b8b8b2 7.10, sage-text #8fb064 5.77. White on button #4f6b33 6.03, on close #b3392a 5.94, on wallpaper #123f3b 11.67. */
+/* Accents set in Settings replace the sage, link and signal tokens (values in src/lib/settings.ts). Each pair, ratio on its surface:
+   Petrol: white on button #1d6270 6.92, on hover #154e5a 9.25, text #7cc1cd on panel 6.99, link #17535f on paper 7.82, hover #0f3b44 11.03, signal #1f6f7d 5.26.
+   Clay: white on button #9b4a27 6.17, on hover #803b1e 8.20, text #e8a883 on panel 6.99, link #8a3f1f on paper 6.78, hover #6b2f15 9.34, signal #a04b27 5.40. */
 /* Spacing runs on a 4px unit. Controls are 7u (28px) on desktop and 11u (44px) on phones. */
 :root {
   color-scheme: light;
