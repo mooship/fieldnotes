@@ -119,6 +119,128 @@ describe("complete arguments", () => {
   });
 });
 
+describe("complete over the shell grammar", () => {
+  const scope = {
+    vars: { HOME: "/home/visitor", HOSTNAME: "petrichor", USER: "visitor" },
+    aliases: { ll: "ls -l", gone: "" },
+  };
+
+  it("completes every file command's paths", () => {
+    for (const command of ["mkdir", "touch", "rm", "cp", "mv", "wc", "tail"]) {
+      expect(complete(`${command} wr`, "~", root, scope).value).toBe(
+        `${command} writing/`
+      );
+    }
+    expect(complete("cd ~/fe", "~", root).value).toBe("cd ~/feeds/");
+    expect(complete("ls /home/visitor/wr", "~", root).value).toBe(
+      "ls /home/visitor/writing/"
+    );
+  });
+
+  it("offers aliases in command position, and follows them", () => {
+    expect(complete("l", "~", root, scope).options).toEqual(["ls", "ll"]);
+    expect(complete("ll wr", "~", root, scope).value).toBe("ll writing/");
+    expect(complete("gone wr", "~", root, scope).value).toBe("gone wr");
+  });
+
+  it("starts again after a separator", () => {
+    expect(complete("ls; cle", "~", root).value).toBe("ls; clear ");
+    expect(complete("cat x | gre", "~", root).value).toBe("cat x | grep ");
+    expect(complete("ls && cd wr", "~", root).value).toBe("ls && cd writing/");
+    expect(complete("ls || ", "~", root).options).toContain("help");
+  });
+
+  it("completes the target of a redirect, even for a command with no paths", () => {
+    expect(complete("echo hi > no", "~", root).value).toBe("echo hi > notes/");
+    expect(complete("echo hi >> ", "~", root).options).toContain("notes/");
+    expect(complete("echo hi >> notes/", "~", root).options).toEqual([]);
+    expect(complete("ls > out wr", "~", root).value).toBe("ls > out writing/");
+  });
+
+  it("completes variable names", () => {
+    expect(complete("echo $US", "~", root, scope).value).toBe("echo $USER");
+    expect(complete("echo $HO", "~", root, scope).options).toEqual([
+      "$HOME",
+      "$HOSTNAME",
+    ]);
+    expect(complete("echo ${US", "~", root, scope).value).toBe(`echo \${USER}`);
+    expect(complete("echo $", "~", root, scope).options).toHaveLength(3);
+    expect(complete("echo '$US", "~", root, scope).value).toBe("echo '$US");
+    expect(complete("echo $NOPE", "~", root, scope).options).toEqual([]);
+    expect(complete("echo $US", "~", root).value).toBe("echo $US");
+  });
+
+  it("completes variable names for export, unset and printenv", () => {
+    expect(complete("export US", "~", root, scope).value).toBe("export USER");
+    expect(complete("unset HOM", "~", root, scope).value).toBe("unset HOME");
+    expect(complete("printenv HOS", "~", root, scope).value).toBe(
+      "printenv HOSTNAME"
+    );
+  });
+
+  it("completes man, which, type and unalias", () => {
+    expect(complete("man gre", "~", root, scope).value).toBe("man grep");
+    expect(complete("which l", "~", root, scope).options).toEqual(["ls", "ll"]);
+    expect(complete("type ll", "~", root, scope).value).toBe("type ll");
+    expect(complete("man ll", "~", root, scope).options).toEqual([]);
+    expect(complete("unalias l", "~", root, scope).value).toBe("unalias ll");
+  });
+
+  it("keeps the pattern of grep, flags and the -name value to the person", () => {
+    expect(complete("grep wr", "~", root).value).toBe("grep wr");
+    expect(complete("grep -i foo wr", "~", root).value).toBe(
+      "grep -i foo writing/"
+    );
+    expect(complete("grep -", "~", root).options).toEqual([]);
+    expect(complete("ls -", "~", root).options).toEqual([]);
+    expect(complete("find -name wr", "~", root).value).toBe("find -name wr");
+    expect(complete("find wr", "~", root).value).toBe("find writing/");
+  });
+
+  it("escapes spaces and quotes it was given", () => {
+    const spaced = buildFs(ctx);
+    spaced.children[4].children.push({
+      type: "file",
+      name: "my note.md",
+      kind: "note",
+      title: "",
+      date: "",
+      info: "",
+    });
+    expect(complete("cat notes/my", "~", spaced).value).toBe(
+      "cat notes/my\\ note.md"
+    );
+    expect(complete("cat 'notes/my", "~", spaced).value).toBe(
+      "cat 'notes/my note.md'"
+    );
+    expect(complete('cat "notes/my', "~", spaced).value).toBe(
+      'cat "notes/my note.md"'
+    );
+    expect(complete('cat "notes/my\\"x', "~", spaced).value).toBe(
+      'cat "notes/my\\"x'
+    );
+    expect(complete("cat notes/my\\ ", "~", spaced).value).toBe(
+      "cat notes/my\\ note.md"
+    );
+    expect(complete("cat \\not", "~", spaced).value).toBe("cat notes/");
+  });
+
+  it("treats a backslash in single quotes, or at the very end, as plain text", () => {
+    expect(complete("cat 'a\\x", "~", root).value).toBe("cat 'a\\x");
+    expect(complete('cat "a\\', "~", root).value).toBe('cat "a\\');
+    expect(complete("cat a\\", "~", root).value).toBe("cat a\\");
+  });
+
+  it("handles a quote that opens or closes mid-word", () => {
+    expect(complete("cat wri'ting/tur", "~", root).value).toBe(
+      "cat 'writing/turning-28.md'"
+    );
+    expect(complete("cat 'writing/' tur", "~", root).value).toBe(
+      "cat 'writing/' turning-28.md"
+    );
+  });
+});
+
 describe("optionsLine", () => {
   it("joins options with two spaces and styles folders", () => {
     expect(optionsLine(["writing/", "now.md"])).toEqual([

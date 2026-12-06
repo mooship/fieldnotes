@@ -4,10 +4,11 @@ import { TRACKS, trackDuration, trackTones } from "../lib/music";
 import { type GainLike, scheduleTones } from "../lib/sound";
 import {
   type AnimateAction,
-  runCommand,
+  createSession,
+  prepareLine,
+  runLine,
   type TerminalContext,
   type TerminalEnv,
-  type TerminalSession,
 } from "../lib/terminal";
 import { bannerLines } from "../lib/terminal-art";
 import {
@@ -15,12 +16,14 @@ import {
   optionsLine,
 } from "../lib/terminal-complete";
 import { buildFs } from "../lib/terminal-fs";
+import { createTextLoader } from "../lib/terminal-index";
 import {
   blank,
   echoLine,
   type Line,
   plain,
   promptText,
+  seg,
 } from "../lib/terminal-output";
 import type { WipeAction } from "../lib/terminal-rm";
 import { formatDuration } from "../lib/terminal-time";
@@ -30,7 +33,8 @@ const lifecycle: { controller: AbortController | undefined } = {
   controller: undefined,
 };
 
-const terminalSession: TerminalSession = { cwd: "~", history: [] };
+const terminalSession = createSession();
+const loadPostTexts = createTextLoader((url) => fetch(url));
 
 function initialiseTerminal(signal: AbortSignal) {
   const root = document.querySelector<HTMLElement>("[data-terminal]");
@@ -43,14 +47,15 @@ function initialiseTerminal(signal: AbortSignal) {
     return;
   }
   const context = JSON.parse(root.dataset.context ?? "{}") as TerminalContext;
-  const fs = buildFs(context);
   const session = terminalSession;
+  const fs = buildFs(context, session.notes);
   const terminalWindow = root.closest<HTMLElement>("[data-window]");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = matchMedia("(pointer: fine)");
   let cursor = session.history.length;
   let welcomed = false;
   let wiping = false;
+  let running = false;
   let rain: { timer: number; box: HTMLElement; done: Line[] } | undefined;
 
   const renderLine = (line: Line) => {
@@ -184,18 +189,35 @@ function initialiseTerminal(signal: AbortSignal) {
     });
   };
 
-  const execute = (value: string) => {
-    if (wiping) {
+  const execute = async (value: string) => {
+    if (wiping || running) {
       return;
     }
     stopRain();
-    if (value.trim()) {
-      session.history.push(value);
-    }
+    const prepared = prepareLine(value, session);
     cursor = session.history.length;
     print([echoLine(session.cwd, value)]);
-    const result = runCommand(value, context, session, environment());
-    session.cwd = result.cwd;
+    if (prepared.error) {
+      session.status = 1;
+      print([[seg(`psh: ${prepared.error}`, "error")]]);
+      return;
+    }
+    if (prepared.expanded) {
+      print([[seg(prepared.line, "dim")]]);
+    }
+    running = true;
+    let result: Awaited<ReturnType<typeof runLine>>;
+    try {
+      result = await runLine(
+        prepared.line,
+        context,
+        session,
+        environment(),
+        loadPostTexts
+      );
+    } finally {
+      running = false;
+    }
     showPrompt();
     print(result.lines);
     const { action } = result;
@@ -204,6 +226,8 @@ function initialiseTerminal(signal: AbortSignal) {
     }
     if (action.type === "clear") {
       log.replaceChildren();
+    } else if (action.type === "exit") {
+      terminalWindow?.querySelector<HTMLElement>("[data-close]")?.click();
     } else if (action.type === "open-window") {
       document.dispatchEvent(
         new CustomEvent("os:request-open", { detail: { id: action.id } })
@@ -232,7 +256,7 @@ function initialiseTerminal(signal: AbortSignal) {
     if (!value.trim() || input.selectionStart !== value.length) {
       return false;
     }
-    const result = completeInput(value, session.cwd, fs);
+    const result = completeInput(value, session.cwd, fs, session);
     if (result.value !== value) {
       input.value = result.value;
       return true;
@@ -252,7 +276,7 @@ function initialiseTerminal(signal: AbortSignal) {
       event.preventDefault();
       const value = input.value;
       input.value = "";
-      execute(value);
+      void execute(value);
     },
     { signal }
   );
@@ -307,7 +331,7 @@ function initialiseTerminal(signal: AbortSignal) {
   )) {
     button.addEventListener(
       "click",
-      () => execute(button.dataset.termRun ?? ""),
+      () => void execute(button.dataset.termRun ?? ""),
       { signal }
     );
   }
