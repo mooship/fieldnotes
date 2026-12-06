@@ -169,7 +169,7 @@ test("Settings choices persist across a reload and Reset restores the defaults",
   await expect(html).toHaveCSS("font-size", "20px");
   await expect(
     page.evaluate(() =>
-      globalThis.document.documentElement.style.getPropertyValue("--sage-btn")
+      globalThis.document.documentElement.style.getPropertyValue("--accent-btn")
     )
   ).resolves.toBe("#9b4a27");
   expect(

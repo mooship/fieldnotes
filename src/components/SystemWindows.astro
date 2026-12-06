@@ -23,7 +23,7 @@ const built = formatBuildDate(__BUILD_DATE__);
         {ACCENTS.map((accent) => (
           <label class="setting-option">
             <input type="radio" name="accent" value={accent.id} />
-            <span class="setting-swatch" style={`background: ${accent.tokens["--sage-btn"]}`} aria-hidden="true"></span>
+            <span class="setting-swatch" style={`background: ${accent.tokens["--accent-btn"]}`} aria-hidden="true"></span>
             <span>{accent.name}</span>
           </label>
         ))}

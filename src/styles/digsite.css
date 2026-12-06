@@ -47,9 +47,9 @@
 
 .dig .app-button[aria-pressed="true"] {
   border-color: var(--icon-white);
-  background: var(--sage-btn-hover);
+  background: var(--accent-btn-hover);
   box-shadow:
-    0 0 0 2px var(--sage-btn-hover),
+    0 0 0 2px var(--accent-btn-hover),
     inset 0 0 0 2px var(--icon-white);
 }
 
@@ -110,7 +110,7 @@
 }
 
 .dig-field.is-flag-mode .dig-grid {
-  outline: 3px solid var(--sage-btn);
+  outline: 3px solid var(--accent-btn);
 }
 
 .dig-row {

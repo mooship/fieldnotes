@@ -1,10 +1,10 @@
 /* Petrichor: rain on warm stone. Windows and reading surfaces are warm light stone, the panel and menu are warm charcoal, the wallpaper is deep petrol. */
 /* Contrast on paper #f6f2ea: ink #26231f 14.01, ink-soft #48433b 8.78, link #2b4a8c 7.64, signal #3a5ca3 5.81. On paper-deep #e9e3d7: ink 12.24, ink-soft 7.67, link 6.68, signal 5.07. */
-/* Contrast on panel #2a2622: panel-ink #f2eee6 12.97, panel-mute #bdb5a8 7.39, sage-text #a3bdf2 7.95. White on button #3c5da6 6.35, on close #b3392a 5.94, on wallpaper #0d3a45 12.29. */
-/* The accent tokens keep their old --sage names. Accents set in Settings replace them (values in src/lib/settings.ts). Rain is the default and is the set in this file. Each pair, ratio on its surface:
-   Rain: white on button #3c5da6 6.35, on hover #2f4b8a 8.42, text #a3bdf2 on panel 7.95, link #2b4a8c on paper 7.64, hover #1d3466 10.84, signal #3a5ca3 5.81 (on paper-deep 5.07), white on --sage #5b7fc4 3.98.
-   Clay: white on button #9b4a27 6.17, on hover #803b1e 8.20, text #eba98a on panel 7.56, link #8a3f1f on paper 6.69, hover #6b2f15 9.21, signal #a04b27 5.33 (on paper-deep 4.65), white on --sage #b86a42 4.06.
-   Heather: white on button #7a4a96 6.47, on hover #613a78 8.81, text #d2b0e6 on panel 7.93, link #69397f on paper 7.55, hover #4d2b5f 10.30, signal #7d4d97 5.56 (on paper-deep 4.86), white on --sage #8e63a8 4.67. */
+/* Contrast on panel #2a2622: panel-ink #f2eee6 12.97, panel-mute #bdb5a8 7.39, accent-text #a3bdf2 7.95. White on button #3c5da6 6.35, on close #b3392a 5.94, on wallpaper #0d3a45 12.29. */
+/* Accents set in Settings replace the accent tokens (values in src/lib/settings.ts). Rain is the default and is the set in this file. Each pair, ratio on its surface:
+   Rain: white on button #3c5da6 6.35, on hover #2f4b8a 8.42, text #a3bdf2 on panel 7.95, link #2b4a8c on paper 7.64, hover #1d3466 10.84, signal #3a5ca3 5.81 (on paper-deep 5.07), white on --accent #5b7fc4 3.98.
+   Clay: white on button #9b4a27 6.17, on hover #803b1e 8.20, text #eba98a on panel 7.56, link #8a3f1f on paper 6.69, hover #6b2f15 9.21, signal #a04b27 5.33 (on paper-deep 4.65), white on --accent #b86a42 4.06.
+   Heather: white on button #7a4a96 6.47, on hover #613a78 8.81, text #d2b0e6 on panel 7.93, link #69397f on paper 7.55, hover #4d2b5f 10.30, signal #7d4d97 5.56 (on paper-deep 4.86), white on --accent #8e63a8 4.67. */
 /* Wallpaper moods, set from the visitor's local hour on the root as data-time (dawn 5 to 8, day 8 to 17, dusk 17 to 20, night 20 to 5). Day is the default. Dawn is a rose-grey slate, day petrol, dusk plum-navy, night deep ink blue-green; a test keeps every pair apart. */
 /* White text on the wallpaper, worst case per mood is the glow colour at full strength under a 7% white ring. Base, glow, glow with ring: dawn 8.92, 5.40, 4.63. day 12.29, 6.40, 5.43. dusk 14.45, 7.41, 6.19. night 18.73, 11.47, 9.41. Every mood stays above 4.5 (checked in src/lib/contrast.test.ts). */
 /* A tap ripple is a 2px ring at 45% white that fades as it grows, so it never sits under a label for more than a moment. */
@@ -35,13 +35,13 @@
   --panel-line: #4f4943;
   --panel-ink: #f2eee6;
   --panel-mute: #bdb5a8;
-  --sage: #5b7fc4;
-  --sage-text: #a3bdf2;
-  --sage-btn: #3c5da6;
-  --sage-btn-hover: #2f4b8a;
+  --accent: #5b7fc4;
+  --accent-text: #a3bdf2;
+  --accent-btn: #3c5da6;
+  --accent-btn-hover: #2f4b8a;
   --close-bg: #b3392a;
   --icon-white: #ffffff;
-  --icon-sage-light: #b9cdf5;
+  --icon-accent-light: #b9cdf5;
   --icon-fold: #d8d0c2;
   --icon-dark: #1a2226;
   --letter-spacing-meta: 0.04em;

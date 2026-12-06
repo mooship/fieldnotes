@@ -408,7 +408,7 @@ body {
 }
 
 .panel-window[aria-pressed="true"] {
-  border-bottom-color: var(--sage-text);
+  border-bottom-color: var(--accent-text);
   background: var(--panel-hi);
 }
 
@@ -525,7 +525,7 @@ body {
 }
 
 .menu-category[aria-pressed="true"] {
-  background: var(--sage-btn);
+  background: var(--accent-btn);
   color: var(--icon-white);
 }
 
