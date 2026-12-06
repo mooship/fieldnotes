@@ -6,37 +6,23 @@ export interface StorageLike {
 }
 
 /**
-The custom properties an accent changes. The values for Sage are the
+The custom properties an accent changes. The values for Rain are the
 ones in `tokens.css`; a test keeps the two in step. Every pair meets the
 contrast ratios listed in `tokens.css` (checked in `settings.test.ts`).
 */
 export const ACCENTS = [
   {
-    id: "sage",
-    name: "Sage",
+    id: "rain",
+    name: "Rain",
     tokens: {
-      "--sage": "#7a9a58",
-      "--sage-text": "#8fb064",
-      "--sage-btn": "#4f6b33",
-      "--sage-btn-hover": "#3f5a26",
-      "--link": "#34591d",
-      "--link-hover": "#1f3a10",
-      "--signal": "#3d6b22",
-      "--icon-sage-light": "#a9c27f",
-    },
-  },
-  {
-    id: "petrol",
-    name: "Petrol",
-    tokens: {
-      "--sage": "#3f8c98",
-      "--sage-text": "#7cc1cd",
-      "--sage-btn": "#1d6270",
-      "--sage-btn-hover": "#154e5a",
-      "--link": "#17535f",
-      "--link-hover": "#0f3b44",
-      "--signal": "#1f6f7d",
-      "--icon-sage-light": "#9fd3dc",
+      "--sage": "#5b7fc4",
+      "--sage-text": "#a3bdf2",
+      "--sage-btn": "#3c5da6",
+      "--sage-btn-hover": "#2f4b8a",
+      "--link": "#2b4a8c",
+      "--link-hover": "#1d3466",
+      "--signal": "#3a5ca3",
+      "--icon-sage-light": "#b9cdf5",
     },
   },
   {
@@ -44,13 +30,27 @@ export const ACCENTS = [
     name: "Clay",
     tokens: {
       "--sage": "#b86a42",
-      "--sage-text": "#e8a883",
+      "--sage-text": "#eba98a",
       "--sage-btn": "#9b4a27",
       "--sage-btn-hover": "#803b1e",
       "--link": "#8a3f1f",
       "--link-hover": "#6b2f15",
       "--signal": "#a04b27",
       "--icon-sage-light": "#e6b799",
+    },
+  },
+  {
+    id: "heather",
+    name: "Heather",
+    tokens: {
+      "--sage": "#8e63a8",
+      "--sage-text": "#d2b0e6",
+      "--sage-btn": "#7a4a96",
+      "--sage-btn-hover": "#613a78",
+      "--link": "#69397f",
+      "--link-hover": "#4d2b5f",
+      "--signal": "#7d4d97",
+      "--icon-sage-light": "#dcc3ec",
     },
   },
 ] as const;
@@ -77,7 +77,7 @@ export interface Appearance {
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
-  accent: "sage",
+  accent: "rain",
   textSize: "default",
   motion: "system",
 };

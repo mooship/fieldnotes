@@ -900,9 +900,9 @@ test("one light palette applies whatever the colour scheme preference, and print
     });
   const palette = {
     scheme: "light",
-    paper: "rgb(244, 244, 242)",
-    ink: "rgb(43, 43, 43)",
-    taskbar: "rgb(43, 43, 43)",
+    paper: "rgb(246, 242, 234)",
+    ink: "rgb(38, 35, 31)",
+    taskbar: "rgb(42, 38, 34)",
   };
 
   await page.emulateMedia({ colorScheme: "light" });

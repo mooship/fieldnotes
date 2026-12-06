@@ -8,10 +8,10 @@ import { getBlogPosts, getPostSlug } from "../../lib/blog";
 const require = createRequire(import.meta.url);
 
 // Satori cannot read CSS custom properties, so these repeat tokens.css.
-const WALLPAPER = "#123f3b";
+const WALLPAPER = "#0d3a45";
 const WHITE = "#ffffff";
-const SAGE = "#7a9a58";
-const SAGE_LIGHT = "#a9c27f";
+const ACCENT = "#5b7fc4";
+const ACCENT_LIGHT = "#b9cdf5";
 
 type OgFonts = { regular: Buffer; bold: Buffer };
 
@@ -62,7 +62,7 @@ const mark = {
     children: [
       {
         type: "circle",
-        props: { cx: 12, cy: 12, r: 11.5, fill: SAGE },
+        props: { cx: 12, cy: 12, r: 11.5, fill: ACCENT },
       },
       {
         type: "path",
@@ -152,7 +152,7 @@ export const GET: APIRoute = async ({ props }) => {
                       width: "120px",
                       height: "8px",
                       borderRadius: "4px",
-                      backgroundColor: SAGE_LIGHT,
+                      backgroundColor: ACCENT_LIGHT,
                       marginTop: "36px",
                     },
                   },

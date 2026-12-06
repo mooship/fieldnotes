@@ -161,41 +161,41 @@ test("Settings choices persist across a reload and Reset restores the defaults",
   await gotoReady(page);
   const html = page.locator("html");
   const settings = await openFromMenu(page, "Settings");
-  await settings.getByRole("radio", { name: "Petrol" }).check();
+  await settings.getByRole("radio", { name: "Clay" }).check();
   await settings.getByRole("radio", { name: "Larger" }).check();
   await settings.getByRole("radio", { name: "Always reduce" }).check();
-  await expect(html).toHaveAttribute("data-accent", "petrol");
+  await expect(html).toHaveAttribute("data-accent", "clay");
   await expect(html).toHaveAttribute("data-motion", "reduce");
   await expect(html).toHaveCSS("font-size", "20px");
   await expect(
     page.evaluate(() =>
       globalThis.document.documentElement.style.getPropertyValue("--sage-btn")
     )
-  ).resolves.toBe("#1d6270");
+  ).resolves.toBe("#9b4a27");
   expect(
     await page.evaluate(() => ({
       accent: localStorage.getItem("timothybrits-accent"),
       size: localStorage.getItem("timothybrits-text-size"),
       motion: localStorage.getItem("timothybrits-motion"),
     }))
-  ).toEqual({ accent: "petrol", size: "larger", motion: "reduce" });
+  ).toEqual({ accent: "clay", size: "larger", motion: "reduce" });
 
   await page.reload();
   await expect(html).toHaveAttribute("data-view", "desktop");
-  await expect(html).toHaveAttribute("data-accent", "petrol");
+  await expect(html).toHaveAttribute("data-accent", "clay");
   await expect(html).toHaveCSS("font-size", "20px");
   const again = await openFromMenu(page, "Settings");
-  await expect(again.getByRole("radio", { name: "Petrol" })).toBeChecked();
+  await expect(again.getByRole("radio", { name: "Clay" })).toBeChecked();
   await expect(again.getByRole("radio", { name: "Larger" })).toBeChecked();
   await expect(
     again.getByRole("radio", { name: "Always reduce" })
   ).toBeChecked();
 
   await again.getByRole("button", { name: "Reset appearance" }).click();
-  await expect(html).toHaveAttribute("data-accent", "sage");
+  await expect(html).toHaveAttribute("data-accent", "rain");
   await expect(html).toHaveAttribute("data-motion", "system");
   await expect(html).toHaveCSS("font-size", "16px");
-  await expect(again.getByRole("radio", { name: "Sage" })).toBeChecked();
+  await expect(again.getByRole("radio", { name: "Rain" })).toBeChecked();
   await expect(again.getByRole("radio", { name: "Default" })).toBeChecked();
   await expect(
     again.getByRole("radio", { name: "Follow system" })
@@ -208,7 +208,7 @@ test("Settings choices persist across a reload and Reset restores the defaults",
     ])
   ).toEqual([null, null, null]);
   await page.reload();
-  await expect(html).toHaveAttribute("data-accent", "sage");
+  await expect(html).toHaveAttribute("data-accent", "rain");
 });
 
 test("settings survive a soft navigation", async ({ page }) => {
@@ -281,7 +281,7 @@ test("every accent keeps the page and the open Menu free of axe violations", asy
 }) => {
   await gotoReady(page);
   const settings = await openFromMenu(page, "Settings");
-  for (const accent of ["Petrol", "Clay", "Sage"]) {
+  for (const accent of ["Clay", "Heather", "Rain"]) {
     await settings.getByRole("radio", { name: accent }).check();
     await expect(page.locator("html")).toHaveAttribute(
       "data-accent",
