@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
@@ -1221,6 +1222,14 @@ test("copy email button copies the address to the clipboard", async ({
   ).toBe("hello@timothybrits.co.za");
 });
 
+/** Every post with a fenced block that names a language, so Shiki colours it. */
+const HIGHLIGHTED_POSTS = readdirSync("src/content/blog")
+  .filter((file) => file.endsWith(".md"))
+  .filter((file) =>
+    /^```[a-z]/m.test(readFileSync(`src/content/blog/${file}`, "utf8"))
+  )
+  .map((file) => `/blog/${file.replace(/\.md$/, "")}`);
+
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 for (const width of [320, 1280]) {
@@ -1229,6 +1238,7 @@ for (const width of [320, 1280]) {
     "/?view=plain",
     "/blog",
     "/blog/local-elections-4-november",
+    ...HIGHLIGHTED_POSTS,
     "/now",
     "/work",
     "/uses",
