@@ -340,6 +340,45 @@ test.describe("on a phone", () => {
     await expect(input(page)).not.toBeFocused();
   });
 
+  test("wrapped help lines hang under the description column", async ({
+    page,
+  }) => {
+    await openTerminal(page);
+    await run(page, "help");
+    await expect(log(page)).toContainText("Tab completes");
+    const rows = await log(page)
+      .locator("p.is-hanging")
+      .evaluateAll((items) =>
+        items.map((item) => {
+          const row = item as HTMLElement;
+          const range = document.createRange();
+          range.selectNodeContents(row);
+          const lefts = new Map<number, number>();
+          for (const rect of range.getClientRects()) {
+            const top = Math.round(rect.top);
+            lefts.set(top, Math.min(lefts.get(top) ?? rect.left, rect.left));
+          }
+          const [, ...wrapped] = [...lefts.entries()]
+            .sort((one, two) => one[0] - two[0])
+            .map((entry) => entry[1]);
+          return {
+            wrapped,
+            hung:
+              row.getBoundingClientRect().left +
+              Number.parseFloat(getComputedStyle(row).paddingLeft),
+          };
+        })
+      );
+    expect(rows.length).toBeGreaterThan(10);
+    const wrapped = rows.filter((row) => row.wrapped.length > 0);
+    expect(wrapped.length).toBeGreaterThan(0);
+    for (const row of wrapped) {
+      for (const left of row.wrapped) {
+        expect(left).toBeGreaterThanOrEqual(row.hung - 1);
+      }
+    }
+  });
+
   test("works as a shell through the tap buttons and a typed command", async ({
     page,
   }) => {

@@ -46,6 +46,11 @@
   overflow-wrap: anywhere;
 }
 
+.term-log p.is-hanging {
+  padding-left: var(--hang);
+  text-indent: calc(-1 * var(--hang));
+}
+
 .term-log p:empty {
   min-height: 1.5em;
 }

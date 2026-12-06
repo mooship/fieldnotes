@@ -69,3 +69,18 @@ export function spokenText(line: Line): string {
 export function lineText(line: Line): string {
   return line.map((segment) => segment.text).join("");
 }
+
+const PADDED_KEY = /^\s*\S+\s+$/;
+
+/**
+How many characters a wrapped line hangs by: the width of a leading padded key
+(a command name in `help`, a label in the banner) that has text after it.
+Anything else wraps to the left edge.
+*/
+export function hangColumns(line: Line): number {
+  const [first, second] = line;
+  if (first?.style === "key" && second && PADDED_KEY.test(first.text)) {
+    return first.text.length;
+  }
+  return 0;
+}
