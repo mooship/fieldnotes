@@ -104,7 +104,7 @@ export function computeReadingTime(body = ""): string {
 
 function listText(list: List, depth: number): string[] {
   return list.children.flatMap((item, index) => {
-    const marker = list.ordered ? `${(list.start ?? 1) + index}.` : "-";
+    const marker = list.ordered ? `${Number(list.start) + index}.` : "-";
     const own = item.children
       .filter((child) => child.type !== "list")
       .map((child) => mdastToString(child))

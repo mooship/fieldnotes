@@ -213,6 +213,37 @@ export function findFile(root: RootNode, name: string): FileNode | undefined {
   return undefined;
 }
 
+/**
+What a path argument names. A bare name with no slash that is not in the
+current folder is looked for in every folder, so `open now` works anywhere.
+*/
+export function findNode(
+  root: RootNode,
+  cwd: string,
+  name: string
+): { node: FsNode; segments: string[] } | undefined {
+  const segments = resolvePath(cwd, name);
+  const node =
+    lookup(root, segments) ??
+    (name.includes("/") ? undefined : findFile(root, name));
+  return node ? { node, segments } : undefined;
+}
+
+/** The entries of the folder a path prefix names, for completion and globbing. Empty when it is not a folder. */
+export function entriesFor(
+  root: RootNode,
+  cwd: string,
+  prefix: string
+): { name: string; dir: boolean }[] {
+  const node = lookup(root, resolvePath(cwd, prefix || "."));
+  return node?.type === "dir"
+    ? node.children.map((child) => ({
+        name: child.name,
+        dir: child.type === "dir",
+      }))
+    : [];
+}
+
 export function nodeStyle(node: FsNode) {
   if (node.type === "dir") {
     return "dir";
@@ -270,7 +301,19 @@ function longRow(node: FsNode, nameWidth: number): Line {
 
 /** What `ls` prints for one node: a folder's children, or the file itself. */
 export function listNode(node: FsNode, long: boolean, columns: number): Line[] {
-  const entries = node.type === "dir" ? node.children : [node];
+  return listEntries(
+    node.type === "dir" ? node.children : [node],
+    long,
+    columns
+  );
+}
+
+/** Lays out a list of nodes in columns, or as one long row each. */
+export function listEntries(
+  entries: FsNode[],
+  long: boolean,
+  columns: number
+): Line[] {
   if (entries.length === 0) {
     return [];
   }

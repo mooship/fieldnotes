@@ -6,9 +6,12 @@ import {
   createNotes,
   cwdSegments,
   displayName,
+  entriesFor,
   type FileNode,
   fileText,
   findFile,
+  findNode,
+  listEntries,
   listNode,
   lookup,
   nodeStyle,
@@ -243,5 +246,55 @@ describe("treeLines", () => {
       "",
       "0 directories, 1 file",
     ]);
+  });
+});
+
+describe("findNode", () => {
+  it("finds a path, and a bare name in any folder", () => {
+    expect(findNode(root, "~", "writing/hello-world")?.segments).toEqual([
+      "writing",
+      "hello-world",
+    ]);
+    expect(findNode(root, "~/pages", "now")?.node.name).toBe("now.md");
+    expect(findNode(root, "~/pages", "hello-world")?.node.name).toBe(
+      "hello-world.md"
+    );
+    expect(findNode(root, "~", "writing")?.node.type).toBe("dir");
+  });
+
+  it("does not look for a path with a slash in other folders", () => {
+    expect(findNode(root, "~", "pages/hello-world")).toBeUndefined();
+    expect(findNode(root, "~", "ghost")).toBeUndefined();
+  });
+});
+
+describe("entriesFor", () => {
+  it("lists a folder by prefix, relative to the current one", () => {
+    expect(entriesFor(root, "~", "pages/")).toEqual([
+      { name: "now.md", dir: false },
+      { name: "work.md", dir: false },
+    ]);
+    expect(entriesFor(root, "~/pages", "")).toHaveLength(2);
+    expect(entriesFor(root, "~", "").map((entry) => entry.dir)).toEqual([
+      true,
+      true,
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it("is empty for a file or a missing folder", () => {
+    expect(entriesFor(root, "~", "pages/now.md/")).toEqual([]);
+    expect(entriesFor(root, "~", "nope/")).toEqual([]);
+  });
+});
+
+describe("listEntries", () => {
+  it("lays out a mixed list", () => {
+    const pages = lookup(root, ["pages"]);
+    const files = pages?.type === "dir" ? pages.children : [];
+    expect(text(listEntries(files, false, 80))).toEqual(["now.md  work.md"]);
+    expect(text(listEntries(files, false, 0))).toEqual(["now.md", "work.md"]);
   });
 });
