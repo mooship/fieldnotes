@@ -1036,7 +1036,8 @@ body .astro-code span {
     padding-block: var(--s2);
   }
 
-  .app-actions a {
+  .app-actions a,
+  .window-personal li a {
     justify-content: center;
     min-width: 44px;
   }
