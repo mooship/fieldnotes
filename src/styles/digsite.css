@@ -30,9 +30,11 @@
 }
 
 .dig .app-button[aria-pressed="true"] {
-  border-width: 2px;
-  background: var(--paper);
-  color: var(--sage-btn);
+  border-color: var(--icon-white);
+  background: var(--sage-btn-hover);
+  box-shadow:
+    0 0 0 2px var(--sage-btn-hover),
+    inset 0 0 0 2px var(--icon-white);
 }
 
 .dig-stats {
@@ -72,8 +74,9 @@
   background: var(--ink-soft);
 }
 
-.dig-grid.is-flag-mode {
-  box-shadow: 0 0 0 3px var(--sage-btn);
+.dig-field.is-flag-mode {
+  outline: 3px solid var(--sage-btn);
+  outline-offset: 2px;
 }
 
 .dig-row {
@@ -266,9 +269,8 @@
 }
 
 .dig-help summary {
-  display: flex;
-  align-items: center;
-  min-height: 36px;
+  display: list-item;
+  padding: var(--s2) 0;
   cursor: pointer;
   font-weight: 600;
 }
@@ -307,7 +309,7 @@
   }
 
   .dig-help summary {
-    min-height: 44px;
+    padding: var(--s3) 0;
   }
 }
 

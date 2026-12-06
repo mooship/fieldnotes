@@ -706,7 +706,7 @@ test("phone desktop icons form a four column grid", async ({ page }) => {
     .evaluateAll((icons) =>
       icons.map((icon) => Math.round(icon.getBoundingClientRect().left))
     );
-  expect(lefts).toHaveLength(16);
+  expect(lefts).toHaveLength(17);
   expect(new Set(lefts).size).toBe(4);
   for (let start = 0; start < lefts.length; start += 4) {
     const row = lefts.slice(start, start + 4);
@@ -1392,7 +1392,7 @@ test.describe("touch devices", () => {
           return label.scrollWidth <= icon.clientWidth;
         })
       );
-    expect(labels).toHaveLength(16);
+    expect(labels).toHaveLength(17);
     expect(labels.every(Boolean)).toBe(true);
   });
 

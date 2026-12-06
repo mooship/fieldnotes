@@ -37,10 +37,10 @@ const NAVIGATION_KEYS = new Set([
 ]);
 
 const GLYPHS = {
-  flag: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="dig-pole" d="M8 3v18"/><path class="dig-drop" d="M8.5 4.5C12 7.5 17 9.5 17 13a4.25 4.25 0 0 1-8.5 0z"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="dig-pole" d="M6.5 3v18"/><path class="dig-drop" d="M6.5 11l4.4-5.4a5.4 5.4 0 1 1 0 10.8z"/></svg>',
   rock: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="dig-rock" d="M3.5 18l2.5-8 5-4.5 6 2 3.5 5.5-2.5 5.5z"/><path class="dig-facet" d="M6 10l5-4.5 1 5z"/></svg>',
   wrong:
-    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="dig-pole" d="M8 3v18"/><path class="dig-drop" d="M8.5 4.5C12 7.5 17 9.5 17 13a4.25 4.25 0 0 1-8.5 0z"/><path class="dig-cross" d="M5 5l14 14M19 5L5 19"/></svg>',
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="dig-pole" d="M6.5 3v18"/><path class="dig-drop" d="M6.5 11l4.4-5.4a5.4 5.4 0 1 1 0 10.8z"/><path class="dig-cross" d="M5 5l14 14M19 5L5 19"/></svg>',
   fossil:
     '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="dig-shaft" d="M7 17L17 7"/><circle class="dig-bone" cx="4.9" cy="15.4" r="2.5"/><circle class="dig-bone" cx="8.6" cy="19.1" r="2.5"/><circle class="dig-bone" cx="15.4" cy="4.9" r="2.5"/><circle class="dig-bone" cx="19.1" cy="8.6" r="2.5"/><path class="dig-shaft-fill" d="M7 17L17 7"/></svg>',
 } as const;
@@ -378,7 +378,7 @@ function initialiseDigSite(signal: AbortSignal) {
   const setFlagMode = (on: boolean) => {
     flagMode = on;
     flagButton.setAttribute("aria-pressed", String(on));
-    grid.classList.toggle("is-flag-mode", on);
+    field.classList.toggle("is-flag-mode", on);
   };
 
   const applySize = () => {
