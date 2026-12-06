@@ -58,6 +58,21 @@ describe("parseProjects", () => {
     ]);
   });
 
+  it("keeps the first https link when a relative write-up link follows", () => {
+    const card = `<li class="app-card"><h3>Geo</h3><p class="project-desc">A linter.</p><p class="app-actions"><a class="app-button" href="https://example.org/geo">View</a> <a href="/projects/geo">Read more</a></p></li>`;
+    expect(parseProjects(card)).toEqual([
+      { name: "geo", url: "https://example.org/geo", description: "A linter." },
+    ]);
+  });
+
+  it("lists both real projects once, ignoring the write-up links", () => {
+    const real = readFileSync("src/sections/opensource.md", "utf8");
+    expect(parseProjects(real).map((project) => project.name)).toEqual([
+      "mapcairn",
+      "geolint",
+    ]);
+  });
+
   it("keeps a description that has no full stop", () => {
     const text = `<li><a href="https://example.org/x">X</a><p class="project-desc">No stop</p></li>`;
     expect(parseProjects(text)[0].description).toBe("No stop");
