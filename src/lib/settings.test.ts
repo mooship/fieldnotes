@@ -15,6 +15,7 @@ import {
   saveChoice,
   TEXT_SIZES,
 } from "./settings";
+import { resolveView } from "./view";
 
 const PAPER = "#f6f2ea";
 const PANEL = "#2a2622";
@@ -279,7 +280,7 @@ describe("early appearance script", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     localStorage.clear();
-    for (const name of ["accent", "textSize", "motion"]) {
+    for (const name of ["accent", "textSize", "motion", "view"]) {
       delete root.dataset[name];
     }
   });
@@ -327,5 +328,52 @@ describe("early appearance script", () => {
     vi.stubGlobal("localStorage", blockedStorage);
     expect(run).not.toThrow();
     expect(root.dataset.accent).toBeUndefined();
+  });
+
+  it("settles the view exactly as resolveView does, for every input", () => {
+    const queries = [null, "", "plain", "desktop", "Plain", "foo"];
+    const stores = [null, "plain", "desktop", "garbage"];
+    for (const query of queries) {
+      for (const stored of stores) {
+        localStorage.clear();
+        if (stored !== null) {
+          localStorage.setItem("timothybrits-view", stored);
+        }
+        window.history.pushState(
+          {},
+          "",
+          query === null ? "/" : `/?view=${query}`
+        );
+        run();
+        expect(root.dataset.view, `view=${query} stored=${stored}`).toBe(
+          resolveView(query, stored)
+        );
+      }
+    }
+    window.history.pushState({}, "", "/");
+  });
+
+  it("still follows the query when storage cannot be read or written", () => {
+    vi.stubGlobal("localStorage", blockedStorage);
+    window.history.pushState({}, "", "/?view=plain");
+    run();
+    expect(root.dataset.view).toBe("plain");
+    window.history.pushState({}, "", "/");
+    run();
+    expect(root.dataset.view).toBe("desktop");
+  });
+
+  it("reads a stored plain view even when writing fails", () => {
+    const store = new Map([["timothybrits-view", "plain"]]);
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: () => {
+        throw new Error("quota");
+      },
+      removeItem: () => undefined,
+      clear: () => undefined,
+    });
+    run();
+    expect(root.dataset.view).toBe("plain");
   });
 });

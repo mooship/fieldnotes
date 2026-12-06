@@ -1,4 +1,5 @@
 import { APPS, type AppCategory, filterApps } from "../lib/apps";
+import { resolveView } from "../lib/view";
 
 const lifecycle: { controller: AbortController | undefined } = {
   controller: undefined,
@@ -6,22 +7,31 @@ const lifecycle: { controller: AbortController | undefined } = {
 
 type WindowState = "open" | "minimised" | "closed";
 
+function currentView() {
+  let stored: string | null = null;
+  try {
+    stored = localStorage.getItem("timothybrits-view");
+  } catch {
+    stored = null;
+  }
+  return resolveView(new URLSearchParams(location.search).get("view"), stored);
+}
+
 function initialiseDesktop() {
   lifecycle.controller?.abort();
   const controller = new AbortController();
   lifecycle.controller = controller;
   const { signal } = controller;
   const root = document.documentElement;
-  const requested = new URLSearchParams(location.search).get("view");
-  let isPlain = requested === "plain";
+  const view = currentView();
+  const isPlain = view === "plain";
   try {
-    isPlain =
-      (requested ?? localStorage.getItem("timothybrits-view")) === "plain";
-    localStorage.setItem("timothybrits-view", isPlain ? "plain" : "desktop");
+    localStorage.setItem("timothybrits-view", view);
   } catch {
-    isPlain = requested === "plain";
+    /* Storage errors never block reading. */
   }
-  root.dataset.view = isPlain ? "plain" : "desktop";
+  root.dataset.view = view;
+  root.dataset.desktopReady = "true";
   for (const link of document.querySelectorAll<HTMLAnchorElement>(
     "[data-view-toggle]"
   )) {
@@ -488,6 +498,9 @@ function initialiseDesktop() {
 }
 
 document.addEventListener("astro:page-load", initialiseDesktop);
+document.addEventListener("astro:after-swap", () => {
+  document.documentElement.dataset.view = currentView();
+});
 document.addEventListener("astro:before-swap", () =>
   lifecycle.controller?.abort()
 );

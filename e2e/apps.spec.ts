@@ -6,6 +6,10 @@ const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 async function gotoReady(page: Page, path = "/?view=desktop") {
   await page.goto(path);
   await expect(page.locator("html")).toHaveAttribute("data-view", "desktop");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-desktop-ready",
+    "true"
+  );
   await page.evaluate(() => globalThis.document.fonts.ready);
 }
 

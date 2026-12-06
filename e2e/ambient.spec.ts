@@ -5,6 +5,10 @@ import { WALLPAPER_BLOCKERS } from "../src/lib/ambient";
 async function openTerminal(page: Page) {
   await page.goto("/?view=desktop");
   await expect(page.locator("html")).toHaveAttribute("data-view", "desktop");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-desktop-ready",
+    "true"
+  );
   await page.evaluate(() => globalThis.document.fonts.ready);
   await page.getByRole("button", { name: "Menu", exact: true }).click();
   await page
