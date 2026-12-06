@@ -9,6 +9,7 @@ import {
   EXTERNAL_LINKS_OPTIONS,
   SMARTYPANTS_OPTIONS,
 } from "./src/lib/markdown-config.ts";
+import { rehypeWidow } from "./src/lib/rehype-widow.ts";
 
 export default defineConfig({
   site: "https://timothybrits.co.za",
@@ -77,7 +78,10 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [[remarkSmartypants, SMARTYPANTS_OPTIONS]],
-      rehypePlugins: [[rehypeExternalLinks, EXTERNAL_LINKS_OPTIONS]],
+      rehypePlugins: [
+        [rehypeExternalLinks, EXTERNAL_LINKS_OPTIONS],
+        rehypeWidow,
+      ],
     }),
     shikiConfig: {
       themes: {
