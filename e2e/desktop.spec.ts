@@ -698,20 +698,61 @@ test("phone windows stack without overflow and keep 44px touch targets", async (
     });
 });
 
-test("phone desktop icons form a four column grid", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 700 });
-  await gotoReady(page, "/?view=desktop");
-  const lefts = await shell(page)
-    .icons.locator(".desktop-icon:not([hidden])")
-    .evaluateAll((icons) =>
-      icons.map((icon) => Math.round(icon.getBoundingClientRect().left))
-    );
-  expect(lefts).toHaveLength(17);
-  expect(new Set(lefts).size).toBe(4);
-  for (let start = 0; start < lefts.length; start += 4) {
-    const row = lefts.slice(start, start + 4);
-    expect(row).toEqual(lefts.slice(0, row.length));
+test("phone desktop icons form a compact grid without the feeds", async ({
+  page,
+}) => {
+  for (const [width, columns] of [
+    [320, 5],
+    [390, 6],
+  ] as const) {
+    await page.setViewportSize({ width, height: 700 });
+    await gotoReady(page, "/?view=desktop");
+    const boxes = await shell(page)
+      .icons.locator(".desktop-icon")
+      .evaluateAll((icons) =>
+        icons
+          .filter((icon) => icon.getClientRects().length > 0)
+          .map((icon) => {
+            const box = icon.getBoundingClientRect();
+            return {
+              left: Math.round(box.left),
+              height: box.height,
+              clipped:
+                icon.querySelector("span")!.scrollWidth > icon.clientWidth,
+            };
+          })
+      );
+    expect(boxes).toHaveLength(14);
+    expect(new Set(boxes.map((box) => box.left)).size).toBe(columns);
+    expect(boxes.some((box) => box.clipped)).toBe(false);
+    const grid = await shell(page).icons.boundingBox();
+    expect(grid!.height).toBeLessThan(200);
+    await expect(
+      shell(page).icons.getByRole("link", { name: "RSS", exact: true })
+    ).toBeHidden();
   }
+});
+
+test("on a phone the icon grid shows on the home page only, and never in landscape", async ({
+  browser,
+}) => {
+  const phone = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await phone.newPage();
+  await gotoReady(page, "/?view=desktop");
+  await expect(shell(page).icons).toBeVisible();
+  await gotoReady(page, "/now?view=desktop");
+  await expect(shell(page).icons).toBeHidden();
+  await expect(page.locator("#window-reader")).toBeVisible();
+  const top = await page.locator("#window-reader").boundingBox();
+  expect(top!.y).toBeLessThan(120);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await gotoReady(page, "/?view=desktop");
+  await expect(shell(page).icons).toBeHidden();
+  await phone.close();
 });
 
 test("on a phone the Menu is a full-width sheet with 44px targets", async ({
@@ -1681,4 +1722,319 @@ test("the Terminal is on the desktop and in the panel, not only in the Menu", as
   await expect(
     icons.getByRole("button", { name: "Terminal", exact: true })
   ).toBeHidden();
+});
+
+test.describe("desktop polish", () => {
+  test("a focused window-list button shows its whole ring inside its container", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/?view=desktop");
+    await page.keyboard.press("Tab");
+    const button = shell(page).windowList.getByRole("button").first();
+    await button.focus();
+    await expect(button).toBeFocused();
+    const fit = await page.evaluate(() => {
+      const item = globalThis.document.activeElement as HTMLElement;
+      const box = item.getBoundingClientRect();
+      const style = getComputedStyle(item);
+      const reach =
+        Number.parseFloat(style.outlineWidth) +
+        Number.parseFloat(style.outlineOffset);
+      const clip = item.parentElement!.getBoundingClientRect();
+      return {
+        visible: style.outlineStyle !== "none",
+        left: box.left - reach - clip.left,
+        right: clip.right - (box.right + reach),
+        top: box.top - reach - clip.top,
+        bottom: clip.bottom - (box.bottom + reach),
+      };
+    });
+    expect(fit.visible).toBe(true);
+    for (const side of [fit.left, fit.right, fit.top, fit.bottom]) {
+      expect(side).toBeGreaterThanOrEqual(-0.5);
+    }
+  });
+
+  test("print is black on white, without the wallpaper", async ({ page }) => {
+    await gotoReady(page, "/?view=desktop");
+    await page.emulateMedia({ media: "print" });
+    const paint = await page.evaluate(() => {
+      const read = (element: Element) => {
+        const style = getComputedStyle(element);
+        return [style.backgroundColor, style.backgroundImage];
+      };
+      return [
+        read(globalThis.document.documentElement),
+        read(globalThis.document.body),
+      ];
+    });
+    expect(paint).toEqual([
+      ["rgb(255, 255, 255)", "none"],
+      ["rgb(255, 255, 255)", "none"],
+    ]);
+  });
+
+  for (const width of [1024, 1280]) {
+    test(`at ${width}px the window titles are whole and the Malak button is tidy`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await gotoReady(page, "/?view=desktop");
+      const titles = await page.evaluate(() =>
+        [
+          ...globalThis.document.querySelectorAll<HTMLElement>(
+            ".os-window:not([hidden]) .window-title"
+          ),
+        ].map((title) => [
+          title.textContent,
+          title.scrollWidth <= title.clientWidth,
+        ])
+      );
+      expect(titles.length).toBeGreaterThanOrEqual(4);
+      expect(titles.filter(([, whole]) => !whole)).toEqual([]);
+      const button = await page.evaluate(() => {
+        const link =
+          globalThis.document.querySelector<HTMLElement>(".window-malak li a")!;
+        const style = getComputedStyle(link);
+        const content = link.getBoundingClientRect();
+        const range = globalThis.document.createRange();
+        range.selectNodeContents(link);
+        const text = range.getBoundingClientRect();
+        return {
+          align: style.textAlign,
+          ratio:
+            Number.parseFloat(style.lineHeight) /
+            Number.parseFloat(style.fontSize),
+          roomLeft: text.left - content.left,
+          roomRight: content.right - text.right,
+          wide: content.width >= text.width,
+        };
+      });
+      expect(button.align).toBe("center");
+      expect(button.ratio).toBeGreaterThanOrEqual(1.3);
+      expect(button.wide).toBe(true);
+      expect(Math.abs(button.roomLeft - button.roomRight)).toBeLessThan(2);
+    });
+  }
+
+  test("the Menu shows the empty message in the list and its footer buttons stay put", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/?view=desktop");
+    const { menu, menuButton } = shell(page);
+    await menuButton.click();
+    const close = menu.locator("[data-menu-close-all]");
+    await expect(close).toHaveAttribute("title", "Close all windows");
+    await expect(menu.locator("[data-menu-plain]")).toHaveAttribute(
+      "title",
+      "Plain view"
+    );
+    const before = (await close.boundingBox())!.y;
+    await menu.getByRole("searchbox").fill("zzzzzz");
+    const message = menu.getByText("Nothing matches that search.");
+    await expect(message).toBeVisible();
+    expect((await close.boundingBox())!.y).toBe(before);
+    const places = (await menu.locator(".menu-places").boundingBox())!;
+    const box = (await message.boundingBox())!;
+    expect(box.x).toBeGreaterThan(places.x + places.width);
+    expect(box.y).toBeLessThan(places.y + 120);
+  });
+
+  test("a maximised window shows the restore glyph", async ({ page }) => {
+    await gotoReady(page, "/?view=desktop");
+    const about = page.locator("#window-welcome");
+    const button = about.getByRole("button", {
+      name: "Maximise About me",
+      exact: true,
+    });
+    const visible = (selector: string) =>
+      about.locator(`[data-maximise] ${selector}`).isVisible();
+    expect(await visible("[data-icon-maximise]")).toBe(true);
+    expect(await visible("[data-icon-restore]")).toBe(false);
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(button).toHaveAttribute("title", "Restore");
+    expect(await visible("[data-icon-maximise]")).toBe(false);
+    expect(await visible("[data-icon-restore]")).toBe(true);
+    await button.click();
+    await expect(button).toHaveAttribute("title", "Maximise");
+    expect(await visible("[data-icon-restore]")).toBe(false);
+  });
+
+  test("a post keeps its reading time on its own line", async ({ page }) => {
+    await gotoReady(page, "/blog/remark-smartypants?view=desktop");
+    const rail = page.locator(".post-rail");
+    const date = (await rail.locator("time").first().boundingBox())!;
+    const read = (await rail.locator(".read-time").boundingBox())!;
+    expect(read.y).toBeGreaterThanOrEqual(date.y + date.height - 1);
+    await expect(rail.locator(".read-time")).toContainText(/min read/i);
+  });
+
+  test("in plain view the blog index lines up with the nav and has no shortcut hint", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/blog?view=plain");
+    const lefts = await page.evaluate(() =>
+      [".plain-brand", ".window-info", ".page-title", ".search-wrapper"].map(
+        (selector) =>
+          Math.round(
+            globalThis.document.querySelector(selector)!.getBoundingClientRect()
+              .left
+          )
+      )
+    );
+    expect(new Set(lefts).size).toBe(1);
+    await expect(page.locator(".pf-key")).toHaveCount(0);
+  });
+
+  test("the blog search box uses the site's rounded font", async ({ page }) => {
+    await gotoReady(page, "/blog?view=desktop");
+    const input = page.locator("pagefind-searchbox input").first();
+    await expect(input).toBeVisible();
+    const style = await input.evaluate((item) => {
+      const computed = getComputedStyle(item);
+      return [computed.fontFamily, computed.borderTopLeftRadius];
+    });
+    expect(style[0]).not.toMatch(/mono/i);
+    expect(Number.parseFloat(style[1])).toBeGreaterThan(0);
+  });
+});
+
+test.describe("phone polish", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  });
+
+  test("the open Menu locks the page behind it and keeps the scroll position", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/blog?view=desktop");
+    await page.evaluate(() => globalThis.scrollTo(0, 400));
+    const start = await page.evaluate(() => globalThis.scrollY);
+    expect(start).toBeGreaterThan(100);
+    const { menu, menuButton } = shell(page);
+    await menuButton.tap();
+    await expect(menu).toBeVisible();
+    await expect(page.locator("html")).toHaveClass(/has-open-menu/);
+    const box = (await menu.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, 1500);
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => globalThis.scrollY)).toBe(start);
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(page.locator("html")).not.toHaveClass(/has-open-menu/);
+    expect(await page.evaluate(() => globalThis.scrollY)).toBe(start);
+  });
+
+  test("the Software title is never broken mid-word and targets are 44px", async ({
+    page,
+  }) => {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await gotoReady(page, "/?view=desktop");
+      const title = await page.locator(".software-title").boundingBox();
+      expect(title!.height).toBeLessThan(30);
+      const small = await page.evaluate(() =>
+        [
+          ...globalThis.document.querySelectorAll(
+            ".app-actions a, .window-personal li a, .os-panel .panel-button, .os-panel .panel-menu"
+          ),
+        ]
+          .filter((item) => item.getClientRects().length > 0)
+          .map((item) => {
+            const box = item.getBoundingClientRect();
+            return [item.className, box.width, box.height] as const;
+          })
+          .filter(([, w, h]) => w < 43.5 || h < 43.5)
+      );
+      expect(small).toEqual([]);
+    }
+  });
+
+  test("blog post titles are at least 44px tall", async ({ page }) => {
+    await gotoReady(page, "/blog?view=desktop");
+    const heights = await page
+      .locator(".post-title")
+      .evaluateAll((links) =>
+        links.map((link) => link.getBoundingClientRect().height)
+      );
+    expect(heights.length).toBeGreaterThan(0);
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(43.5);
+  });
+
+  test("Files names stay on one line with the full name in a tooltip", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await gotoReady(page, "/?view=desktop");
+    await openProgram(page, "Files");
+    const names = await page
+      .locator(".file-list li > a")
+      .evaluateAll((links) =>
+        links.map((link) => [
+          link.getBoundingClientRect().height < 30,
+          link.getAttribute("title") === link.textContent,
+        ])
+      );
+    expect(names.length).toBeGreaterThan(0);
+    for (const [oneLine, titled] of names) {
+      expect(oneLine).toBe(true);
+      expect(titled).toBe(true);
+    }
+  });
+
+  test("at 200% text on 320px the Menu labels and the search box are not clipped", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await gotoReady(page, "/?view=desktop");
+    await page.evaluate(() => {
+      globalThis.document.documentElement.style.fontSize = "200%";
+    });
+    const { menu, menuButton } = shell(page);
+    await menuButton.tap();
+    await expect(menu).toBeVisible();
+    const report = await page.evaluate(() => {
+      const input =
+        globalThis.document.querySelector<HTMLElement>("#menu-search-input")!;
+      const search = input.getBoundingClientRect();
+      const places = [
+        ...globalThis.document.querySelectorAll<HTMLElement>(".menu-place"),
+      ].map((item) => {
+        const box = item.getBoundingClientRect();
+        return {
+          below: box.top >= search.bottom - 0.5,
+          inside: box.right <= globalThis.innerWidth + 0.5,
+          labelFits: item.scrollWidth <= item.clientWidth + 1,
+        };
+      });
+      return { places, inputFits: search.right <= globalThis.innerWidth };
+    });
+    expect(report.inputFits).toBe(true);
+    for (const place of report.places) {
+      expect(place).toEqual({ below: true, inside: true, labelFits: true });
+    }
+  });
+});
+
+test.describe("landscape phone polish", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 844, height: 390 },
+  });
+
+  test("the Menu list gets most of the height", async ({ page }) => {
+    await gotoReady(page, "/?view=desktop");
+    const { menu, menuButton } = shell(page);
+    await menuButton.tap();
+    await expect(menu).toBeVisible();
+    const list = (await menu.locator(".menu-apps").boundingBox())!;
+    expect(list.height).toBeGreaterThanOrEqual(150);
+    const sheet = (await menu.boundingBox())!;
+    expect(sheet.y).toBeGreaterThanOrEqual(0);
+  });
 });

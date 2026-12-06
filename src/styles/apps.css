@@ -5,15 +5,23 @@
 .window-malak li a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 36px;
-  padding: 0 var(--s4);
+  padding: var(--s2) var(--s4);
   border: 1px solid var(--sage-btn);
   border-radius: var(--radius);
   background: var(--sage-btn);
   color: var(--icon-white);
-  font: 600 0.875rem / 1.2 var(--font-sans);
+  font: 600 0.875rem / 1.35 var(--font-sans);
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
+}
+
+.window-malak li a {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .app-button:hover,
@@ -40,8 +48,9 @@
 
 .software-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--s3);
+  gap: var(--s1) var(--s3);
   margin: 0 0 var(--s4);
   padding: var(--s2) var(--s4);
   border-bottom: 3px solid var(--sage);
@@ -51,6 +60,11 @@
 
 .software-bar p {
   margin: 0;
+  overflow-wrap: normal;
+}
+
+.software-bar svg {
+  flex: none;
 }
 
 .software-title {
@@ -163,6 +177,7 @@
 
 .setting-option input {
   margin: 0;
+  accent-color: var(--sage-btn);
 }
 
 .setting-option:has(input:checked) {

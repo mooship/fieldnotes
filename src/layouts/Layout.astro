@@ -203,7 +203,7 @@ const jsonLd = {
         </li>
       </ul>
     </nav>
-    <div class="os-desktop">
+    <div class="os-desktop" data-home={desktop ? "true" : undefined}>
       <nav class="desktop-icons no-print" aria-label="Desktop">
         {APPS.filter((app) => app.desktop).map((app) =>
           app.href ? (
@@ -211,6 +211,7 @@ const jsonLd = {
               href={app.href}
               class="desktop-icon"
               data-app={app.id}
+              data-category={app.category}
               data-window-target={app.window}
             >
               <Icon name={app.icon} size={48} />
@@ -221,6 +222,7 @@ const jsonLd = {
               type="button"
               class="desktop-icon is-program-launcher"
               data-app={app.id}
+              data-category={app.category}
               data-program={app.programWindow}
               hidden
             >
@@ -266,7 +268,7 @@ const jsonLd = {
         <input
           id="menu-search-input"
           type="search"
-          placeholder="Search apps and pages"
+          placeholder="Search"
           autocomplete="off"
           spellcheck="false"
         />
@@ -274,11 +276,11 @@ const jsonLd = {
       <div class="menu-body">
         <!-- biome-ignore lint/a11y/useSemanticElements: a fieldset would add a border and legend the layout does not want -->
         <div class="menu-places" role="group" aria-label="Session">
-          <button type="button" class="menu-place" data-menu-close-all>
+          <button type="button" class="menu-place" data-menu-close-all title="Close all windows">
             <Icon name="power" size={20} />
             <span>Close all windows</span>
           </button>
-          <button type="button" class="menu-place" data-menu-plain>
+          <button type="button" class="menu-place" data-menu-plain title="Plain view">
             <Icon name="page" size={20} />
             <span>Plain view</span>
           </button>
@@ -330,8 +332,8 @@ const jsonLd = {
             </li>
           ))}
         </ul>
+        <p class="menu-empty" role="status" data-menu-status></p>
       </div>
-      <p class="menu-empty" role="status" data-menu-status></p>
     </section>
     <section class="notif-popover no-print" id="notif-popover" aria-labelledby="notif-title" tabindex="-1" hidden>
       <h2 class="notif-title" id="notif-title">Updates</h2>

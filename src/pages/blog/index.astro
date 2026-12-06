@@ -31,7 +31,10 @@ const windowInfo = latest
   <div class="page">
     <h1 class="page-title">Writing</h1>
     <div class="search-wrapper">
-      <Search className="pagefind-ui" />
+      <Search
+        className="pagefind-ui"
+        searchboxOptions={{ "hide-shortcut": "true" }}
+      />
     </div>
     <a href="/blog/tags" class="nav-link tags-link">
       Browse by tag
@@ -90,10 +93,10 @@ const windowInfo = latest
 
   .search-wrapper :global(.pagefind-ui) {
     --pf-background: var(--paper);
-    --pf-border: var(--ink);
+    --pf-border: var(--rule);
     --pf-border-focus: var(--signal);
-    --pf-border-radius: 0;
-    --pf-font: var(--font-mono);
+    --pf-border-radius: var(--radius);
+    --pf-font: var(--font-sans);
     --pf-hover: var(--paper-deep);
     --pf-input-font-size: 16px;
     --pf-outline-focus: var(--signal);

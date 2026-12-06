@@ -132,7 +132,7 @@ body {
 
 .window-bar {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) 112px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(92px, 1fr);
   align-items: center;
   min-height: 40px;
   padding: 0 var(--s2);
@@ -181,6 +181,15 @@ body {
 .window-button:hover {
   background: color-mix(in srgb, var(--ink) 24%, var(--paper));
   color: var(--ink);
+}
+
+.window-button [data-icon-restore],
+.window-button[aria-pressed="true"] [data-icon-maximise] {
+  display: none;
+}
+
+.window-button[aria-pressed="true"] [data-icon-restore] {
+  display: grid;
 }
 
 .window-close {
@@ -379,6 +388,8 @@ body {
   flex: 1;
   gap: var(--s1);
   min-width: 0;
+  margin: calc(var(--s1) * -1);
+  padding: var(--s1);
   overflow: hidden;
 }
 
@@ -519,6 +530,8 @@ body {
 }
 
 .menu-apps {
+  grid-column: 3;
+  grid-row: 1;
   min-height: 0;
   margin: 0;
   padding: 0;
@@ -566,9 +579,12 @@ body {
 }
 
 .menu-empty {
+  grid-column: 3;
+  grid-row: 1;
   margin: 0;
+  padding: var(--s3) var(--s2);
   color: var(--panel-mute);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
 }
 
 .menu-empty:empty {
@@ -772,6 +788,10 @@ html[data-view="plain"] {
   padding-left: 0;
 }
 
+[data-view="plain"] .window-content .page {
+  margin-inline: 0;
+}
+
 [data-view="plain"] .site-footer {
   display: flex;
 }
@@ -839,7 +859,8 @@ body .astro-code span {
     --panel-height: 52px;
   }
 
-  html.has-fullscreen-window {
+  html.has-fullscreen-window,
+  html.has-open-menu {
     overflow: hidden;
   }
 
@@ -853,11 +874,16 @@ body .astro-code span {
   .desktop-icons {
     grid-auto-flow: row;
     grid-auto-columns: auto;
-    grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr));
     grid-template-rows: none;
-    gap: var(--s1);
+    gap: 2px;
     height: auto;
-    margin-bottom: var(--s4);
+    margin-bottom: var(--s3);
+  }
+
+  .os-desktop:not([data-home]) .desktop-icons,
+  .desktop-icon[data-category="feeds"] {
+    display: none;
   }
 
   .window-content .astro-code,
@@ -867,15 +893,16 @@ body .astro-code span {
   }
 
   .desktop-icon {
-    min-height: 64px;
-    padding: var(--s1);
-    font-size: 0.75rem;
+    min-height: 56px;
+    padding: 2px;
+    font-size: 0.6875rem;
+    line-height: 1.2;
     overflow-wrap: normal;
   }
 
   .desktop-icon svg {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
   }
 
   .intro-avatar {
@@ -928,7 +955,12 @@ body .astro-code span {
   }
 
   .panel-button {
+    flex: none;
     width: 44px;
+  }
+
+  .panel-menu {
+    flex: none;
   }
 
   .panel-tray {
@@ -952,8 +984,15 @@ body .astro-code span {
     overflow-y: auto;
   }
 
+  .menu-apps,
+  .menu-empty {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
   .menu-places {
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: flex-start;
     padding: 0 0 var(--s2);
     border-right: 0;
@@ -964,8 +1003,9 @@ body .astro-code span {
     grid-auto-flow: column;
     gap: var(--s2);
     width: auto;
-    height: 44px;
-    padding: 0 var(--s3);
+    height: auto;
+    min-height: 44px;
+    padding: var(--s1) var(--s3);
   }
 
   .menu-place span {
@@ -983,6 +1023,8 @@ body .astro-code span {
   .window-content .post-nav-link,
   .window-content .tag-title,
   .window-content .tags-link,
+  .app-actions a,
+  .window-personal li a,
   .site-footer a,
   [data-view="plain"] .plain-nav a {
     display: inline-flex;
@@ -992,6 +1034,11 @@ body .astro-code span {
 
   .window-content .post-nav-link {
     padding-block: var(--s2);
+  }
+
+  .app-actions a {
+    justify-content: center;
+    min-width: 44px;
   }
 
   .email-copy {
@@ -1038,13 +1085,64 @@ body .astro-code span {
 }
 
 @media (max-height: 500px) and (pointer: coarse) {
-  .menu-categories {
+  .desktop-icons {
+    display: none;
+  }
+
+  .os-menu {
+    gap: var(--s1);
+    padding: var(--s2);
+  }
+
+  .menu-body {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: var(--s2);
+    overflow: hidden;
+  }
+
+  .menu-places {
+    grid-column: 1;
+    grid-row: 1;
     flex-wrap: nowrap;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .menu-place {
+    width: 44px;
+    padding: 0;
+  }
+
+  .menu-place span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .menu-categories {
+    grid-column: 2;
+    grid-row: 1;
+    flex-wrap: nowrap;
+    padding-bottom: 0;
     overflow-x: auto;
   }
 
   .menu-category {
     flex: none;
+  }
+
+  .menu-apps,
+  .menu-empty {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .menu-apps {
+    overflow-y: auto;
   }
 }
 
@@ -1091,13 +1189,13 @@ body .astro-code span {
 }
 
 /* Measured in em of the panel's own text, so larger text drops the date and then the clock sooner and the panel never pushes the page sideways. */
-@container panel (max-width: 30em) {
+@container panel (max-width: 36em) {
   .clock-date {
     display: none;
   }
 }
 
-@container panel (max-width: 16em) {
+@container panel (max-width: 29.75em) {
   .panel-clock {
     display: none;
   }

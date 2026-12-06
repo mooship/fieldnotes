@@ -5,27 +5,29 @@ import DesktopWindow from "./DesktopWindow.astro";
 
 <DesktopWindow id="digsite" title="Dig Site" position="digsite" program module="digsite" hidden>
   <div class="dig" data-digsite>
-    <fieldset class="setting-group dig-sizes">
-      <legend>Size</legend>
-      <div class="setting-options">
-        {SIZES.map((size) => (
-          <label class="setting-option" data-dig-size-option={size.id}>
-            <input type="radio" name="dig-size" value={size.id} checked={size.id === "small"} />
-            <span>{size.name}</span>
-            <span class="dig-size-note">{size.cols} by {size.rows}</span>
-          </label>
-        ))}
+    <div class="dig-toolbar">
+      <fieldset class="setting-group dig-sizes">
+        <legend>Size</legend>
+        <div class="setting-options">
+          {SIZES.map((size) => (
+            <label class="setting-option" data-dig-size-option={size.id}>
+              <input type="radio" name="dig-size" value={size.id} checked={size.id === "small"} />
+              <span>{size.name}</span>
+              <span class="dig-size-note">{size.cols} by {size.rows}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div class="dig-bar">
+        <div class="dig-actions">
+          <button type="button" class="app-button" data-dig-new>New dig</button>
+          <button type="button" class="app-button" data-dig-flag-mode aria-pressed="false">Flag mode</button>
+        </div>
+        <p class="dig-stats">
+          <span class="dig-stat">Rocks left <strong data-dig-left>0</strong></span>
+          <span class="dig-stat">Time <strong data-dig-time>0:00</strong></span>
+        </p>
       </div>
-    </fieldset>
-    <div class="dig-bar">
-      <div class="dig-actions">
-        <button type="button" class="app-button" data-dig-new>New dig</button>
-        <button type="button" class="app-button" data-dig-flag-mode aria-pressed="false">Flag mode</button>
-      </div>
-      <p class="dig-stats">
-        <span class="dig-stat">Rocks left <strong data-dig-left>0</strong></span>
-        <span class="dig-stat">Time <strong data-dig-time>0:00</strong></span>
-      </p>
     </div>
     <div class="dig-field" data-dig-field>
       {/* biome-ignore lint/a11y/useSemanticElements: a table would not allow the roving focus and the live tile states of a game board */}

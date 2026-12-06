@@ -46,7 +46,7 @@ function initialiseIdleDog() {
     element.className = "sleeping-dog no-print";
     element.setAttribute("aria-hidden", "true");
     element.innerHTML = DOG;
-    element.style.left = `${Math.round(rect.left + rect.width / 2 - 14)}px`;
+    element.style.left = `${Math.round(rect.left + rect.width / 2)}px`;
     document.body.append(element);
     dog = element;
     requestAnimationFrame(() => element.classList.add("is-visible"));

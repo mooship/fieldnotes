@@ -53,6 +53,14 @@ const slug = getPostSlug(post.id);
     line-height: 1.2;
   }
 
+  @media (max-width: 760px), (pointer: coarse) {
+    .post-title {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
   .post-desc {
     margin: var(--s2) 0 0 0;
     font-size: 0.9375rem;
