@@ -15,6 +15,7 @@ import {
   saveChoice,
   TEXT_SIZES,
 } from "./settings";
+import { resolveView } from "./view";
 
 const PAPER = "#f6f2ea";
 const PANEL = "#2a2622";
@@ -329,22 +330,30 @@ describe("early appearance script", () => {
     expect(root.dataset.accent).toBeUndefined();
   });
 
-  it("sets the view the way desktop.ts will, before first paint", () => {
-    run();
-    expect(root.dataset.view).toBe("desktop");
-    localStorage.setItem("timothybrits-view", "plain");
-    run();
-    expect(root.dataset.view).toBe("plain");
-    localStorage.setItem("timothybrits-view", "desktop");
-    run();
-    expect(root.dataset.view).toBe("desktop");
+  it("settles the view exactly as resolveView does, for every input", () => {
+    const queries = [null, "", "plain", "desktop", "Plain", "foo"];
+    const stores = [null, "plain", "desktop", "garbage"];
+    for (const query of queries) {
+      for (const stored of stores) {
+        localStorage.clear();
+        if (stored !== null) {
+          localStorage.setItem("timothybrits-view", stored);
+        }
+        window.history.pushState(
+          {},
+          "",
+          query === null ? "/" : `/?view=${query}`
+        );
+        run();
+        expect(root.dataset.view, `view=${query} stored=${stored}`).toBe(
+          resolveView(query, stored)
+        );
+      }
+    }
+    window.history.pushState({}, "", "/");
   });
 
-  it("lets the view query win, and still reads it with storage blocked", () => {
-    localStorage.setItem("timothybrits-view", "plain");
-    window.history.pushState({}, "", "/?view=desktop");
-    run();
-    expect(root.dataset.view).toBe("desktop");
+  it("still follows the query when storage cannot be read or written", () => {
     vi.stubGlobal("localStorage", blockedStorage);
     window.history.pushState({}, "", "/?view=plain");
     run();
@@ -352,5 +361,19 @@ describe("early appearance script", () => {
     window.history.pushState({}, "", "/");
     run();
     expect(root.dataset.view).toBe("desktop");
+  });
+
+  it("reads a stored plain view even when writing fails", () => {
+    const store = new Map([["timothybrits-view", "plain"]]);
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: () => {
+        throw new Error("quota");
+      },
+      removeItem: () => undefined,
+      clear: () => undefined,
+    });
+    run();
+    expect(root.dataset.view).toBe("plain");
   });
 });

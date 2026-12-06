@@ -12,6 +12,10 @@ async function gotoReady(page: Page, path: string) {
   await page.goto(path);
   const expectedView = path.includes("view=plain") ? "plain" : "desktop";
   await expect(page.locator("html")).toHaveAttribute("data-view", expectedView);
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-desktop-ready",
+    "true"
+  );
   await page.evaluate(() => globalThis.document.fonts.ready);
 }
 
