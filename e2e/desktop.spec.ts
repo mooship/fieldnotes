@@ -500,7 +500,7 @@ test("Menu categories filter the app list", async ({ page }) => {
 
   await all.click();
   await menu.getByRole("searchbox").fill("");
-  await expect(names).toHaveCount(15);
+  await expect(names).toHaveCount(14);
 });
 
 test("an app in the Menu opens its window in place and closes the Menu", async ({
@@ -704,11 +704,11 @@ test("phone desktop icons form a four column grid", async ({ page }) => {
     .evaluateAll((icons) =>
       icons.map((icon) => Math.round(icon.getBoundingClientRect().left))
     );
-  expect(lefts).toHaveLength(15);
+  expect(lefts).toHaveLength(14);
   expect(new Set(lefts).size).toBe(4);
   expect(lefts.slice(0, 4)).toEqual(lefts.slice(4, 8));
   expect(lefts.slice(8, 12)).toEqual(lefts.slice(0, 4));
-  expect(lefts.slice(12)).toEqual(lefts.slice(0, 3));
+  expect(lefts.slice(12)).toEqual(lefts.slice(0, 2));
 });
 
 test("on a phone the Menu is a full-width sheet with 44px targets", async ({
@@ -1169,14 +1169,8 @@ test("Files sorts the posts", async ({ page }) => {
   expect(names).toEqual([...names].sort());
 });
 
-test("Invaders starts and Music plays and stops", async ({ page }) => {
+test("Music plays and stops", async ({ page }) => {
   await gotoReady(page, "/?view=desktop");
-  await openProgram(page, "Invaders");
-  const game = windowByTitle(page, "Invaders");
-  await game.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(game.locator("[data-game-text]")).not.toBeEmpty();
-  await game.getByRole("button", { name: "Pause", exact: true }).click();
-  await expect(game.getByRole("status")).toContainText("Paused");
   await openProgram(page, "Music");
   const music = windowByTitle(page, "Music");
   await music.getByRole("button", { name: "Standby" }).click();
@@ -1201,7 +1195,6 @@ test("closing a program opened from the Menu returns focus to its desktop icon",
 test("programs are hidden in plain view and on print", async ({ page }) => {
   await gotoReady(page, "/?view=plain");
   await expect(page.locator("#window-terminal")).toBeHidden();
-  await expect(page.locator("#window-invaders")).toBeHidden();
   await gotoReady(page, "/?view=desktop");
   await page.emulateMedia({ media: "print" });
   await expect(page.locator("#window-music")).toBeHidden();
@@ -1261,16 +1254,16 @@ test("a focused control is never hidden behind the panel", async ({ page }) => {
   }
 });
 
-test("the four programs open at distinct positions", async ({ page }) => {
+test("the programs open at distinct positions", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await gotoReady(page, "/?view=desktop");
   const positions = new Set<string>();
-  for (const name of ["Terminal", "Files", "Invaders", "Music"]) {
+  for (const name of ["Terminal", "Files", "Music"]) {
     await openProgram(page, name);
     const box = await windowByTitle(page, name).boundingBox();
     positions.add(`${Math.round(box!.x)},${Math.round(box!.y)}`);
   }
-  expect(positions.size).toBe(4);
+  expect(positions.size).toBe(3);
 });
 
 test.describe("touch devices", () => {
@@ -1349,7 +1342,7 @@ test.describe("touch devices", () => {
     await page.evaluate(() => globalThis.scrollTo(0, 140));
     const before = await page.evaluate(() => globalThis.scrollY);
     expect(before).toBeGreaterThan(0);
-    for (const name of ["Terminal", "Files", "Invaders", "Music"]) {
+    for (const name of ["Terminal", "Files", "Music"]) {
       await openProgram(page, name);
       await windowByTitle(page, name)
         .getByRole("button", { name: `Close ${name}` })
@@ -1395,7 +1388,7 @@ test.describe("touch devices", () => {
           return label.scrollWidth <= icon.clientWidth;
         })
       );
-    expect(labels).toHaveLength(15);
+    expect(labels).toHaveLength(14);
     expect(labels.every(Boolean)).toBe(true);
   });
 
@@ -1434,35 +1427,15 @@ test.describe("touch devices", () => {
     }
   });
 
-  test("quick taps on the game controls are all kept", async ({ page }) => {
-    await gotoReady(page, "/?view=desktop");
-    await openProgram(page, "Invaders");
-    const board = page.locator("[data-game-text]");
-    const column = async () =>
-      (await board.textContent())!.split("\n").at(-1)!.indexOf("^");
-    await expect.poll(column).toBeGreaterThanOrEqual(0);
-    const start = await column();
-    await page.evaluate(() => {
-      const left = globalThis.document.querySelector<HTMLButtonElement>(
-        '[data-game-action="left"]'
-      )!;
-      left.click();
-      left.click();
-      left.click();
-    });
-    await page.getByRole("button", { name: "Start", exact: true }).click();
-    await expect.poll(column).toBe(start - 3);
-  });
-
   test("program buttons ignore double tap zoom", async ({ page }) => {
     await gotoReady(page, "/?view=desktop");
-    for (const name of ["Terminal", "Files", "Invaders", "Music"]) {
+    for (const name of ["Terminal", "Files", "Music"]) {
       await openProgram(page, name);
     }
     const touchActions = await page.evaluate(() =>
       [
         ...globalThis.document.querySelectorAll(
-          ".term-tap button, .file-toolbar button, .game-controls button, .track-list button, .music-stop"
+          ".term-tap button, .file-toolbar button, .track-list button, .music-stop"
         ),
       ].map((item) => globalThis.getComputedStyle(item).touchAction)
     );
@@ -1482,7 +1455,7 @@ test.describe("landscape phones", () => {
     page,
   }) => {
     await gotoReady(page, "/?view=desktop");
-    for (const name of ["Terminal", "Invaders", "Music"]) {
+    for (const name of ["Terminal", "Music"]) {
       await openProgram(page, name);
     }
     const measured = await page.evaluate(() => {
@@ -1504,7 +1477,7 @@ test.describe("landscape phones", () => {
         .querySelector("#window-terminal .window-bar")!
         .getBoundingClientRect();
       const small = visible(
-        ".is-program .window-button, .term-tap button, .game-controls button, .track-list button, .music-stop"
+        ".is-program .window-button, .term-tap button, .track-list button, .music-stop"
       )
         .map((item) => item.getBoundingClientRect())
         .filter((box) => box.height < 44 || box.width < 44).length;
@@ -1640,7 +1613,7 @@ for (const width of PHONE_WIDTHS) {
         await page.setViewportSize({ width, height: 800 });
         await gotoReady(page, `${path}?view=${view}`);
         if (view === "desktop") {
-          for (const name of ["Terminal", "Files", "Invaders", "Music"]) {
+          for (const name of ["Terminal", "Files", "Music"]) {
             await openProgram(page, name);
           }
         }
@@ -1690,7 +1663,7 @@ test("the Terminal is on the desktop and in the panel, not only in the Menu", as
 }) => {
   await gotoReady(page, "/?view=desktop");
   const { icons, panel } = shell(page);
-  for (const name of ["Terminal", "Files", "Invaders", "Music"]) {
+  for (const name of ["Terminal", "Files", "Music"]) {
     await expect(
       icons.getByRole("button", { name, exact: true })
     ).toBeVisible();

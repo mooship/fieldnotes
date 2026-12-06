@@ -16,7 +16,7 @@ import {
 import { lineText } from "./terminal-output";
 
 const ctx: TerminalContext = {
-  windows: ["terminal", "invaders"],
+  windows: ["terminal", "music"],
   pages: [
     { name: "now", path: "/now", description: "what I am up to" },
     { name: "work", path: "/work", description: "the condensed cv" },
@@ -60,9 +60,9 @@ describe("buildFs", () => {
       type: "navigate",
       path: "/now",
     });
-    expect(findFile(root, "invaders")?.target).toEqual({
+    expect(findFile(root, "music")?.target).toEqual({
       type: "open-window",
-      id: "invaders",
+      id: "music",
     });
     expect(findFile(root, "rss.xml")?.target).toEqual({
       type: "open-url",

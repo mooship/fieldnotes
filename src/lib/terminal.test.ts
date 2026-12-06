@@ -10,7 +10,7 @@ import { COMMANDS } from "./terminal-commands";
 import { lineText, spokenText } from "./terminal-output";
 
 const ctx: TerminalContext = {
-  windows: ["terminal", "files", "invaders"],
+  windows: ["terminal", "files", "music"],
   pages: [
     { name: "now", path: "/now", description: "what I am up to" },
     { name: "work", path: "/work", description: "the condensed cv" },
@@ -263,9 +263,9 @@ describe("cat and open", () => {
       type: "open-window",
       id: "files",
     });
-    expect(run("open programs/invaders").action).toEqual({
+    expect(run("open programs/music").action).toEqual({
       type: "open-window",
-      id: "invaders",
+      id: "music",
     });
     expect(run("cat rss.xml").action).toEqual({
       type: "open-url",

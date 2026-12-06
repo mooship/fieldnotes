@@ -90,26 +90,6 @@ const quickCommands = ["help", "ls", "neofetch", "whoami", "rain", "clear"];
   </ul>
   <p class="visually-hidden" role="status" data-files-status></p>
 </DesktopWindow>
-<DesktopWindow id="invaders" title="Invaders" position="invaders" program hidden>
-  <div class="game" data-game>
-    {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the game board takes keyboard input, so it must be focusable */}
-    <div class="game-field" data-game-board role="application" tabindex="0" aria-label="Game board. Arrow keys move, space fires, P pauses.">
-      <pre class="game-board" data-game-text aria-hidden="true">&nbsp;</pre>
-    </div>
-    <p class="game-status" role="status" data-game-status>Press Start. Arrow keys move, space fires.</p>
-    {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add its own border and legend styling to the controls */}
-    <div class="game-controls game-controls-main" role="group" aria-label="Game">
-      <button type="button" data-game-action="start">Start</button>
-      <button type="button" data-game-action="pause">Pause</button>
-    </div>
-    {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add its own border and legend styling to the controls */}
-    <div class="game-controls game-controls-move" role="group" aria-label="Move and fire">
-      <button type="button" data-game-action="left">Left</button>
-      <button type="button" class="game-fire" data-game-action="fire">Fire</button>
-      <button type="button" data-game-action="right">Right</button>
-    </div>
-  </div>
-</DesktopWindow>
 <DesktopWindow id="music" title="Music" position="music" program hidden>
   <div class="music" data-music>
     <ul class="track-list">

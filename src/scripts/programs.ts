@@ -1,12 +1,5 @@
 import { navigate } from "astro:transitions/client";
 import { type FileEntry, type SortKey, sortFiles } from "../lib/explorer";
-import {
-  type GameInput,
-  type GameState,
-  newGame,
-  renderGame,
-  step,
-} from "../lib/invaders";
 import { TRACKS, trackDuration, trackTones } from "../lib/music";
 import { type GainLike, scheduleTones } from "../lib/sound";
 import {
@@ -35,8 +28,6 @@ import { audioContext } from "./audio";
 const lifecycle: { controller: AbortController | undefined } = {
   controller: undefined,
 };
-
-const MAX_QUEUED_INPUTS = 3;
 
 const terminalSession: TerminalSession = { cwd: "~", history: [] };
 
@@ -362,105 +353,6 @@ function initialiseExplorer(signal: AbortSignal) {
   }
 }
 
-function initialiseGame(signal: AbortSignal) {
-  const root = document.querySelector<HTMLElement>("[data-game]");
-  const field = root?.querySelector<HTMLElement>("[data-game-board]");
-  const board = root?.querySelector<HTMLElement>("[data-game-text]");
-  const status = root?.querySelector<HTMLElement>("[data-game-status]");
-  const win = root?.closest<HTMLElement>("[data-window]");
-  if (!root || !field || !board || !status || !win) {
-    return;
-  }
-  let game: GameState = newGame();
-  const queued: GameInput[] = [];
-  const queue = (input: GameInput) => {
-    if (queued.length < MAX_QUEUED_INPUTS) {
-      queued.push(input);
-    }
-  };
-  let timer: ReturnType<typeof setInterval> | undefined;
-
-  const draw = () => {
-    board.textContent = renderGame(game).join("\n");
-  };
-  const announce = () => {
-    const note =
-      game.status === "won"
-        ? " You won."
-        : game.status === "lost"
-          ? " Game over."
-          : "";
-    status.textContent = `Score ${game.score}.${note}`;
-  };
-  const pause = () => {
-    clearInterval(timer);
-    timer = undefined;
-  };
-  const start = () => {
-    pause();
-    if (game.status !== "playing") {
-      game = newGame();
-    }
-    draw();
-    announce();
-    timer = setInterval(() => {
-      if (win.hidden) {
-        pause();
-        return;
-      }
-      const before = `${game.score}${game.status}`;
-      game = step(game, queued.shift() ?? "none");
-      draw();
-      if (`${game.score}${game.status}` !== before) {
-        announce();
-      }
-      if (game.status !== "playing") {
-        pause();
-      }
-    }, 280);
-  };
-
-  for (const button of root.querySelectorAll<HTMLButtonElement>(
-    "[data-game-action]"
-  )) {
-    button.addEventListener(
-      "click",
-      () => {
-        const action = button.dataset.gameAction;
-        if (action === "start") {
-          start();
-        } else if (action === "pause") {
-          pause();
-          status.textContent = "Paused.";
-        } else {
-          queue(action as GameInput);
-        }
-      },
-      { signal }
-    );
-  }
-  field.addEventListener(
-    "keydown",
-    (event) => {
-      const keys: Record<string, GameInput> = {
-        ArrowLeft: "left",
-        ArrowRight: "right",
-        " ": "fire",
-      };
-      if (keys[event.key]) {
-        queue(keys[event.key]);
-        event.preventDefault();
-      } else if (event.key.toLowerCase() === "p") {
-        pause();
-        status.textContent = "Paused.";
-      }
-    },
-    { signal }
-  );
-  draw();
-  signal.addEventListener("abort", pause);
-}
-
 function initialiseMusic(signal: AbortSignal) {
   const root = document.querySelector<HTMLElement>("[data-music]");
   const status = root?.querySelector<HTMLElement>("[data-music-status]");
@@ -550,7 +442,6 @@ export function initialisePrograms() {
   lifecycle.controller = controller;
   initialiseTerminal(controller.signal);
   initialiseExplorer(controller.signal);
-  initialiseGame(controller.signal);
   initialiseMusic(controller.signal);
 }
 

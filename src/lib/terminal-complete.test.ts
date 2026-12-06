@@ -3,7 +3,7 @@ import { complete, optionsLine } from "./terminal-complete";
 import { buildFs, type TerminalContext } from "./terminal-fs";
 
 const ctx: TerminalContext = {
-  windows: ["terminal", "invaders"],
+  windows: ["terminal", "music"],
   pages: [{ name: "now", path: "/now", description: "what I am up to" }],
   posts: [
     { slug: "hello-world", title: "Hello", date: "1 Jan", description: "a" },
@@ -60,7 +60,7 @@ describe("complete arguments", () => {
   });
 
   it("finds a bare name in any folder for open, cat and head", () => {
-    expect(complete("open inv", "~", root).value).toBe("open invaders");
+    expect(complete("open mus", "~", root).value).toBe("open music");
     expect(complete("head turn", "~/pages", root).value).toBe(
       "head turning-28.md"
     );

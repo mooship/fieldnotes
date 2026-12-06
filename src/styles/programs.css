@@ -224,46 +224,12 @@
   overflow-y: auto;
 }
 
-.game,
 .music {
   display: grid;
   gap: var(--s3);
 }
 
-.game-controls {
-  display: grid;
-  gap: var(--s2);
-}
-
-/* A landscape phone is too short for the board with the controls under it, so they sit beside it. */
-@media (max-height: 500px) and (pointer: coarse) {
-  .game {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    align-items: start;
-    column-gap: var(--s4);
-  }
-
-  .game-field {
-    grid-column: 1;
-    grid-row: 1 / span 3;
-  }
-
-  .game-status,
-  .game-controls {
-    grid-column: 2;
-  }
-}
-
-.game-controls-main {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.game-controls-move {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .file-toolbar button,
-.game-controls button,
 .track-list button,
 .music-stop {
   min-height: 44px;
@@ -278,16 +244,13 @@
 }
 
 .file-toolbar button:hover,
-.game-controls button:hover,
 .track-list button:hover,
 .music-stop:hover {
   background: var(--paper-deep);
 }
 
 .file-toolbar button[aria-pressed="true"],
-.track-list button[aria-pressed="true"],
-.game-controls .game-fire,
-.game-controls [data-game-action="start"] {
+.track-list button[aria-pressed="true"] {
   border-color: var(--sage-btn);
   background: var(--sage-btn);
   color: var(--icon-white);
@@ -313,23 +276,6 @@
   color: var(--ink-soft);
 }
 
-.game-board {
-  margin: 0;
-  padding: var(--s3);
-  border-radius: var(--radius);
-  background: var(--icon-dark);
-  color: var(--panel-ink);
-  font: 400 1rem / 1.1 var(--font-mono);
-  letter-spacing: 0.3em;
-  text-align: center;
-}
-
-.game-field:focus-visible {
-  outline: 3px solid var(--signal);
-  outline-offset: 2px;
-}
-
-.game-status,
 .music-status {
   margin: 0;
   font-size: 0.875rem;
@@ -351,7 +297,6 @@
 }
 
 [data-view="plain"] .term,
-[data-view="plain"] .game,
 [data-view="plain"] .music {
   display: none;
 }

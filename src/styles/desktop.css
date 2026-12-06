@@ -629,11 +629,6 @@ body button {
   left: max(var(--s4), calc(50% - 296px));
 }
 
-.os-window.window-invaders {
-  top: calc(var(--s12) + var(--s12));
-  left: max(var(--s4), calc(50% - 272px));
-}
-
 .os-window.window-music {
   top: calc(var(--s12) + var(--s12) + var(--s6));
   left: max(var(--s4), calc(50% - 248px));

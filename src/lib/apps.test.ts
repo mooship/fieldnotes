@@ -32,8 +32,8 @@ describe("filterApps", () => {
     expect(filterApps(APPS, "TERMINAL").map((app) => app.id)).toEqual([
       "terminal",
     ]);
-    expect(filterApps(APPS, "tea break").map((app) => app.id)).toEqual([
-      "invaders",
+    expect(filterApps(APPS, "quiet synth").map((app) => app.id)).toEqual([
+      "music",
     ]);
   });
 
@@ -42,8 +42,8 @@ describe("filterApps", () => {
   });
 
   it("limits the result to one category", () => {
-    const games = filterApps(APPS, "", "games");
-    expect(games.map((app) => app.id)).toEqual(["invaders"]);
-    expect(filterApps(APPS, "terminal", "games")).toEqual([]);
+    const media = filterApps(APPS, "", "media");
+    expect(media.map((app) => app.id)).toEqual(["music"]);
+    expect(filterApps(APPS, "terminal", "media")).toEqual([]);
   });
 });
