@@ -7,7 +7,7 @@
         "http://localhost/blog/",
         "http://localhost/work/"
       ],
-      "numberOfRuns": 3,
+      "numberOfRuns": 5,
       "settings": {
         "chromeFlags": "--no-sandbox --disable-gpu --headless=new"
       }
@@ -21,7 +21,7 @@
         "categories:performance": [
           "error",
           {
-            "minScore": 0.75
+            "minScore": 1
           }
         ],
         "categories:accessibility": [
@@ -40,6 +40,12 @@
           "error",
           {
             "minScore": 1
+          }
+        ],
+        "cumulative-layout-shift": [
+          "error",
+          {
+            "maxNumericValue": 0.02
           }
         ]
       }

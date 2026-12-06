@@ -53,6 +53,10 @@ function chordTarget(model: Board) {
 async function gotoReady(page: Page, path = "/?view=desktop") {
   await page.goto(path);
   await expect(page.locator("html")).toHaveAttribute("data-view", "desktop");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-desktop-ready",
+    "true"
+  );
   await page.evaluate(() => globalThis.document.fonts.ready);
 }
 
