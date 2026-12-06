@@ -3,7 +3,6 @@ import { expect, type Page, test } from "@playwright/test";
 
 const HOME_WINDOWS = [
   { id: "window-welcome", title: "About me", icon: "Hello" },
-  { id: "window-writing", title: "Writing", icon: undefined },
   { id: "window-projects", title: "Projects", icon: "Projects" },
   { id: "window-personal", title: "Personal", icon: "Personal" },
 ] as const;
@@ -109,7 +108,7 @@ test("closing a reader window empties the window list and falls back to the firs
   ).toBeFocused();
 });
 
-test("desktop puts About me on top above two columns, keeps icons clear and the footer above the panel", async ({
+test("desktop puts About me on top above Projects and Personal, keeps icons clear and the footer above the panel", async ({
   page,
 }) => {
   await gotoReady(page, "/?view=desktop");
@@ -144,10 +143,9 @@ test("desktop puts About me on top above two columns, keeps icons clear and the 
             aboutOnTop: windows
               .slice(1)
               .every((item) => item.top >= windows[0].bottom + 8),
-            writingBesideProjects: windows[1].right <= windows[2].left,
-            personalBelowWriting:
-              windows[3].top >= windows[1].bottom + 8 &&
-              windows[3].left === windows[1].left,
+            projectsBesidePersonal:
+              windows[1].right <= windows[2].left &&
+              Math.abs(windows[1].top - windows[2].top) <= 1,
             targetsAtLeast28px: controls.every(
               (item) => item.width >= 28 && item.height >= 28
             ),
@@ -161,8 +159,7 @@ test("desktop puts About me on top above two columns, keeps icons clear and the 
       iconsLeftOfWorkspace: true,
       windowsInsideWorkspace: true,
       aboutOnTop: true,
-      writingBesideProjects: true,
-      personalBelowWriting: true,
+      projectsBesidePersonal: true,
       targetsAtLeast28px: true,
     });
 
@@ -331,27 +328,27 @@ test("a window can be minimised and restored from the window list", async ({
 }) => {
   await gotoReady(page, "/?view=desktop");
   const { windowList } = shell(page);
-  const writing = page.locator("#window-writing");
+  const projects = page.locator("#window-projects");
   const listButton = windowList.getByRole("button", {
-    name: "Writing",
+    name: "Projects",
     exact: true,
   });
 
   await page
-    .getByRole("button", { name: "Minimise Writing", exact: true })
+    .getByRole("button", { name: "Minimise Projects", exact: true })
     .click();
-  await expect(writing).toBeHidden();
+  await expect(projects).toBeHidden();
   await expect(listButton).toBeVisible();
   await expect(listButton).toHaveAttribute("aria-pressed", "false");
   await expect(listButton).toBeFocused();
 
   await listButton.click();
-  await expect(writing).toBeVisible();
-  await expect(writing).toBeFocused();
+  await expect(projects).toBeVisible();
+  await expect(projects).toBeFocused();
   await expect(listButton).toHaveAttribute("aria-pressed", "true");
 
   await listButton.click();
-  await expect(writing).toBeHidden();
+  await expect(projects).toBeHidden();
   await expect(listButton).toBeVisible();
 });
 
@@ -413,7 +410,7 @@ test("the Menu opens, filters, moves with the arrow keys and closes with Escape"
   await search.press("ArrowDown");
   await expect(menu.getByRole("link", { name: /^Hello/ })).toBeFocused();
   await page.keyboard.press("ArrowDown");
-  await expect(menu.getByRole("link", { name: /^Writing/ })).toBeFocused();
+  await expect(menu.getByRole("link", { name: /^Projects/ })).toBeFocused();
   await page.keyboard.press("ArrowUp");
   await expect(menu.getByRole("link", { name: /^Hello/ })).toBeFocused();
   await page.keyboard.press("ArrowUp");
@@ -488,12 +485,22 @@ test("Menu categories filter the app list", async ({ page }) => {
     "Uses",
   ]);
 
+  const feeds = categories.getByRole("button", { name: "Feeds", exact: true });
+  await feeds.click();
+  await expect(feeds).toHaveAttribute("aria-pressed", "true");
+  await expect(names).toHaveText(["RSS", "Atom", "JSON feed"]);
+  await expect(
+    categories.getByRole("button").filter({ hasText: /^(Feeds|System)$/ })
+  ).toHaveText(["Feeds", "System"]);
+
   await menu.getByRole("searchbox").fill("uses");
+  await expect(names).toHaveCount(0);
+  await pages.click();
   await expect(names).toHaveText(["Uses"]);
 
   await all.click();
   await menu.getByRole("searchbox").fill("");
-  await expect(names).toHaveCount(12);
+  await expect(names).toHaveCount(15);
 });
 
 test("an app in the Menu opens its window in place and closes the Menu", async ({
@@ -569,7 +576,7 @@ test("plain view persists through navigation, stacks sections without chrome and
     page.getByRole("heading", { name: "Timothy Brits", exact: true })
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Writing", exact: true })
+    page.getByRole("heading", { name: "Open source", exact: true })
   ).toBeVisible();
   await expect
     .poll(() =>
@@ -697,9 +704,10 @@ test("phone desktop icons form a four column grid", async ({ page }) => {
     .evaluateAll((links) =>
       links.map((link) => Math.round(link.getBoundingClientRect().left))
     );
-  expect(lefts).toHaveLength(8);
+  expect(lefts).toHaveLength(11);
   expect(new Set(lefts).size).toBe(4);
-  expect(lefts.slice(0, 4)).toEqual(lefts.slice(4));
+  expect(lefts.slice(0, 4)).toEqual(lefts.slice(4, 8));
+  expect(lefts.slice(8)).toEqual(lefts.slice(0, 3));
 });
 
 test("on a phone the Menu is a full-width sheet with 44px targets", async ({
@@ -942,7 +950,7 @@ test("no JavaScript leaves a usable conventional document", async ({
     page.getByRole("heading", { name: "Timothy Brits", exact: true })
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Writing", exact: true })
+    page.getByRole("heading", { name: "Open source", exact: true })
   ).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Main", exact: true })
@@ -1260,4 +1268,132 @@ test("the four programs open at distinct positions", async ({ page }) => {
     positions.add(`${Math.round(box!.x)},${Math.round(box!.y)}`);
   }
   expect(positions.size).toBe(4);
+});
+
+test.describe("touch devices", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  });
+
+  test("the Menu and the Terminal do not force the on-screen keyboard up", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/?view=desktop");
+    const { menu, menuButton } = shell(page);
+    await menuButton.click();
+    await expect(menu).toBeVisible();
+    await expect(
+      menu.getByRole("searchbox", { name: "Search apps and pages" })
+    ).not.toBeFocused();
+    await expect(menu.locator(".menu-app:not([hidden])").first()).toBeFocused();
+    await menuButton.click();
+    await expect(menu).toBeHidden();
+
+    await openProgram(page, "Terminal");
+    await expect(
+      page.getByRole("textbox", { name: "Command" })
+    ).not.toBeFocused();
+  });
+
+  test("a program window keeps its title bar put while its content scrolls", async ({
+    page,
+  }) => {
+    await gotoReady(page, "/?view=desktop");
+    await openProgram(page, "Files");
+    const measure = () =>
+      page.evaluate(() => {
+        const { document } = globalThis;
+        const files = document.querySelector("#window-files")!;
+        const bar = files.querySelector(".window-bar")!.getBoundingClientRect();
+        const content = files.querySelector(".window-content")!;
+        return {
+          bar: { top: bar.top, bottom: bar.bottom, left: bar.left },
+          page: document.scrollingElement!.scrollTop,
+          scrolled: content.scrollTop,
+          scrollable: content.scrollHeight > content.clientHeight,
+        };
+      });
+    const before = await measure();
+    expect(before.scrollable).toBe(true);
+    await page
+      .locator("#window-files .window-content")
+      .evaluate((item) => item.scrollTo(0, item.scrollHeight));
+    await expect
+      .poll(async () => (await measure()).scrolled)
+      .toBeGreaterThan(0);
+    const after = await measure();
+    expect(after.bar).toEqual(before.bar);
+    expect(after.page).toBe(before.page);
+    await expect(
+      windowByTitle(page, "Files").getByRole("button", { name: "Close Files" })
+    ).toBeInViewport();
+  });
+});
+
+const PHONE_WIDTHS = [320, 360, 390, 414];
+const PHONE_PATHS = [
+  "/",
+  "/blog",
+  "/blog/remark-smartypants",
+  "/now",
+  "/work",
+  "/uses",
+  "/colophon",
+  "/nope",
+];
+
+for (const width of PHONE_WIDTHS) {
+  for (const view of ["desktop", "plain"]) {
+    for (const path of PHONE_PATHS) {
+      test(`nothing overflows ${width}px wide on ${path} in ${view} view`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await gotoReady(page, `${path}?view=${view}`);
+        if (view === "desktop") {
+          for (const name of ["Terminal", "Files", "Invaders", "Music"]) {
+            await openProgram(page, name);
+          }
+        }
+        const overflow = await page.evaluate(() => {
+          const { document, innerWidth } = globalThis;
+          const offenders = [...document.body.querySelectorAll("*")]
+            .filter((item) => !item.closest("pre, .astro-code, #os-menu"))
+            .filter((item) => {
+              const box = item.getBoundingClientRect();
+              return (
+                box.width > 1 &&
+                box.height > 1 &&
+                (box.right > innerWidth + 0.5 || box.left < -0.5)
+              );
+            })
+            .map(
+              (item) =>
+                `${item.tagName.toLowerCase()}.${String(item.className)}`
+            );
+          return {
+            page: document.documentElement.scrollWidth <= innerWidth,
+            offenders,
+          };
+        });
+        expect(overflow).toEqual({ page: true, offenders: [] });
+      });
+    }
+  }
+}
+
+test("a long code block wraps instead of scrolling sideways on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoReady(page, "/blog/remark-smartypants?view=desktop");
+  const blocks = page.locator("article pre");
+  await expect(blocks.first()).toBeVisible();
+  const fits = await blocks.evaluateAll((items) =>
+    items.map((item) => item.scrollWidth <= item.clientWidth)
+  );
+  expect(fits.length).toBeGreaterThan(0);
+  expect(fits.every(Boolean)).toBe(true);
 });
