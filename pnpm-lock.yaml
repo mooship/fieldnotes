@@ -192,7 +192,7 @@ importers:
 
   .:
     dependencies:
-      '@fontsource/inter':
+      '@fontsource/ubuntu-sans':
         specifier: 5.3.0
         version: 5.3.0
     devDependencies:
@@ -768,8 +768,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@fontsource/inter@5.3.0':
-    resolution: {integrity: sha512-RofMylZmjlJEfELXeNHFWBRcSs75rGU/6bV2S2jfnvv/3rPXPGe0LgUJTklcHZ9lM4OZmAVFhcJPnACfb91A3g==}
+  '@fontsource/ubuntu-sans@5.3.0':
+    resolution: {integrity: sha512-hTx2FNTv4w3aRyP+GPfrMqoUn9QSp6YclXCLeuihWnK9I4V/hmHKaCkJ0dW1SVpx91ZoyzgC3uJxyOY6uDIlbQ==}
 
   '@formatjs/ecma402-abstract@2.3.6':
     resolution: {integrity: sha512-HJnTFeRM2kVFVr5gr5kH1XP6K0JcJtE7Lzvtr3FS/so5f1kpsqqqxy5JF+FRaO6H2qmcMfAUIox7AJteieRtVw==}
@@ -4968,7 +4968,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@fontsource/inter@5.3.0': {}
+  '@fontsource/ubuntu-sans@5.3.0': {}
 
   '@formatjs/ecma402-abstract@2.3.6':
     dependencies:

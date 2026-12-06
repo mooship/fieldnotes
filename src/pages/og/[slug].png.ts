@@ -20,15 +20,19 @@ const fonts = {
 };
 
 /**
-Reads the Inter files satori needs (the same face as the site), caching the
+Reads the Ubuntu Sans files satori needs (the same face as the site), caching the
 read as a module-level promise so each font is only loaded from disk once no
 matter how many OG images are generated during the build.
 */
 async function loadFonts(): Promise<OgFonts> {
   if (!fonts.promise) {
     const paths = [
-      require.resolve("@fontsource/inter/files/inter-latin-400-normal.woff"),
-      require.resolve("@fontsource/inter/files/inter-latin-700-normal.woff"),
+      require.resolve(
+        "@fontsource/ubuntu-sans/files/ubuntu-sans-latin-400-normal.woff"
+      ),
+      require.resolve(
+        "@fontsource/ubuntu-sans/files/ubuntu-sans-latin-700-normal.woff"
+      ),
     ];
     fonts.promise = (async () => {
       const [regular, bold] = await Promise.all(paths.map((p) => readFile(p)));
@@ -91,7 +95,7 @@ export const GET: APIRoute = async ({ props }) => {
           justifyContent: "space-between",
           backgroundColor: WALLPAPER,
           padding: "80px 90px",
-          fontFamily: "Inter",
+          fontFamily: "Ubuntu Sans",
         },
         children: [
           {
@@ -164,13 +168,13 @@ export const GET: APIRoute = async ({ props }) => {
       height: 630,
       fonts: [
         {
-          name: "Inter",
+          name: "Ubuntu Sans",
           data: regular,
           weight: 400,
           style: "normal",
         },
         {
-          name: "Inter",
+          name: "Ubuntu Sans",
           data: bold,
           weight: 700,
           style: "normal",

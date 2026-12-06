@@ -44,7 +44,7 @@ export default defineConfig({
     },
     {
       provider: fontProviders.fontsource(),
-      name: "Inter",
+      name: "Ubuntu Sans",
       cssVariable: "--font-sans",
       weights: [400, 500, 600],
       styles: ["normal"],

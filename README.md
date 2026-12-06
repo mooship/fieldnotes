@@ -65,7 +65,7 @@ Colours and spacing are custom properties in `src/styles/tokens.css`; element ru
 
 The look is a Linux Mint Cinnamon-style desktop with its own name, raindrop mark and icons: a dark bottom panel, light windows, sage green accents and a deep green wallpaper (`#123f3b`), one light scheme for every system colour preference. Print is always black on white. The apps catalogue in `src/lib/apps.ts` feeds the Menu and the desktop icons.
 
-Type is Inter for the interface and reading text and JetBrains Mono for code and the terminal, served locally through Astro's font API (`fontProviders.fontsource()`), which injects the declarations at build time.
+Type is Ubuntu Sans for the interface and reading text and JetBrains Mono for code and the terminal, served locally through Astro's font API (`fontProviders.fontsource()`), which injects the declarations at build time.
 
 ### Accessible views
 
@@ -83,7 +83,7 @@ Ink on paper is 12.86:1, links on paper 7.35:1 and panel text on the panel 12.39
 - Vitest with happy-dom
 - A Lefthook pre-commit hook that formats and lints staged files (`pnpm install` sets it up); unit tests run separately and in CI
 - `@astrojs/sitemap` and `astro-pagefind` for the sitemap and search
-- Share images drawn with `satori` and `sharp` in the site's own Inter
+- Share images drawn with `satori` and `sharp` in the site's own Ubuntu Sans
 - RSS, Atom and JSON feeds
 - Cloudflare Workers through `@astrojs/cloudflare`. `public/_headers` sets a strict CSP and cache rules for that host, so any new external script, font, image or API call needs an entry there too.
 
