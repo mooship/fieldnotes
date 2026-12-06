@@ -221,7 +221,8 @@
 
 .file-toolbar button[aria-pressed="true"],
 .track-list button[aria-pressed="true"],
-.game-controls .game-fire {
+.game-controls .game-fire,
+.game-controls [data-game-action="start"] {
   border-color: var(--sage-btn);
   background: var(--sage-btn);
   color: var(--icon-white);

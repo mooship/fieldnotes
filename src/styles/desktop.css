@@ -12,13 +12,8 @@ body {
   transition: none;
 }
 
-/* Wallpaper: deep green with soft light and faint rain ripples. */
-.os-desktop {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: var(--s8);
-  padding: var(--s6) var(--s8) var(--s6) var(--s4);
-  min-height: calc(100svh - var(--panel-height));
+/* Wallpaper: deep green with soft light and faint rain ripples. It sits on the body so it spans wide screens, where the desktop itself stops growing. */
+[data-view="desktop"] body {
   background:
     repeating-radial-gradient(
       circle at 76% 52%,
@@ -31,6 +26,14 @@ body {
       transparent 62%
     ),
     var(--desktop);
+}
+
+.os-desktop {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s8);
+  padding: var(--s6) var(--s8) var(--s6) var(--s4);
+  min-height: calc(100svh - var(--panel-height));
 }
 
 .desktop-icons {
@@ -422,7 +425,7 @@ body {
   flex-direction: column;
   gap: var(--s2);
   width: min(640px, calc(100vw - var(--s4)));
-  max-height: min(480px, calc(100svh - var(--panel-height) - var(--s8)));
+  height: min(480px, calc(100svh - var(--panel-height) - var(--s8)));
   padding: var(--s3);
   border: 1px solid var(--panel-line);
   border-radius: var(--radius-window);
@@ -434,6 +437,10 @@ body {
 
 .os-menu[hidden] {
   display: none;
+}
+
+.menu-search input::-webkit-search-cancel-button {
+  filter: grayscale(1) invert(1);
 }
 
 .menu-search input {
@@ -909,6 +916,7 @@ body .astro-code span {
     bottom: calc(var(--panel-height) + env(safe-area-inset-bottom));
     left: 0;
     width: auto;
+    height: auto;
     max-height: calc(100svh - var(--panel-height) - var(--s8));
     border-right: 0;
     border-left: 0;

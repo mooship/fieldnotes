@@ -14,6 +14,7 @@ I work for a software consultancy, on contract with a property data and analytic
 ### Entelect Software
 
 **Software Engineer · January 2021 to January 2023**
+
 **Intermediate Software Engineer · January 2023 to October 2024**
 
 - **Standard Bank:** built .NET integrations for credit-risk calculations and tools to digitise credit applications. Led the migration of the CMT projects from .NET Core 3.1 to .NET 6.
