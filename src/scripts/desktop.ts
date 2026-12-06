@@ -12,8 +12,8 @@ function initialiseDesktop() {
   let isPlain = requested === "plain";
   try {
     isPlain =
-      (requested ?? localStorage.getItem("fieldnotes-view")) === "plain";
-    localStorage.setItem("fieldnotes-view", isPlain ? "plain" : "desktop");
+      (requested ?? localStorage.getItem("timothybrits-view")) === "plain";
+    localStorage.setItem("timothybrits-view", isPlain ? "plain" : "desktop");
   } catch {
     isPlain = requested === "plain";
   }

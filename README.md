@@ -1,14 +1,14 @@
 # Timothy Brits
 
-My personal site and blog, set out as a Metal Gear Solid codec screen. It's built with Astro, TypeScript 7 and plain CSS. Content sits in codec-style panels you can close and reopen, and a visible **Skip the OS** link switches to ordinary reading. There are tags, full-text search, three feeds and generated share images. The repository and the Cloudflare resources still use the old `fieldnotes` name.
+My personal site and blog, set out as a Metal Gear Solid codec screen. It's built with Astro, TypeScript 7 and plain CSS. Content sits in codec-style panels you can close and reopen, and a visible **Skip the OS** link switches to ordinary reading. There are tags, full-text search, three feeds and generated share images.
 
 ## Running it
 
 You need Node 24 or later and pnpm 12.23 or later. `packageManager` pins pnpm 12.23.0 for Corepack and Cloudflare Workers Builds.
 
 ```sh
-git clone https://github.com/mooship/fieldnotes.git
-cd fieldnotes
+git clone https://github.com/mooship/timothybrits.git
+cd timothybrits
 pnpm install
 pnpm run dev
 ```
@@ -69,7 +69,7 @@ Type is VT323 for display and IBM Plex Mono for body and code, served locally th
 
 ### Accessible views
 
-`?view=plain` shows the same content in normal flow and `?view=desktop` brings the windows back. The menu-bar link switches the current route, and `fieldnotes-view` stores the choice locally. Without JavaScript the site defaults to plain. Below 761px the windows stack and touch scrolling stays native. Print includes all content without the chrome.
+`?view=plain` shows the same content in normal flow and `?view=desktop` brings the windows back. The menu-bar link switches the current route, and `timothybrits-view` stores the choice locally. Without JavaScript the site defaults to plain. Below 761px the windows stack and touch scrolling stays native. Print includes all content without the chrome.
 
 Escape on a window's title bar closes the window. Escape inside the window body (the blog search field, for example) is left alone. Closing returns focus to the launcher, and reopening brings the window back. Focus never traps the keyboard. Reduced motion removes transitions.
 
