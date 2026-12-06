@@ -7,7 +7,9 @@ import {
   getPostSlug,
 } from "../lib/blog";
 import { APPS } from "../lib/apps";
+import { parseProjects } from "../lib/projects";
 import type { TerminalContext } from "../lib/terminal";
+import openSource from "../sections/opensource.md?raw";
 import DesktopWindow from "./DesktopWindow.astro";
 
 const posts = await getBlogPosts();
@@ -44,6 +46,7 @@ const terminalContext = JSON.stringify({
         ]
       : []
   ),
+  projects: parseProjects(openSource),
 } satisfies TerminalContext);
 const quickCommands = ["help", "ls", "neofetch", "whoami", "rain", "clear"];
 ---

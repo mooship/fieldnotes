@@ -15,6 +15,7 @@ export interface Completion {
 
 const PATH_COMMANDS = new Set(["ls", "tree", "cat", "open", "head"]);
 const BARE_NAME_COMMANDS = new Set(["cat", "open", "head"]);
+const PETAL_SUBCOMMANDS = ["install", "list", "search", "update"];
 
 function commonPrefix(words: string[]): string {
   let prefix = words[0];
@@ -97,6 +98,14 @@ export function complete(
       head,
       ["on", "off"].filter((word) => word.startsWith(current)),
       ""
+    );
+  }
+  if (command === "petal" && tokens.length === (trailing ? 1 : 2)) {
+    return finish(
+      input,
+      head,
+      PETAL_SUBCOMMANDS.filter((word) => word.startsWith(current)),
+      " "
     );
   }
   if (command === "man" || command === "help") {

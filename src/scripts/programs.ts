@@ -179,6 +179,8 @@ function initialiseTerminal(signal: AbortSignal) {
       navigate(action.path);
     } else if (action.type === "open-url") {
       location.assign(action.path);
+    } else if (action.type === "open-external") {
+      window.open(action.url, "_blank", "noopener,noreferrer");
     } else if (action.type === "sound") {
       document.dispatchEvent(
         new CustomEvent("timothybrits:sound", {

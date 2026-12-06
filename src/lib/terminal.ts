@@ -19,6 +19,7 @@ import {
   treeLines,
 } from "./terminal-fs";
 import { blank, type Line, plain, seg } from "./terminal-output";
+import { type ExternalTarget, petal } from "./terminal-petal";
 import { formatDateTime, formatDuration } from "./terminal-time";
 
 export type { TerminalContext } from "./terminal-fs";
@@ -32,6 +33,7 @@ export type TerminalAction =
       intervalMs: number;
       done: Line[];
     }
+  | ExternalTarget
   | Target;
 
 export type AnimateAction = Extract<TerminalAction, { type: "animate" }>;
@@ -350,6 +352,10 @@ export function runCommand(
         intervalMs: RAIN_INTERVAL_MS,
         done: [plain("The rain eases.")],
       });
+    case "petal": {
+      const result = petal(args, ctx);
+      return done(result.lines, result.action);
+    }
     case "sudo":
       return done([
         plain("Nice try. This incident will be reported to nobody."),

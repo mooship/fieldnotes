@@ -33,6 +33,13 @@ const ctx: TerminalContext = {
     { name: "rss.xml", path: "/rss.xml", description: "an RSS feed" },
     { name: "feed.json", path: "/feed.json", description: "a JSON feed" },
   ],
+  projects: [
+    {
+      name: "mapcairn",
+      url: "https://example.org/mapcairn",
+      description: "Maps for the public.",
+    },
+  ],
 };
 
 const env: TerminalEnv = {
@@ -93,6 +100,22 @@ describe("unknown commands", () => {
 
   it("falls back to help when nothing is close", () => {
     expect(text("frobnicate")).toContain("Try help.");
+  });
+});
+
+describe("petal", () => {
+  it("runs through the command table and passes the action on", () => {
+    expect(text("petal list")).toContain("mapcairn/projects");
+    expect(run("petal install now").action).toEqual({
+      type: "navigate",
+      path: "/now",
+    });
+    expect(text("petal")).toContain("Usage: petal");
+  });
+
+  it("is in help and man", () => {
+    expect(text("help")).toContain("petal");
+    expect(text("man petal")).toContain("petal list | install <name>");
   });
 });
 

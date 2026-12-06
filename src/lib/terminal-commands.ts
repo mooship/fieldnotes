@@ -160,6 +160,16 @@ export const COMMANDS: readonly CommandInfo[] = [
     ],
   },
   {
+    name: "petal",
+    group: "System",
+    usage: "petal list | install <name> | search <word> | update",
+    summary: "a tiny package manager for this site",
+    details: [
+      "list shows the projects, pages and programs as packages.",
+      "install opens one, search filters them, update shows the newest post.",
+    ],
+  },
+  {
     name: "echo",
     group: "System",
     usage: "echo <text>",
