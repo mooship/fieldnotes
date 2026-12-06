@@ -129,6 +129,32 @@ function initialiseDesktop() {
     announce(`${titleOf(item)} minimised`);
   }
 
+  let programsLoaded = false;
+  document.addEventListener(
+    "os:open",
+    (event) => {
+      const item = event.target as HTMLElement;
+      if (!programsLoaded && item.classList.contains("is-program")) {
+        programsLoaded = true;
+        void import("./programs");
+      }
+    },
+    { signal, capture: true }
+  );
+  document.addEventListener(
+    "os:request-open",
+    (event) => {
+      const { id } = (event as CustomEvent<{ id: string }>).detail;
+      const target = document.querySelector<HTMLElement>(
+        `#${CSS.escape(`window-${id}`)}`
+      );
+      if (target) {
+        openWindow(target);
+      }
+    },
+    { signal }
+  );
+
   function closeWindow(item: HTMLElement, returnFocus = true) {
     states.set(item, "closed");
     item.hidden = true;

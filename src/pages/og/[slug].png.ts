@@ -7,37 +7,31 @@ import { getBlogPosts, getPostSlug } from "../../lib/blog";
 
 const require = createRequire(import.meta.url);
 
-const PAPER = "#06201a";
-const INK = "#8cf5c8";
-const SIGNAL = "#56d8f2";
+const WALLPAPER = "#123f3b";
+const WHITE = "#ffffff";
+const SAGE = "#7a9a58";
+const SAGE_LIGHT = "#a9c27f";
 
-type OgFonts = { display: Buffer; regular: Buffer; bold: Buffer };
+type OgFonts = { regular: Buffer; bold: Buffer };
 
 const fonts = {
   promise: undefined as Promise<OgFonts> | undefined,
 };
 
 /**
-Reads the VT323 and IBM Plex Mono files satori needs (the same faces as the
-site), caching the read as a module-level promise so each font is only loaded
-from disk once no matter how many OG images are generated during the build.
+Reads the Inter files satori needs (the same face as the site), caching the
+read as a module-level promise so each font is only loaded from disk once no
+matter how many OG images are generated during the build.
 */
 async function loadFonts(): Promise<OgFonts> {
   if (!fonts.promise) {
     const paths = [
-      require.resolve("@fontsource/vt323/files/vt323-latin-400-normal.woff"),
-      require.resolve(
-        "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff"
-      ),
-      require.resolve(
-        "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff"
-      ),
+      require.resolve("@fontsource/inter/files/inter-latin-400-normal.woff"),
+      require.resolve("@fontsource/inter/files/inter-latin-700-normal.woff"),
     ];
     fonts.promise = (async () => {
-      const [display, regular, bold] = await Promise.all(
-        paths.map((p) => readFile(p))
-      );
-      return { display, regular, bold };
+      const [regular, bold] = await Promise.all(paths.map((p) => readFile(p)));
+      return { regular, bold };
     })();
   }
   return fonts.promise;
@@ -54,13 +48,35 @@ export const getStaticPaths: GetStaticPaths = async () => {
   }));
 };
 
+const mark = {
+  type: "svg",
+  props: {
+    width: 56,
+    height: 56,
+    viewBox: "0 0 24 24",
+    children: [
+      {
+        type: "circle",
+        props: { cx: 12, cy: 12, r: 11.5, fill: SAGE },
+      },
+      {
+        type: "path",
+        props: {
+          d: "M12 5c2.6 3 4.5 4.8 4.5 7.4a4.5 4.5 0 0 1-9 0C7.5 9.8 9.4 8 12 5z",
+          fill: WHITE,
+        },
+      },
+    ],
+  },
+};
+
 /**
 Renders a post's Open Graph image at build time: lays out the card as an SVG
 with satori, then rasterizes it to PNG with sharp.
 */
 export const GET: APIRoute = async ({ props }) => {
   const { title } = props as { title: string };
-  const { display, regular, bold } = await loadFonts();
+  const { regular, bold } = await loadFonts();
 
   const svg = await satori(
     {
@@ -72,9 +88,9 @@ export const GET: APIRoute = async ({ props }) => {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: PAPER,
+          backgroundColor: WALLPAPER,
           padding: "80px 90px",
-          fontFamily: "IBM Plex Mono",
+          fontFamily: "Inter",
         },
         children: [
           {
@@ -83,30 +99,20 @@ export const GET: APIRoute = async ({ props }) => {
               style: {
                 display: "flex",
                 alignItems: "center",
-                gap: "18px",
+                gap: "20px",
               },
               children: [
-                {
-                  type: "div",
-                  props: {
-                    style: {
-                      width: "22px",
-                      height: "22px",
-                      backgroundColor: SIGNAL,
-                    },
-                  },
-                },
+                mark,
                 {
                   type: "div",
                   props: {
                     style: {
                       display: "flex",
-                      fontSize: "20px",
+                      fontSize: "30px",
                       fontWeight: 700,
-                      color: INK,
-                      letterSpacing: "0.14em",
+                      color: WHITE,
                     },
-                    children: "TIMOTHY BRITS",
+                    children: "Timothy Brits",
                   },
                 },
               ],
@@ -124,11 +130,11 @@ export const GET: APIRoute = async ({ props }) => {
                   type: "div",
                   props: {
                     style: {
-                      fontFamily: "VT323",
-                      fontSize: "96px",
-                      fontWeight: 400,
-                      lineHeight: 1,
-                      color: INK,
+                      fontSize: "76px",
+                      fontWeight: 700,
+                      lineHeight: 1.1,
+                      letterSpacing: "-0.02em",
+                      color: WHITE,
                       maxWidth: "100%",
                     },
                     children: title,
@@ -138,10 +144,11 @@ export const GET: APIRoute = async ({ props }) => {
                   type: "div",
                   props: {
                     style: {
-                      width: "90px",
+                      width: "120px",
                       height: "8px",
-                      backgroundColor: SIGNAL,
-                      marginTop: "34px",
+                      borderRadius: "4px",
+                      backgroundColor: SAGE_LIGHT,
+                      marginTop: "36px",
                     },
                   },
                 },
@@ -156,19 +163,13 @@ export const GET: APIRoute = async ({ props }) => {
       height: 630,
       fonts: [
         {
-          name: "VT323",
-          data: display,
-          weight: 400,
-          style: "normal",
-        },
-        {
-          name: "IBM Plex Mono",
+          name: "Inter",
           data: regular,
           weight: 400,
           style: "normal",
         },
         {
-          name: "IBM Plex Mono",
+          name: "Inter",
           data: bold,
           weight: 700,
           style: "normal",

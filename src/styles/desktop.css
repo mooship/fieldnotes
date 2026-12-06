@@ -691,6 +691,10 @@ html[data-view="plain"] {
   display: block;
 }
 
+[data-view="plain"] .os-window.is-program {
+  display: none;
+}
+
 [data-view="plain"] .window-content {
   padding: 0;
 }

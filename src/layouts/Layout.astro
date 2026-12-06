@@ -5,9 +5,11 @@ import "../styles/typography.css";
 import "../styles/code.css";
 import "../styles/print.css";
 import "../styles/desktop.css";
+import "../styles/programs.css";
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import DesktopWindow from "../components/DesktopWindow.astro";
+import ProgramWindows from "../components/ProgramWindows.astro";
 import Icon from "../components/Icon.astro";
 import { APPS, CATEGORIES } from "../lib/apps";
 import { SITE_AUTHOR, SITE_TITLE } from "../lib/blog";
@@ -203,6 +205,7 @@ const jsonLd = {
             </DesktopWindow>
           </main>
         )}
+        <ProgramWindows />
         <footer class="site-footer no-print">
           <span>Timothy Brits · Pretoria, South Africa</span>
           <nav aria-label="Feed subscriptions">
@@ -303,6 +306,10 @@ const jsonLd = {
       <div class="panel-windows" role="group" aria-label="Open windows" data-window-list></div>
       <!-- biome-ignore lint/a11y/useSemanticElements: same as the window list, a plain layout group -->
       <div class="panel-tray" role="group" aria-label="System">
+        <button type="button" class="panel-button" data-sound-toggle aria-pressed="false" aria-label="Sound" title="Sound is off" hidden>
+          <span data-sound-on hidden><Icon name="speaker" size={20} /></span>
+          <span data-sound-off><Icon name="speaker-off" size={20} /></span>
+        </button>
         <a href={`${pathname}?view=plain`} class="panel-button" data-view-toggle="desktop" aria-label="Switch to plain view" title="Plain view">
           <Icon name="page" size={20} />
         </a>
@@ -316,6 +323,7 @@ const jsonLd = {
     <script>
       import "../scripts/desktop";
       import "../scripts/email";
+      import "../scripts/sound-toggle";
     </script>
   </body>
 </html>

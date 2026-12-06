@@ -1,6 +1,6 @@
 # Timothy Brits
 
-My personal site and blog, set out as a Metal Gear Solid codec screen. It's built with Astro, TypeScript 7 and plain CSS. Content sits in codec-style panels you can close and reopen, and a visible **Skip the OS** link switches to ordinary reading. There are tags, full-text search, three feeds and generated share images.
+My personal site and blog, set out as Petrichor, a small desktop with a panel, a searchable Menu, windows you can minimise, maximise and close, and a few programs (Terminal, Files, Invaders and Music). It's built with Astro, TypeScript 7 and plain CSS. A visible **Plain view** link switches to ordinary reading. There are tags, full-text search, three feeds and generated share images.
 
 ## Running it
 
@@ -63,17 +63,17 @@ e2e/                Playwright seed and desktop accessibility checks
 
 Colours and spacing are custom properties in `src/styles/tokens.css`; element rules live in `src/styles/base.css`. The shell is `src/layouts/Layout.astro`, window controls are `src/components/DesktopWindow.astro`, geometry is `src/styles/desktop.css` and behaviour is `src/scripts/desktop.ts`.
 
-The look is a Metal Gear Solid codec-style terminal with one dark palette for every system colour preference: desktop `#020b09`, paper `#06201a`, ink `#8cf5c8`, signal `#56d8f2`, with a `#14634c` hard shadow. Scanlines and the title-bar cursor are CSS only and switch off under reduced motion. There is no manual toggle, and print is always black on white.
+The look is a Linux Mint Cinnamon-style desktop with its own name, raindrop mark and icons: a dark bottom panel, light windows, sage green accents and a deep green wallpaper (`#123f3b`), one light scheme for every system colour preference. Print is always black on white. The apps catalogue in `src/lib/apps.ts` feeds the Menu and the desktop icons.
 
-Type is VT323 for display and IBM Plex Mono for body and code, served locally through Astro's font API (`fontProviders.fontsource()`), which injects the declarations at build time.
+Type is Inter for the interface and reading text and JetBrains Mono for code and the terminal, served locally through Astro's font API (`fontProviders.fontsource()`), which injects the declarations at build time.
 
 ### Accessible views
 
-`?view=plain` shows the same content in normal flow and `?view=desktop` brings the windows back. The menu-bar link switches the current route, and `timothybrits-view` stores the choice locally. Without JavaScript the site defaults to plain. Below 761px the windows stack and touch scrolling stays native. Print includes all content without the chrome.
+`?view=plain` shows the same content in normal flow and `?view=desktop` brings the windows back. The panel link and the Menu switch the current route, and `timothybrits-view` stores the choice locally. Without JavaScript the site defaults to plain. Below 761px the windows stack and touch scrolling stays native. Print includes all content without the chrome.
 
-Escape on a window's title bar closes the window. Escape inside the window body (the blog search field, for example) is left alone. Closing returns focus to the launcher, and reopening brings the window back. Focus never traps the keyboard. Reduced motion removes transitions.
+Escape on a window or its title bar closes the window; Escape in the Menu closes the Menu. Escape inside the window body (the blog search field, for example) is left alone. Closing returns focus to what opened the window, minimise keeps a button in the window list, and focus never traps the keyboard. Reduced motion removes transitions.
 
-Ink on paper is 13.02:1 and signal on paper is 10.17:1; signal on the desktop colour is 11.86:1. Desktop targets are at least 24px and phone close boxes 44px. Run the browser checks after changing focus, controls or layout.
+Ink on paper is 12.86:1, links on paper 7.35:1 and panel text on the panel 12.39:1. Desktop targets are at least 24px and phone targets 44px. Run the browser checks after changing focus, controls or layout.
 
 ## Stack
 
@@ -83,7 +83,7 @@ Ink on paper is 13.02:1 and signal on paper is 10.17:1; signal on the desktop co
 - Vitest with happy-dom
 - A Lefthook pre-commit hook that formats and lints staged files (`pnpm install` sets it up); unit tests run separately and in CI
 - `@astrojs/sitemap` and `astro-pagefind` for the sitemap and search
-- Share images drawn with `satori` and `sharp` in the site's own VT323 and IBM Plex Mono
+- Share images drawn with `satori` and `sharp` in the site's own Inter
 - RSS, Atom and JSON feeds
 - Cloudflare Workers through `@astrojs/cloudflare`. `public/_headers` sets a strict CSP and cache rules for that host, so any new external script, font, image or API call needs an entry there too.
 

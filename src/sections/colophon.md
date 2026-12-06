@@ -1,7 +1,7 @@
 ## Built with
 
 - [Astro](https://astro.build), with static output and no client-side framework
-- [VT323](https://fontsource.org/fonts/vt323) for headings and window titles, [IBM Plex Mono](https://fontsource.org/fonts/ibm-plex-mono) for reading and code
+- [Inter](https://fontsource.org/fonts/inter) for the interface and reading, [JetBrains Mono](https://fontsource.org/fonts/jetbrains-mono) for code and the terminal
 - [Pagefind](https://pagefind.app) for full-text search. The index is built with the site, so search needs no server.
 - [Satori](https://github.com/vercel/satori) and [Sharp](https://sharp.pixelplumbing.com) generate the Open Graph image for every post at build time
 - RSS, Atom, and JSON Feed, all rendered from the same post data
@@ -9,9 +9,9 @@
 
 ## Design
 
-A small codec-style terminal: framed panels with corner brackets, scanlined title bars, square corners and a faint phosphor glow. The icons are drawn by hand on a 16 by 16 pixel grid, one colour plus the window surface. The palette is near-black green with mint ink and a cyan accent, the same for every system colour preference.
+A small desktop called Petrichor, after the smell of rain on dry ground. It borrows the layout of Linux Mint's Cinnamon (a dark panel along the bottom, a searchable menu, light windows with minimise, maximise and close) but the name, the raindrop mark, the icons and the colours are its own. The wallpaper is a deep green with faint ripples and the accent is sage. Terminal, Files, Invaders and Music are small programs inside it, and sound is off until you switch it on.
 
-The menu bar's **Skip the OS** link switches to a conventional reading view. That preference is stored locally in your browser, not sent to a server. On phones, windows stack in a simple vertical flow. Without JavaScript, the site defaults to the conventional view.
+The **Plain view** link in the panel switches to a conventional reading view. That preference is stored locally in your browser, not sent to a server. On phones, windows stack in a simple vertical flow. Without JavaScript, the site defaults to the conventional view.
 
 ## Performance and privacy
 
