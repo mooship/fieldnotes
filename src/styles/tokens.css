@@ -125,6 +125,7 @@ html[data-text-size="larger"] {
   font-size: 125%;
 }
 
+/* Code blocks sit on paper-deep #e9e3d7. Syntax colours live in src/lib/code-theme.ts and are tested against this token: text #26231f 12.24, comment #5f584b 5.51, keyword #a3201a 5.91, string #1e6b2e 5.14, constant #1d4f91 6.37, function #6a3aa8 5.90, parameter #8a4b00 5.32. */
 /* Dig Site. Earth #b79b73 against the grid gaps (ink-soft) 3.71, covered-tile hover #c9b08b 4.70; desktop petrol on earth 4.65 and on hover 5.89; ink on earth 5.92. Digits on a dug tile (paper-deep #e9e3d7): 1 6.07, 2 5.16, 3 5.65, 4 7.63, 5 6.56, 6 5.35, 7 12.24, 8 5.43. */
 :root {
   --dig-earth: #b79b73;

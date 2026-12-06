@@ -5,6 +5,7 @@ import { defineConfig, fontProviders } from "astro/config";
 import pagefind from "astro-pagefind";
 import rehypeExternalLinks from "rehype-external-links";
 import remarkSmartypants from "remark-smartypants";
+import { codeTheme } from "./src/lib/code-theme.ts";
 import {
   EXTERNAL_LINKS_OPTIONS,
   SMARTYPANTS_OPTIONS,
@@ -85,7 +86,7 @@ export default defineConfig({
     }),
     shikiConfig: {
       themes: {
-        light: "min-light",
+        light: codeTheme,
         dark: "min-dark",
       },
       defaultColor: false,
