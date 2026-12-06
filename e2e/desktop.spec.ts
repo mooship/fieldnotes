@@ -1255,15 +1255,88 @@ test("programs are hidden in plain view and on print", async ({ page }) => {
   await expect(page.locator("#window-music")).toBeHidden();
 });
 
-test("sound is on by default and the toggle remembers being switched off", async ({
+test("sound is off until the visitor turns it on, and the choice persists", async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as {
+      __oscillators: number;
+      AudioContext: new () => unknown;
+    };
+    w.__oscillators = 0;
+    const Real = w.AudioContext;
+    w.AudioContext = class extends (Real as new () => AudioContext) {
+      createOscillator() {
+        w.__oscillators += 1;
+        return super.createOscillator();
+      }
+    } as unknown as new () => unknown;
+  });
+  const oscillators = () =>
+    page.evaluate(
+      () => (window as unknown as { __oscillators: number }).__oscillators
+    );
   await gotoReady(page, "/?view=desktop");
   const toggle = shell(page).panel.getByRole("button", { name: "Sound" });
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(toggle).toHaveAttribute("title", "Sound is off");
+  expect(
+    await page.evaluate(() => localStorage.getItem("timothybrits-sound"))
+  ).toBeNull();
+  await shell(page).panel.getByRole("button", { name: /Menu/ }).click();
+  await page.keyboard.press("Escape");
+  expect(await oscillators()).toBe(0);
+
+  const states = page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        document.addEventListener(
+          "timothybrits:sound-state",
+          (event) => resolve((event as CustomEvent).detail.enabled),
+          { once: true }
+        );
+      })
+  );
+  await toggle.click();
+  expect(await states).toBe(true);
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toHaveAttribute("title", "Sound is on");
+  await expect(page.locator("[data-desktop-status]")).toHaveText("Sound on");
+  expect(
+    await page.evaluate(() => localStorage.getItem("timothybrits-sound"))
+  ).toBe("on");
+
   await page.reload();
+  await expect(
+    shell(page).panel.getByRole("button", { name: "Sound" })
+  ).toHaveAttribute("aria-pressed", "true");
+  await page
+    .getByRole("link", { name: "Writing", exact: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/blog/);
+  await expect(
+    shell(page).panel.getByRole("button", { name: "Sound" })
+  ).toHaveAttribute("aria-pressed", "true");
+
+  await shell(page).panel.getByRole("button", { name: "Sound" }).click();
+  await expect(page.locator("[data-desktop-status]")).toHaveText("Sound off");
+  await page.reload();
+  await expect(
+    shell(page).panel.getByRole("button", { name: "Sound" })
+  ).toHaveAttribute("aria-pressed", "false");
+  expect(
+    await page.evaluate(() => localStorage.getItem("timothybrits-sound"))
+  ).toBe("off");
+});
+
+test("a blocked storage falls back to sound off", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.getItem = () => {
+      throw new Error("blocked");
+    };
+  });
+  await gotoReady(page, "/?view=desktop");
   await expect(
     shell(page).panel.getByRole("button", { name: "Sound" })
   ).toHaveAttribute("aria-pressed", "false");

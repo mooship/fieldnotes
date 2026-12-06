@@ -9,7 +9,7 @@
 
 ## Design
 
-A small desktop called Petrichor, after the smell of rain on dry ground. It borrows the layout of Linux Mint's Cinnamon (a dark panel along the bottom, a searchable menu, light windows with minimise, maximise and close) but the name, the raindrop mark, the icons and the colours are its own. The wallpaper is a deep petrol with faint ripples that changes with the hour, the windows are warm stone and the accent is a fern green you can change in Settings. Terminal, Files, Music and Dig Site (a small logic game about rocks and fossils) are programs inside it, and the small interface sounds can be switched off from the panel.
+A small desktop called Petrichor, after the smell of rain on dry ground. It borrows the layout of Linux Mint's Cinnamon (a dark panel along the bottom, a searchable menu, light windows with minimise, maximise and close) but the name, the raindrop mark, the icons and the colours are its own. The wallpaper is a deep petrol with faint ripples that changes with the hour, the windows are warm stone and the accent is a fern green you can change in Settings. Terminal, Files, Music and Dig Site (a small logic game about rocks and fossils) are programs inside it, and the small interface sounds stay off until you switch them on from the panel.
 
 The **Plain view** link in the panel switches to a conventional reading view. That preference is stored locally in your browser, not sent to a server. On phones, windows stack in a simple vertical flow. Without JavaScript, the site defaults to the conventional view.
 
