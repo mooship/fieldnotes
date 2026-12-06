@@ -1,18 +1,59 @@
-export interface TerminalContext {
-  windows: string[];
-  pages: { name: string; path: string; description: string }[];
-  posts: { slug: string; title: string; date: string }[];
-}
+import { bannerLines, cowsayLines, fortune, rainFrames } from "./terminal-art";
+import {
+  COMMANDS,
+  closestCommand,
+  findCommand,
+  GROUPS,
+} from "./terminal-commands";
+import {
+  absolutePath,
+  buildFs,
+  findFile,
+  listNode,
+  lookup,
+  type RootNode,
+  resolvePath,
+  segmentsToCwd,
+  type Target,
+  type TerminalContext,
+  treeLines,
+} from "./terminal-fs";
+import { blank, type Line, plain, seg } from "./terminal-output";
+import { formatDateTime, formatDuration } from "./terminal-time";
+
+export type { TerminalContext } from "./terminal-fs";
 
 export type TerminalAction =
   | { type: "clear" }
-  | { type: "open-window"; id: string }
-  | { type: "navigate"; path: string }
-  | { type: "sound"; enabled: boolean };
+  | { type: "sound"; enabled: boolean }
+  | {
+      type: "animate";
+      frames: Line[][];
+      intervalMs: number;
+      done: Line[];
+    }
+  | Target;
+
+export type AnimateAction = Extract<TerminalAction, { type: "animate" }>;
+
+export interface TerminalSession {
+  cwd: string;
+  history: string[];
+}
+
+/** Everything the logic needs from the outside world, so it never reads a clock or the page. */
+export interface TerminalEnv {
+  now: number;
+  startedAt: number;
+  reducedMotion: boolean;
+  seed: number;
+  columns: number;
+}
 
 export interface TerminalResult {
-  lines: string[];
+  lines: Line[];
   action?: TerminalAction;
+  cwd: string;
 }
 
 /**
@@ -51,125 +92,276 @@ export const CHEATS: Record<string, string[]> = {
   "red alert": ["Shields up. The scanlines are now slightly more serious."],
 };
 
-const HELP = [
-  "Commands:",
-  "  help            this list",
-  "  whoami, about   who runs this place",
-  "  ls [folder]     writing, pages, programs",
-  "  cat <name>      open a post or page",
-  "  open <name>     open a program, post or page",
-  "  echo <text>     repeat text",
-  "  sound on|off    switch sounds",
-  "  clear           clear the screen",
-  "There are other things to type, if you know your games.",
-];
+const RAIN_ROWS = 6;
+const RAIN_FRAMES = 15;
+const RAIN_INTERVAL_MS = 200;
 
-function findPost(ctx: TerminalContext, name: string) {
-  const slug = name.replace(/\.md$/, "");
-  return ctx.posts.find((post) => post.slug === slug);
+const error = (text: string): Line => [seg(text, "error")];
+
+function helpLines(): Line[] {
+  const lines: Line[] = [];
+  for (const group of GROUPS) {
+    lines.push([seg(group, "accent")]);
+    for (const command of COMMANDS.filter((item) => item.group === group)) {
+      lines.push([
+        seg(`  ${command.name.padEnd(9)}`, "key"),
+        seg(command.summary),
+      ]);
+    }
+    lines.push(blank());
+  }
+  lines.push([
+    seg(
+      "Tab completes, Up and Down walk your history, man <command> explains.",
+      "dim"
+    ),
+  ]);
+  lines.push([
+    seg("There are other things to type, if you know your games.", "dim"),
+  ]);
+  return lines;
+}
+
+function manLines(name: string): Line[] {
+  const command = findCommand(name);
+  if (!command) {
+    return [error(`No manual entry for ${name}`)];
+  }
+  return [
+    [seg("NAME", "accent")],
+    plain(`  ${command.name} - ${command.summary}`),
+    blank(),
+    [seg("USAGE", "accent")],
+    [seg(`  ${command.usage}`, "key")],
+    blank(),
+    [seg("DESCRIPTION", "accent")],
+    ...command.details.map((detail) => plain(`  ${detail}`)),
+  ];
+}
+
+function headLines(root: RootNode, cwd: string, name: string): Line[] {
+  const node = lookup(root, resolvePath(cwd, name)) ?? findFile(root, name);
+  if (!node) {
+    return [error(`head: ${name}: No such file or directory`)];
+  }
+  if (node.type === "dir") {
+    return [error(`head: ${name}: Is a directory`)];
+  }
+  return [
+    [seg(node.title, "accent")],
+    ...(node.date ? [[seg(node.date, "dim")]] : []),
+    plain(node.info),
+  ];
+}
+
+function listLines(
+  root: RootNode,
+  cwd: string,
+  args: string[],
+  columns: number
+): Line[] {
+  const long = args.some((arg) => arg.startsWith("-") && arg.includes("l"));
+  const paths = args.filter((arg) => !arg.startsWith("-"));
+  const targets = paths.length > 0 ? paths : ["."];
+  const lines: Line[] = [];
+  for (const path of targets) {
+    const node = lookup(root, resolvePath(cwd, path));
+    if (!node) {
+      lines.push(
+        error(`ls: cannot access '${path}': No such file or directory`)
+      );
+      continue;
+    }
+    if (targets.length > 1) {
+      lines.push([seg(`${path}:`, "dim")]);
+    }
+    lines.push(...listNode(node, long, columns));
+    if (targets.length > 1) {
+      lines.push(blank());
+    }
+  }
+  return lines;
+}
+
+function openNode(
+  command: "cat" | "open",
+  name: string,
+  root: RootNode,
+  cwd: string
+): Pick<TerminalResult, "lines" | "action"> {
+  if (!name) {
+    return { lines: [plain(`Usage: ${command} <name>`)] };
+  }
+  const node = lookup(root, resolvePath(cwd, name)) ?? findFile(root, name);
+  if (!node) {
+    return {
+      lines: [error(`${command}: ${name}: No such file or directory`)],
+    };
+  }
+  if (node.type === "dir") {
+    return {
+      lines: [error(`${command}: ${name}: Is a directory, try ls ${name}`)],
+    };
+  }
+  return {
+    lines: [[seg(`Opening ${node.title}...`, "ok")]],
+    action: node.target,
+  };
 }
 
 export function runCommand(
   input: string,
-  ctx: TerminalContext
+  ctx: TerminalContext,
+  session: TerminalSession,
+  env: TerminalEnv
 ): TerminalResult {
+  const { cwd } = session;
+  const done = (lines: Line[], action?: TerminalAction): TerminalResult =>
+    action ? { lines, action, cwd } : { lines, cwd };
   const collapsed = input.trim().replace(/\s+/g, " ");
   if (!collapsed) {
-    return { lines: [] };
+    return done([]);
   }
-  const lower = collapsed.toLowerCase();
-  const cheat = CHEATS[lower];
+  const cheat = CHEATS[collapsed.toLowerCase()];
   if (cheat) {
-    return { lines: cheat };
+    return done(cheat.map(plain));
   }
-  const [command, ...args] = lower.split(" ");
-  const arg = args.join(" ");
+  const [word, ...args] = collapsed.split(" ");
+  const command = word.toLowerCase();
+  const rest = args.join(" ");
+  const root = buildFs(ctx);
+  const uptime = formatDuration(env.now - env.startedAt);
 
   switch (command) {
     case "help":
-      return { lines: HELP };
+      return done(helpLines());
+    case "man":
+      return done(
+        rest
+          ? manLines(rest.toLowerCase())
+          : [plain("What manual page do you want? Try man ls.")]
+      );
     case "whoami":
-      return { lines: ["Timothy Brits, software developer."] };
+      return done([
+        plain("visitor, which is you."),
+        plain("This place belongs to Timothy Brits, software developer."),
+      ]);
     case "about":
+      return done([
+        plain(
+          "Timothy Brits is a software developer in Pretoria, South Africa."
+        ),
+        plain("Try `ls writing` or `open now`."),
+      ]);
+    case "neofetch":
+    case "fetch":
+      return done(
+        bannerLines({
+          uptime,
+          programs: ctx.windows.length,
+          posts: ctx.posts.length,
+          columns: env.columns,
+        })
+      );
+    case "date":
+      return done([plain(formatDateTime(env.now))]);
+    case "uptime":
+      return done([plain(`up ${uptime}`)]);
+    case "history":
+      return done(
+        session.history.map((entry, index) => [
+          seg(`${String(index + 1).padStart(4)}  `, "dim"),
+          seg(entry),
+        ])
+      );
+    case "pwd":
+      return done([plain(absolutePath(cwd))]);
+    case "cd": {
+      if (args.length > 1) {
+        return done([error("cd: too many arguments")]);
+      }
+      const target = args[0] ?? "~";
+      const segments = resolvePath(cwd, target);
+      const node = lookup(root, segments);
+      if (!node) {
+        return done([error(`cd: ${target}: No such file or directory`)]);
+      }
+      if (node.type === "file") {
+        return done([error(`cd: ${target}: Not a directory`)]);
+      }
       return {
-        lines: [
-          "Timothy Brits is a software developer in Pretoria, South Africa.",
-          "Try `ls writing` or `open now`.",
-        ],
+        lines: [],
+        cwd: segmentsToCwd(segments.map((part) => part.toLowerCase())),
       };
+    }
     case "ls":
-      if (!arg) {
-        return { lines: ["writing/", "pages/", "programs/"] };
+      return done(listLines(root, cwd, args, env.columns));
+    case "tree": {
+      const target = args[0];
+      const node = lookup(root, resolvePath(cwd, target ?? "."));
+      if (!node) {
+        return done([error(`tree: ${target}: No such file or directory`)]);
       }
-      if (arg === "writing") {
-        return {
-          lines: ctx.posts.map((post) => `${post.slug}.md  ${post.date}`),
-        };
-      }
-      if (arg === "pages") {
-        return {
-          lines: ctx.pages.map((page) => `${page.name}  ${page.description}`),
-        };
-      }
-      if (arg === "programs") {
-        return { lines: ctx.windows.map((id) => `${id}.exe`) };
-      }
-      return { lines: [`No such folder: ${arg}`] };
-    case "cat": {
-      if (!arg) {
-        return { lines: ["Usage: cat <name>"] };
-      }
-      const post = findPost(ctx, arg);
-      if (post) {
-        return {
-          lines: [`Opening ${post.title}...`],
-          action: { type: "navigate", path: `/blog/${post.slug}` },
-        };
-      }
-      const page = ctx.pages.find((item) => item.name === arg);
-      if (page) {
-        return {
-          lines: [`Opening ${page.name}...`],
-          action: { type: "navigate", path: page.path },
-        };
-      }
-      return { lines: [`No such file: ${arg}`] };
+      return done(treeLines(node, target ?? cwd));
     }
+    case "cat":
     case "open": {
-      if (!arg) {
-        return { lines: ["Usage: open <name>"] };
-      }
-      const id = arg.replace(/\.exe$/, "");
-      if (ctx.windows.includes(id)) {
-        return {
-          lines: [`Opening ${id}...`],
-          action: { type: "open-window", id },
-        };
-      }
-      const post = findPost(ctx, arg);
-      const page = ctx.pages.find((item) => item.name === arg);
-      if (post || page) {
-        return runCommand(`cat ${arg}`, ctx);
-      }
-      return { lines: [`Cannot open: ${arg}`] };
+      const result = openNode(command, rest, root, cwd);
+      return done(result.lines, result.action);
     }
+    case "head":
+      return done(
+        rest ? headLines(root, cwd, rest) : [plain("Usage: head <post>")]
+      );
     case "echo":
-      return { lines: [collapsed.slice(5)] };
+      return done([plain(rest)]);
     case "clear":
-      return { lines: [], action: { type: "clear" } };
-    case "sound":
-      if (arg === "on" || arg === "off") {
-        return {
-          lines: [`Sound ${arg}.`],
-          action: { type: "sound", enabled: arg === "on" },
-        };
+      return done([], { type: "clear" });
+    case "sound": {
+      const choice = rest.toLowerCase();
+      if (choice === "on" || choice === "off") {
+        return done([plain(`Sound ${choice}.`)], {
+          type: "sound",
+          enabled: choice === "on",
+        });
       }
-      return { lines: ["Usage: sound on|off"] };
+      return done([plain("Usage: sound on|off")]);
+    }
+    case "fortune":
+      return done([plain(fortune(env.seed))]);
+    case "cowsay":
+      return done(cowsayLines(rest, env.columns));
+    case "rain":
+      if (env.reducedMotion) {
+        return done([
+          plain(
+            "No rain: your system asks for less motion. Imagine it falling."
+          ),
+        ]);
+      }
+      return done([], {
+        type: "animate",
+        frames: rainFrames({
+          columns: env.columns,
+          rows: RAIN_ROWS,
+          count: RAIN_FRAMES,
+          seed: env.seed,
+        }),
+        intervalMs: RAIN_INTERVAL_MS,
+        done: [plain("The rain eases.")],
+      });
     case "sudo":
-      return {
-        lines: ["Nice try. This incident will be reported to nobody."],
-      };
-    default:
-      return { lines: [`${command}: command not found. Try help.`] };
+      return done([
+        plain("Nice try. This incident will be reported to nobody."),
+      ]);
+    default: {
+      const suggestion = closestCommand(command);
+      return done([
+        error(`${command}: command not found.`),
+        suggestion
+          ? [seg(`Did you mean '${suggestion}'?`, "dim")]
+          : [seg("Try help.", "dim")],
+      ]);
+    }
   }
 }

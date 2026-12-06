@@ -7,6 +7,7 @@ import {
   getPostSlug,
 } from "../lib/blog";
 import { APPS } from "../lib/apps";
+import type { TerminalContext } from "../lib/terminal";
 import DesktopWindow from "./DesktopWindow.astro";
 
 const posts = await getBlogPosts();
@@ -26,22 +27,44 @@ const terminalContext = JSON.stringify({
       ? [{ name: app.id, path: app.href, description: app.blurb.toLowerCase() }]
       : []
   ),
-  posts: files.map((file) => ({
-    slug: file.slug,
-    title: file.title,
-    date: formatDate(file.date),
+  posts: posts.map((post, index) => ({
+    slug: files[index].slug,
+    title: post.data.title,
+    date: formatDate(post.data.pubDate),
+    description: post.data.description,
   })),
-});
+  feeds: APPS.flatMap((app) =>
+    app.href && app.category === "feeds"
+      ? [
+          {
+            name: app.href.slice(1),
+            path: app.href,
+            description: app.blurb.toLowerCase(),
+          },
+        ]
+      : []
+  ),
+} satisfies TerminalContext);
+const quickCommands = ["help", "ls", "neofetch", "whoami", "rain", "clear"];
 ---
 
 <DesktopWindow id="terminal" title="Terminal" position="terminal" program hidden>
   <div class="term" data-terminal data-context={terminalContext}>
-    {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable log must be reachable by keyboard so its output can be read */}
-    <div class="term-log" role="log" data-term-log tabindex="0" aria-label="Terminal output"></div>
-    <form class="term-form" data-term-form>
-      <label for="term-input">Command</label>
-      <input id="term-input" data-term-input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
-    </form>
+    <div class="term-screen" data-term-screen>
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable log must be reachable by keyboard so its output can be read */}
+      <div class="term-log" role="log" data-term-log tabindex="0" aria-label="Terminal output"></div>
+      <form class="term-form" data-term-form>
+        <label class="visually-hidden" for="term-input">Command</label>
+        <span class="term-prompt" data-term-prompt aria-hidden="true">visitor@petrichor:~$</span>
+        <input id="term-input" data-term-input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="type a command" />
+      </form>
+    </div>
+    {/* biome-ignore lint/a11y/useSemanticElements: a fieldset would add its own border and legend to the buttons */}
+    <div class="term-tap" role="group" aria-label="Quick commands">
+      {quickCommands.map((command) => (
+        <button type="button" data-term-run={command}>{command}</button>
+      ))}
+    </div>
   </div>
 </DesktopWindow>
 <DesktopWindow id="files" title="Files" position="files" program hidden>

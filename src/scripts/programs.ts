@@ -9,34 +9,212 @@ import {
 } from "../lib/invaders";
 import { TRACKS, trackDuration, trackTones } from "../lib/music";
 import { type GainLike, scheduleTones } from "../lib/sound";
-import { runCommand, type TerminalContext } from "../lib/terminal";
+import {
+  type AnimateAction,
+  runCommand,
+  type TerminalContext,
+  type TerminalEnv,
+  type TerminalSession,
+} from "../lib/terminal";
+import { bannerLines } from "../lib/terminal-art";
+import {
+  complete as completeInput,
+  optionsLine,
+} from "../lib/terminal-complete";
+import { buildFs } from "../lib/terminal-fs";
+import {
+  blank,
+  echoLine,
+  type Line,
+  plain,
+  promptText,
+} from "../lib/terminal-output";
+import { formatDuration } from "../lib/terminal-time";
 import { audioContext } from "./audio";
 
 const lifecycle: { controller: AbortController | undefined } = {
   controller: undefined,
 };
 
+const terminalSession: TerminalSession = { cwd: "~", history: [] };
+
 function initialiseTerminal(signal: AbortSignal) {
   const root = document.querySelector<HTMLElement>("[data-terminal]");
+  const screen = root?.querySelector<HTMLElement>("[data-term-screen]");
   const log = root?.querySelector<HTMLElement>("[data-term-log]");
   const form = root?.querySelector<HTMLFormElement>("[data-term-form]");
   const input = root?.querySelector<HTMLInputElement>("[data-term-input]");
-  if (!root || !log || !form || !input) {
+  const promptLabel = root?.querySelector<HTMLElement>("[data-term-prompt]");
+  if (!root || !screen || !log || !form || !input || !promptLabel) {
     return;
   }
   const context = JSON.parse(root.dataset.context ?? "{}") as TerminalContext;
-  const history: string[] = [];
-  let cursor = 0;
+  const fs = buildFs(context);
+  const session = terminalSession;
+  const terminalWindow = root.closest<HTMLElement>("[data-window]");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = matchMedia("(pointer: fine)");
+  let cursor = session.history.length;
+  let welcomed = false;
+  let rain: { timer: number; box: HTMLElement; done: Line[] } | undefined;
 
-  const print = (lines: string[], prompt = false) => {
-    for (const line of lines) {
-      const row = document.createElement("p");
-      row.textContent = prompt ? `$ ${line}` : line;
-      log.append(row);
+  const renderLine = (line: Line) => {
+    const row = document.createElement("p");
+    for (const part of line) {
+      const span = document.createElement("span");
+      span.textContent = part.text;
+      if (part.style) {
+        span.className = `t-${part.style}`;
+      }
+      if (part.hidden) {
+        span.setAttribute("aria-hidden", "true");
+      }
+      row.append(span);
     }
+    return row;
+  };
+
+  const print = (lines: Line[]) => {
+    log.append(...lines.map(renderLine));
     log.scrollTop = log.scrollHeight;
   };
-  print(["Timothy Brits terminal. Type help."]);
+
+  const showPrompt = () => {
+    promptLabel.textContent = promptText(session.cwd);
+  };
+
+  const measureColumns = () => {
+    const probe = document.createElement("span");
+    probe.className = "term-probe";
+    probe.setAttribute("aria-hidden", "true");
+    probe.textContent = "0".repeat(20);
+    screen.append(probe);
+    const glyph = probe.getBoundingClientRect().width / 20;
+    probe.remove();
+    const style = getComputedStyle(log);
+    const inner =
+      log.clientWidth -
+      Number.parseFloat(style.paddingLeft) -
+      Number.parseFloat(style.paddingRight);
+    return glyph > 0 && inner > 0 ? Math.floor(inner / glyph) : 40;
+  };
+
+  const environment = (): TerminalEnv => ({
+    now: Date.now(),
+    startedAt: performance.timeOrigin,
+    reducedMotion: reducedMotion.matches,
+    seed: Math.floor(Math.random() * 2 ** 31),
+    columns: measureColumns(),
+  });
+
+  const stopRain = (quiet = false) => {
+    if (!rain) {
+      return;
+    }
+    const { timer, box, done } = rain;
+    rain = undefined;
+    clearInterval(timer);
+    box.remove();
+    if (!quiet) {
+      print(done);
+    }
+  };
+
+  const startRain = (action: AnimateAction) => {
+    const box = document.createElement("div");
+    box.className = "term-anim";
+    box.setAttribute("aria-hidden", "true");
+    log.append(box);
+    let index = 0;
+    const draw = () => {
+      box.replaceChildren(...action.frames[index].map(renderLine));
+      log.scrollTop = log.scrollHeight;
+    };
+    draw();
+    const timer = window.setInterval(() => {
+      index += 1;
+      if (terminalWindow?.hidden) {
+        stopRain(true);
+      } else if (index >= action.frames.length) {
+        stopRain();
+      } else {
+        draw();
+      }
+    }, action.intervalMs);
+    rain = { timer, box, done: action.done };
+  };
+
+  const welcome = () => {
+    if (welcomed) {
+      return;
+    }
+    welcomed = true;
+    const env = environment();
+    print(
+      bannerLines({
+        uptime: formatDuration(env.now - env.startedAt),
+        programs: context.windows.length,
+        posts: context.posts.length,
+        columns: env.columns,
+      })
+    );
+    print([plain("Type help, or use the buttons below."), blank()]);
+  };
+
+  const execute = (value: string) => {
+    stopRain();
+    if (value.trim()) {
+      session.history.push(value);
+    }
+    cursor = session.history.length;
+    print([echoLine(session.cwd, value)]);
+    const result = runCommand(value, context, session, environment());
+    session.cwd = result.cwd;
+    showPrompt();
+    print(result.lines);
+    const { action } = result;
+    if (!action) {
+      return;
+    }
+    if (action.type === "clear") {
+      log.replaceChildren();
+    } else if (action.type === "open-window") {
+      document.dispatchEvent(
+        new CustomEvent("os:request-open", { detail: { id: action.id } })
+      );
+    } else if (action.type === "navigate") {
+      navigate(action.path);
+    } else if (action.type === "open-url") {
+      location.assign(action.path);
+    } else if (action.type === "sound") {
+      document.dispatchEvent(
+        new CustomEvent("timothybrits:sound", {
+          detail: { enabled: action.enabled },
+        })
+      );
+    } else {
+      startRain(action);
+    }
+  };
+
+  const complete = () => {
+    const value = input.value;
+    if (!value.trim() || input.selectionStart !== value.length) {
+      return false;
+    }
+    const result = completeInput(value, session.cwd, fs);
+    if (result.value !== value) {
+      input.value = result.value;
+      return true;
+    }
+    if (result.options.length > 1) {
+      print([echoLine(session.cwd, value), optionsLine(result.options)]);
+      return true;
+    }
+    return false;
+  };
+
+  showPrompt();
 
   form.addEventListener(
     "submit",
@@ -44,29 +222,7 @@ function initialiseTerminal(signal: AbortSignal) {
       event.preventDefault();
       const value = input.value;
       input.value = "";
-      if (value.trim()) {
-        history.push(value);
-        cursor = history.length;
-      }
-      print([value], true);
-      const result = runCommand(value, context);
-      print(result.lines);
-      const { action } = result;
-      if (action?.type === "clear") {
-        log.replaceChildren();
-      } else if (action?.type === "open-window") {
-        document.dispatchEvent(
-          new CustomEvent("os:request-open", { detail: { id: action.id } })
-        );
-      } else if (action?.type === "navigate") {
-        navigate(action.path);
-      } else if (action?.type === "sound") {
-        document.dispatchEvent(
-          new CustomEvent("timothybrits:sound", {
-            detail: { enabled: action.enabled },
-          })
-        );
-      }
+      execute(value);
     },
     { signal }
   );
@@ -74,6 +230,14 @@ function initialiseTerminal(signal: AbortSignal) {
   input.addEventListener(
     "keydown",
     (event) => {
+      if (rain) {
+        stopRain();
+        if (event.key !== "Escape" && event.key !== "Tab") {
+          event.preventDefault();
+        }
+        return;
+      }
+      const { history } = session;
       if (event.key === "ArrowUp" && cursor > 0) {
         cursor -= 1;
         input.value = history[cursor];
@@ -82,19 +246,76 @@ function initialiseTerminal(signal: AbortSignal) {
         cursor += 1;
         input.value = history[cursor] ?? "";
         event.preventDefault();
+      } else if (
+        event.key === "Tab" &&
+        !event.shiftKey &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        complete()
+      ) {
+        event.preventDefault();
+      } else if (event.ctrlKey && event.key.toLowerCase() === "l") {
+        event.preventDefault();
+        log.replaceChildren();
+      } else if (
+        event.ctrlKey &&
+        event.key.toLowerCase() === "c" &&
+        input.selectionStart === input.selectionEnd
+      ) {
+        event.preventDefault();
+        print([echoLine(session.cwd, `${input.value}^C`)]);
+        input.value = "";
+        cursor = history.length;
       }
     },
     { signal }
   );
 
-  const terminalWindow = root.closest<HTMLElement>("[data-window]");
+  for (const button of root.querySelectorAll<HTMLButtonElement>(
+    "[data-term-run]"
+  )) {
+    button.addEventListener(
+      "click",
+      () => execute(button.dataset.termRun ?? ""),
+      { signal }
+    );
+  }
+
+  screen.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target as HTMLElement;
+      if (
+        finePointer.matches &&
+        getSelection()?.isCollapsed !== false &&
+        !target.closest("button, a, input")
+      ) {
+        input.focus({ preventScroll: true });
+      }
+    },
+    { signal }
+  );
+
   const focusInput = () => {
-    if (matchMedia("(pointer: fine)").matches) {
+    if (finePointer.matches) {
       input.focus();
     }
   };
-  terminalWindow?.addEventListener("os:open", focusInput, { signal });
+  terminalWindow?.addEventListener(
+    "os:open",
+    () => {
+      welcome();
+      focusInput();
+    },
+    { signal }
+  );
+  terminalWindow?.addEventListener("os:close", () => stopRain(true), {
+    signal,
+  });
+  signal.addEventListener("abort", () => stopRain(true));
   if (terminalWindow && !terminalWindow.hidden) {
+    welcome();
     focusInput();
   }
 }

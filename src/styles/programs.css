@@ -1,48 +1,175 @@
 /* The four programs: Terminal, Files, Invaders and Music. Console surfaces stay dark inside the light windows. */
+/* Terminal colours on #101b19: ink 15.41, sage 7.18, cyan 9.03, yellow 10.62, coral 8.59, dim 7.43. */
 .term {
+  --term-bg: #101b19;
+  --term-ink: var(--panel-ink);
+  --term-sage: var(--sage-text);
+  --term-cyan: #7fc4d6;
+  --term-yellow: #e3c76f;
+  --term-coral: #ff9a8a;
+  --term-dim: #a3aaa6;
+  --term-ring: var(--icon-white);
   display: grid;
   gap: var(--s3);
 }
 
-.term-log {
-  height: 280px;
-  overflow-y: auto;
-  padding: var(--s3);
-  border-radius: var(--radius);
-  background: var(--icon-dark);
-  color: var(--panel-ink);
+.term-screen,
+.term-probe {
   font: 400 0.875rem / 1.5 var(--font-mono);
 }
 
-.term-log p {
+.term-screen {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--term-bg);
+  color: var(--term-ink);
+}
+
+.term-probe {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+}
+
+.term-log {
+  height: clamp(220px, 42svh, 400px);
+  overflow-y: auto;
+  padding: var(--s3) var(--s3) var(--s1);
+}
+
+.term-log p,
+.term-anim p {
   margin: 0;
-  color: var(--panel-ink);
+  color: inherit;
   font: inherit;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.term-form {
-  display: flex;
-  gap: var(--s2);
-  align-items: center;
+.term-log p:empty {
+  min-height: 1.5em;
 }
 
-.term-form label {
-  font: 600 0.8125rem / 1 var(--font-sans);
+.term-anim {
+  color: var(--term-cyan);
+}
+
+.t-prompt,
+.t-ok,
+.t-exec {
+  color: var(--term-sage);
+}
+
+.t-prompt,
+.t-dir,
+.t-accent {
+  font-weight: 600;
+}
+
+.t-dir,
+.t-key,
+.t-art,
+.t-rain {
+  color: var(--term-cyan);
+}
+
+.t-accent {
+  color: var(--term-yellow);
+}
+
+.t-error {
+  color: var(--term-coral);
+}
+
+.t-dim {
+  color: var(--term-dim);
+}
+
+.t-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.term-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s2);
+  align-items: center;
+  padding: 0 var(--s3) var(--s2);
+}
+
+.term-prompt {
+  color: var(--term-sage);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .term-form input {
-  flex: 1;
+  flex: 1 1 12ch;
   min-width: 0;
-  min-height: 40px;
-  padding: 0 var(--s3);
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--term-ink);
+  font: inherit;
+  caret-color: var(--term-sage);
+}
+
+.term-form input::placeholder {
+  color: var(--term-dim);
+  opacity: 1;
+}
+
+.term :focus-visible {
+  outline: 3px solid var(--term-ring);
+  outline-offset: -3px;
+}
+
+.term-tap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: var(--s2);
+}
+
+.term-tap button {
+  min-height: 28px;
+  padding: 0 var(--s2);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
-  font: 400 1rem / 1 var(--font-mono);
-  caret-color: var(--signal);
+  font: 600 0.875rem / 1 var(--font-mono);
+  cursor: pointer;
+}
+
+.term-tap button:hover {
+  background: var(--paper-deep);
+}
+
+.term .term-tap :focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  .term-log {
+    height: clamp(240px, calc(100svh - 340px), 640px);
+  }
+
+  .term-form input {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .term-tap button {
+    min-height: 44px;
+  }
 }
 
 .file-toolbar {
