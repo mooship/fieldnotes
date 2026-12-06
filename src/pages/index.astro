@@ -1,6 +1,5 @@
 ---
 import DesktopWindow from "../components/DesktopWindow.astro";
-import Icon from "../components/Icon.astro";
 import Layout from "../layouts/Layout.astro";
 import { SITE_TITLE } from "../lib/blog";
 import { Content as IntroContent } from "../sections/intro.md";
@@ -18,8 +17,14 @@ import { Content as SupportContent } from "../sections/support.md";
   <main id="main-content" class="desktop-home" tabindex="-1">
     <DesktopWindow id="welcome" title="About me" position="welcome">
       <div class="desktop-intro">
-        <div class="intro-avatar" aria-hidden="true">
-          <Icon name="face" size={120} />
+        <div class="intro-avatar">
+          <img
+            src="/avatar.svg"
+            alt="Illustration of a friendly green dinosaur"
+            width="120"
+            height="120"
+            decoding="async"
+          />
         </div>
         <div class="intro-copy">
           <h1>Timothy Brits</h1>

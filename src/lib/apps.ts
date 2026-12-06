@@ -44,7 +44,7 @@ export const APPS: readonly AppEntry[] = [
     name: "Hello",
     blurb: "Who I am",
     category: "pages",
-    icon: "face",
+    icon: "dino",
     href: "/",
     window: "welcome",
     desktop: true,

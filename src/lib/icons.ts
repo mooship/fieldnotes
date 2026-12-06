@@ -7,7 +7,6 @@ export const ICON_NAMES = [
   "arrow-left",
   "arrow-right",
   "drop",
-  "face",
   "document",
   "folder",
   "briefcase",
@@ -22,6 +21,7 @@ export const ICON_NAMES = [
   "power",
   "search",
   "rss",
+  "dino",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
