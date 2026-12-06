@@ -8,6 +8,9 @@ const HOME_WINDOWS = [
   { id: "window-malak", title: "Malak", icon: "Malak" },
 ] as const;
 
+/** The panel is 44px tall; the rest leaves room for its top edge and the focus ring. */
+const PANEL_CLEARANCE = 56;
+
 async function gotoReady(page: Page, path: string) {
   await page.goto(path);
   const expectedView = path.includes("view=plain") ? "plain" : "desktop";
@@ -71,6 +74,60 @@ test("the Projects link opens and focuses a closed Projects window from the keyb
     .getByRole("button", { name: "Close Projects", exact: true })
     .click();
   await expect(link).toBeFocused();
+});
+
+test("the Projects link restores a minimised Projects window", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  await page
+    .getByRole("button", { name: "Minimise Projects", exact: true })
+    .click();
+  await expect(page.locator("#window-projects")).toBeHidden();
+  await page
+    .getByRole("navigation", { name: "Start here" })
+    .getByRole("link", { name: "Projects" })
+    .click();
+  await expect(page.locator("#window-projects")).toBeVisible();
+  await expect(page.locator("#window-projects")).toBeFocused();
+});
+
+test("the Projects link shows Projects even when About me is maximised", async ({
+  page,
+}) => {
+  await gotoReady(page, "/?view=desktop");
+  await page
+    .getByRole("button", { name: "Maximise About me", exact: true })
+    .click();
+  await expect(page.locator("#window-welcome")).toHaveClass(/is-maximised/);
+  await page
+    .getByRole("navigation", { name: "Start here" })
+    .getByRole("link", { name: "Projects" })
+    .click();
+  await expect(page.locator("#window-welcome")).not.toHaveClass(/is-maximised/);
+  await expect(
+    page.getByRole("button", { name: "Maximise About me", exact: true })
+  ).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#window-projects")).toBeFocused();
+  const covered = await page.locator("#window-projects").evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const top = document.elementFromPoint(
+      box.left + box.width / 2,
+      Math.min(box.top + 40, globalThis.innerHeight - 80)
+    );
+    return !el.contains(top);
+  });
+  expect(covered).toBe(false);
+});
+
+test("the Projects link works in plain view", async ({ page }) => {
+  await gotoReady(page, "/?view=plain");
+  await page
+    .getByRole("navigation", { name: "Start here" })
+    .getByRole("link", { name: "Projects" })
+    .click();
+  await expect(page.locator("#window-projects")).toBeVisible();
+  await expect(page.locator("#window-projects")).toBeInViewport();
 });
 
 test("the Work link navigates to the CV from the keyboard", async ({
@@ -1504,7 +1561,9 @@ test.describe("touch devices", () => {
       for (const link of await links.all()) {
         const box = (await link.boundingBox())!;
         expect(box.height).toBeGreaterThanOrEqual(44);
-        expect(box.y + box.height).toBeLessThanOrEqual(size.height - 56);
+        expect(box.y + box.height).toBeLessThanOrEqual(
+          size.height - PANEL_CLEARANCE
+        );
       }
     }
   });
