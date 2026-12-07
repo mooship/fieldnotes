@@ -206,6 +206,28 @@ test.describe("search", () => {
   }
 });
 
+test.describe("link previews", () => {
+  for (const path of PAGES) {
+    test(`${path} has a large social image that resolves`, async ({
+      page,
+      request,
+    }) => {
+      await page.goto(path);
+      const image = await page
+        .locator('meta[property="og:image"]')
+        .getAttribute("content");
+      expect(image, "og:image").toMatch(/^https:\/\/.+\/og\/.+\.png$/);
+      await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+        "content",
+        "summary_large_image"
+      );
+      const response = await request.get(new URL(image ?? "").pathname);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toBe("image/png");
+    });
+  }
+});
+
 test.describe("accessibility scans", () => {
   for (const colorScheme of ["light", "dark"] as const) {
     for (const width of [320, 1280]) {

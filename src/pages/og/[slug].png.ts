@@ -54,14 +54,21 @@ async function loadFonts(): Promise<OgFonts> {
 }
 
 /**
-Generates one static `/og/<slug>.png` route per published post.
+Generates one static `/og/<slug>.png` route per published post, plus
+`/og/default.png`, the card `Layout.astro` uses for every page without its own.
 */
 export const getStaticPaths: GetStaticPaths = async () => {
   const posts = await getBlogPosts();
-  return posts.map((post) => ({
-    params: { slug: getPostSlug(post.id) },
-    props: { title: post.data.title },
-  }));
+  return [
+    {
+      params: { slug: "default" },
+      props: { title: "Software developer in Pretoria" },
+    },
+    ...posts.map((post) => ({
+      params: { slug: getPostSlug(post.id) },
+      props: { title: post.data.title },
+    })),
+  ];
 };
 
 const contours = {
