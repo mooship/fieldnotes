@@ -18,4 +18,4 @@ An AI agent roleplaying an architect can give you something that looks like an a
 
 I'd rather work on a team where everyone owns something deeply than one where everyone can theoretically cover everything. The coverage looks identical on a planning board; the quality gap only shows up later, when a specialist who's been accountable for their part of the process notices something wrong before they can even explain why.
 
-I reach for AI tools constantly, and the ones that stick are the ones that make me better at what I already know how to do. They reduce friction in the work; they don't replace the years that made me worth using them. A tool that simulates expertise will never build it in you, and that gap doesn't show up in the prototype. It shows up later, when something breaks and nobody in the room has seen it break before.
+I reach for AI tools constantly, and the ones that stick are the ones that make me better at what I already know how to do. They don't replace the years that made me worth using them, and a tool that simulates expertise won't build it in you. You find that out when something breaks and nobody in the room has seen it break before.
