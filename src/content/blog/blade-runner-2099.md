@@ -1,20 +1,20 @@
 ---
 title: "Blade Runner 2099"
-description: "I really enjoyed Blade Runner 2099, mostly for the cast, and I'd like to see more of it."
+description: "A show I enjoyed a lot, with a cast I'd happily watch again."
 pubDate: 2026-12-07
 tags:
   - "tv"
   - "sci-fi"
 ---
 
-I finished Blade Runner 2099 and it was excellent. I really enjoyed it.
+I've just finished Blade Runner 2099 and I'm still thinking about it. It's one of the best things I've watched this year.
 
-Michelle Yeoh plays Olwen, a replicant Blade Runner who is close to the end of her life. Hunter Schafer plays Cora, a human who passes herself off as a replicant to get away from the life she was stuck in. That's about as much as I'll say, because it's better to go in knowing little.
+Michelle Yeoh plays Olwen, a replicant Blade Runner nearing the end of her life. Hunter Schafer plays Cora, a human who poses as a replicant to get out from under the life she was born into. I'll leave the plot there, since it's a show that's nicer to walk into without much warning.
 
-The cast is the reason I liked it so much. Michelle Yeoh is great, and Hunter Schafer matches her. It was good to see a trans actress and an Asian actress at the front of a big sci-fi series, which doesn't happen as often as it should.
+The cast won me over first. Yeoh has the presence you'd expect, and Schafer keeps up with her easily. A trans actress and an Asian actress carrying a big sci-fi show is still rare enough to notice, and I enjoyed it.
 
-I also liked seeing replicant society. The visuals are stunning, and the fight scenes are explosive.
+I also liked how much time the show spends on replicant society. It gave me a proper sense of these people and how they live, which I hadn't realised I wanted until I had it. And it looks fantastic: the sets and the lighting are gorgeous, and when the fights come, they hit hard.
 
-Reviews were mixed. A lot of critics liked the leads and found the writing or the pacing lacking. I get that, but it didn't spoil it for me.
+I know the reviews were mixed. Most critics liked the leads and had more trouble with the writing and the pace. I can see their point, but I was too busy enjoying it to mind.
 
-The showrunner has said it was written as one complete story, and there's no second season announced. I'd still like more. If you liked the original films, give it a watch.
+There's no second season announced, and the showrunner says she wrote it as one complete story. I'd still like to see more. If the original films did anything for you, give it a go.
