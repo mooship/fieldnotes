@@ -31,8 +31,8 @@ I work for a software consultancy, on contract with a property data and analytic
 
 ## Education and certification
 
-**BSc Information Technology, North-West University · 2020**
-Awarded with distinction. Golden Key International Honour Society inductee.
+**BSc Information Technology, North-West University, Potchefstroom · 2018 to 2020**
+Graduated cum laude. Golden Key International Honour Society inductee.
 
 **Microsoft Azure Fundamentals (AZ-900) · July 2025**
 

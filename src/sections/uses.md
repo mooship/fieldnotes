@@ -20,6 +20,7 @@
 
 - Cloudflare (Workers, D1, R2) is my default for hosting and storage: deploys are fast and the free tier is generous.
 - PostgreSQL on [Neon](https://neon.tech) when a project needs a relational database.
+- [Tailscale](https://tailscale.com) for reaching my own machines from anywhere. It just works, which is the highest praise I have for networking.
 
 ## AI
 
