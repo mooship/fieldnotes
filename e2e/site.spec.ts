@@ -181,7 +181,7 @@ test.describe("without JavaScript", () => {
   test("the home page still has all of its content", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "public digital infrastructure"
+      "software should belong to the people who use it"
     );
     await expect(page.getByRole("heading", { name: "MapCairn" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Email" })).toBeVisible();
