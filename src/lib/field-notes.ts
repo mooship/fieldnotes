@@ -34,6 +34,19 @@ export const FIELD_NOTES: readonly string[] = [
   "North is only up by habit. Medieval maps put east on top.",
   "The equator is the only line nobody had to argue about.",
   "The prime meridian was decided by vote. France abstained.",
+  "Don't panic. Check the logs.",
+  "The answer is 42. The question is still in code review.",
+  "Make it so, said Picard. He did not have to estimate it.",
+  "I've seen things you wouldn't believe. Mostly legacy code.",
+  "Do or do not. There is no try, only catch.",
+  "One does not simply deploy on a Friday.",
+  "The spice must flow. So must the deploy pipeline.",
+  "Sul sul, world.",
+  "You have died. Restore from backup.",
+  "Construction complete. Tests pending.",
+  "The cake is a lie, and so is the estimate.",
+  "Resistance is futile. So is arguing with the linter.",
+  "You must construct additional pylons. And tests.",
 ];
 
 /** The longest a note may be before it risks a third line on a phone. */
