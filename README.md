@@ -1,6 +1,6 @@
 # Timothy Brits
 
-My personal site and blog, set out as Petrichor, a small desktop with a panel, a searchable Menu, windows you can minimise, maximise and close, and a few programs (Terminal, Files, Music, Dig Site, Settings, System Monitor and About Petrichor). The Terminal is a small working shell: folders, pipes, redirects, variables, `grep` over the posts and a writable `~/notes` that lives only until the page closes. It's built with Astro, TypeScript 7 and plain CSS. A visible **Plain view** link switches to ordinary reading. There are tags, full-text search, three feeds and generated share images.
+My personal site and blog, laid out like a survey sheet and called Datum, after the fixed reference point every measurement on a map is taken from. Warm paper by day, a deep ink chart by night (it follows your system setting), one jacaranda-violet accent, numbered sheets and coordinates in the margin. It reads fine with no JavaScript at all. It's built with Astro, TypeScript 7 and plain CSS, with tags, full-text search, three feeds and generated share images.
 
 ## Running it
 
@@ -36,44 +36,38 @@ The dev server runs at http://localhost:4321.
 
 ```text
 src/
-  pages/            Routes: home, /now, /work, /uses, /colophon, 404, feeds,
-                    robots.txt, llms.txt, the blog and tags, OG images,
-                    /health
-  sections/         Markdown for the home windows and the standalone pages
+  pages/            Routes: home, /work, /projects, /now, /uses, /colophon,
+                    /malak, 404, feeds, robots.txt, llms.txt, the blog and
+                    tags, OG images, /health
+  sections/         Markdown for the home sheets and the standalone pages
   content/blog/     Blog posts
-  components/       DesktopWindow, Icon, PostListItem, TagList
-  layouts/          Layout.astro (desktop and reading pages)
-  scripts/          desktop.ts (windows, view preference, sizing), email.ts
-  lib/              Blog, feed, XML, email and easter-egg
+  components/       Contour, PostListItem, TagList
+  layouts/          Layout.astro (header, sheet strip, footer, SEO)
+  scripts/          email.ts
+  lib/              Blog, feed, XML, email, contrast and easter-egg
                     helpers, each with a test file
-  styles/           tokens, base, typography, code, print, desktop
+  styles/           tokens, base, typography, shell, code, print
   __mocks__/        Vitest stub for astro:content
 public/             Favicons, _headers and other static files
-e2e/                Playwright seed and desktop accessibility checks
+e2e/                Playwright seed, site checks and axe scans
 ```
 
 ## Editing content
 
-1. Home windows come from `src/sections/`. About me is `intro.md`, Projects is `opensource.md`, Personal is `personal.md` and Malak is `malak.md`. The blog is reached from the Writing desktop icon and Menu entry, not from the home page. `src/pages/index.astro` maps sections to windows.
-2. `/now`, `/work`, `/uses` and `/colophon` read the markdown file of the same name in `src/sections/`. The Work page is a short CV, not a second record of employment details.
+1. The home page is `src/pages/index.astro`: a hero (the statement lives in that file, `intro.md` is the line under it) and three sheets. Projects is `opensource.md`, Writing is the two newest posts and Now is `now.md`. The footer shows `personal.md`. Malak is `malak.md`, on her own page at `/malak` and linked from the footer only.
+2. `/now`, `/work`, `/uses`, `/colophon` and `/malak` read the markdown file of the same name in `src/sections/`. The Work page is a short CV, not a second record of employment details.
 3. Posts go in `src/content/blog/`. Frontmatter takes `title`, `description`, `pubDate`, `updatedDate`, `draft` and `tags` (an array). `draft: true` keeps a post out of the blog index, all three feeds, the sitemap and `llms.txt`.
 4. Run `pnpm run lint`, `pnpm test` and `pnpm run build` before pushing.
 
 ### Styles
 
-Colours and spacing are custom properties in `src/styles/tokens.css`; element rules live in `src/styles/base.css`. The shell is `src/layouts/Layout.astro`, window controls are `src/components/DesktopWindow.astro`, geometry is `src/styles/desktop.css` and behaviour is `src/scripts/desktop.ts`.
+Colours and spacing are custom properties in `src/styles/tokens.css`, in a day set and a night set that switches on `prefers-color-scheme`. Element rules live in `base.css` and `typography.css`; the header, footer, buttons and cards are in `shell.css`. The shell is `src/layouts/Layout.astro`.
 
-The look is a desktop with its own name, raindrop mark, icons and palette, rain on warm stone: a warm charcoal bottom panel, light warm stone windows, a fern green accent (Fern, Rain, Clay, Heather and Rowan can be chosen in Settings) and a deep petrol wallpaper (`#0d3a45`), one light scheme for every system colour preference. Print is always black on white. The apps catalogue in `src/lib/apps.ts` feeds the Menu and the desktop icons.
+Type is Newsreader for reading and headings and JetBrains Mono for coordinates, labels and code, served locally through Astro's font API (`fontProviders.fontsource()`), which injects the declarations at build time. Print is always black on white.
 
-Type is Ubuntu Sans for the interface and reading text and JetBrains Mono for code and the terminal, served locally through Astro's font API (`fontProviders.fontsource()`), which injects the declarations at build time.
+### Accessibility
 
-### Accessible views
-
-`?view=plain` shows the same content in normal flow and `?view=desktop` brings the windows back. The panel link and the Menu switch the current route, and `timothybrits-view` stores the choice locally. The wallpaper shifts between dawn, day, dusk and night colours with the visitor's local hour, a tap on the bare wallpaper makes a ripple, and a bell in the panel lists new posts, with `timothybrits-seen-posts` remembering which ones were read. The Terminal also has `petal`, a small package manager over the projects, pages and programs. Without JavaScript the site defaults to plain. On a large screen the desktop is a fixed surface: the page does not scroll, each window scrolls its own contents and windows can be dragged by their title bar or moved with Alt and the arrow keys. Below 761px the windows stack and touch scrolling stays native. Print includes all content without the chrome.
-
-Escape on a window or its title bar closes the window; Escape in the Menu closes the Menu. Escape inside the window body (the blog search field, for example) is left alone. Closing returns focus to what opened the window, minimise keeps a button in the window list, and focus never traps the keyboard. Reduced motion removes transitions.
-
-Ink on paper is 12.86:1, links on paper 7.35:1 and panel text on the panel 12.39:1. Desktop targets are at least 24px and phone targets 44px. Run the browser checks after changing focus, controls or layout.
+Every page is a plain document: real headings, lists and links, a skip link, a 3px focus ring and 44px targets in the chrome. The contour drawings are decorative and hidden from assistive technology. Body text and links hold AAA contrast in both schemes, which `src/lib/contrast.test.ts` asserts from `tokens.css`. Reduced motion removes transitions. Run the browser checks after changing focus, layout or colours.
 
 ## Stack
 
@@ -83,7 +77,7 @@ Ink on paper is 12.86:1, links on paper 7.35:1 and panel text on the panel 12.39
 - Vitest with happy-dom
 - A Lefthook pre-commit hook that formats and lints staged files (`pnpm install` sets it up); unit tests run separately and in CI
 - `@astrojs/sitemap` and `astro-pagefind` for the sitemap and search
-- Share images drawn with `satori` and `sharp` in the site's own Ubuntu Sans
+- Share images drawn with `satori` and `sharp` in the site's own Newsreader
 - RSS, Atom and JSON feeds
 - Cloudflare Workers through `@astrojs/cloudflare`. `public/_headers` sets a strict CSP and cache rules for that host, so any new external script, font, image or API call needs an entry there too.
 
@@ -98,7 +92,7 @@ pnpm run build
 pnpm run test:e2e
 ```
 
-The browser checks cover keyboard controls, main and skip-link focus, footer clearance, the plain-view preference, mobile reflow, reduced motion, content without JavaScript, and WCAG A and AA axe scans at phone and desktop widths. They also run in CI with lint, builds and unit tests on Node 24. They don't prove full accessibility; screen-reader, zoom and touch checks still have to be done by hand.
+The browser checks cover the skip link, nav links, no sideways scroll from 320px up, touch targets, both colour schemes, reduced motion, content without JavaScript, and WCAG A and AA axe scans of every page at phone and desktop widths in both schemes. They also run in CI with lint, builds and unit tests on Node 24. They don't prove full accessibility; screen-reader, zoom and touch checks still have to be done by hand.
 
 Pushes to `main` deploy automatically through Cloudflare, so run these checks before you push. Don't run `pnpm run deploy`, `pnpm run deploy:ci` or any `cf` command that touches the production database or secrets by hand without asking first.
 

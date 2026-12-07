@@ -27,4 +27,4 @@
 
 ## This site
 
-[Astro](https://astro.build) with static output, deployed to Cloudflare Workers and measured with Cloudflare Web Analytics (no cookies). Type is [Ubuntu Sans](https://fontsource.org/fonts/ubuntu-sans) for the interface and reading and [JetBrains Mono](https://fontsource.org/fonts/jetbrains-mono) for code and the terminal.
+[Astro](https://astro.build) with static output, deployed to Cloudflare Workers and measured with Cloudflare Web Analytics (no cookies). Type is [Newsreader](https://fontsource.org/fonts/newsreader) for reading and [JetBrains Mono](https://fontsource.org/fonts/jetbrains-mono) for code and metadata.

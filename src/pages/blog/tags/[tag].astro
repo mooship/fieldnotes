@@ -1,4 +1,5 @@
 ---
+import BackLink from "../../../components/BackLink.astro";
 import PostListItem from "../../../components/PostListItem.astro";
 import Layout from "../../../layouts/Layout.astro";
 import {
@@ -28,41 +29,23 @@ const postsWithMeta = posts.map((post) => ({
 <Layout
   title={`${tag} · ${SITE_TITLE}`}
   description={`Posts tagged "${tag}" on ${SITE_TITLE}.`}
-  windowLabel={`Tag: ${tag}`}
+  sheet={`Writing · Tag: ${tag}`}
   type="website"
 >
   <div class="page">
     <p class="meta-label eyebrow">Tag</p>
     <h1 class="page-title">{tag}</h1>
-    <ul>
+    <ul class="wide post-list">
       {postsWithMeta.map(({ post, readingTime }) => (
-        <PostListItem post={post} readingTime={readingTime} />
+        <PostListItem post={post} readingTime={readingTime} level={2} />
       ))}
     </ul>
-    <a href="/blog/tags" class="nav-link back-link no-print">
-      <span aria-hidden="true">&larr;</span> All tags
-    </a>
+    <BackLink href="/blog/tags" label="All tags" />
   </div>
 </Layout>
 
 <style>
-  .page {
-    margin: auto;
-    padding-top: var(--s6);
-  }
-
   .eyebrow {
     margin: 0 0 var(--s2) 0;
-  }
-
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 var(--s12) 0;
-    border-top: 1px solid var(--rule);
-  }
-
-  .back-link {
-    margin-top: var(--s6);
   }
 </style>

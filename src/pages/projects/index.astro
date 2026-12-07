@@ -1,0 +1,20 @@
+---
+import BackLink from "../../components/BackLink.astro";
+import Layout from "../../layouts/Layout.astro";
+import { SITE_TITLE } from "../../lib/blog";
+import { Content as OpenSourceContent } from "../../sections/opensource.md";
+---
+
+<Layout
+  title={`Projects · ${SITE_TITLE}`}
+  ogTitle="Projects"
+  description="Open source projects by Timothy Brits: MapCairn, a toolkit for public maps, and geolint, a GeoJSON linter."
+  sheet="Projects"
+  type="website"
+>
+  <div class="page">
+    <h1 class="page-title">Projects</h1>
+    <div class="wide"><OpenSourceContent /></div>
+    <BackLink />
+  </div>
+</Layout>

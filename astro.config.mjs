@@ -46,31 +46,16 @@ export default defineConfig({
     },
     {
       provider: fontProviders.fontsource(),
-      name: "Ubuntu Sans",
-      cssVariable: "--font-sans",
+      name: "Newsreader",
+      cssVariable: "--font-serif",
       weights: [400, 500, 600],
-      styles: ["normal"],
-      fallbacks: ["system-ui", "sans-serif"],
+      styles: ["normal", "italic"],
+      fallbacks: ["Georgia", "serif"],
     },
   ],
   cacheDir: "./.astro-cache",
   build: {
     inlineStylesheets: "never",
-  },
-  vite: {
-    define: {
-      __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
-    },
-    build: {
-      // Force every component script to its own external, immutable-cached
-      // /_astro/*.js file rather than inlined into the page. A page with any
-      // inline `<script type="module">` (no src) makes the ClientRouter
-      // inject a `data:application/javascript,` synchronization barrier on
-      // every soft navigation, which this site's CSP (script-src has no
-      // data:) then blocks. Keeping every script external avoids the
-      // barrier entirely instead of relaxing the CSP to allow it.
-      assetsInlineLimit: (file) => (file.endsWith(".js") ? false : undefined),
-    },
   },
   prefetch: {
     prefetchAll: true,

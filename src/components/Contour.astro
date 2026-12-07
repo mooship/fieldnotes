@@ -1,0 +1,19 @@
+---
+import {
+  CONTOUR_VIEWBOX,
+  HILL,
+  RINGS,
+  ringTransform,
+  SUMMIT,
+} from "../lib/contour";
+
+/**
+Decorative contour lines, like a hill on a map. Hidden from assistive
+technology: it never carries meaning.
+*/
+---
+
+<svg class="contour" viewBox={CONTOUR_VIEWBOX} aria-hidden="true" focusable="false">
+  {RINGS.map((ring) => <path transform={ringTransform(ring)} d={HILL} />)}
+  <path class="mark" d={SUMMIT}></path>
+</svg>

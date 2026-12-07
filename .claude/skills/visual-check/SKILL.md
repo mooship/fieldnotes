@@ -1,6 +1,6 @@
 ---
 name: visual-check
-description: Confirm a visible change by looking at the running site. Run it on its own port, take screenshots at phone, tablet and desktop sizes in both colour schemes and in the desktop and plain views the change affects, say what looks wrong or hard to use, fix it, and stop everything started. Use for any change that alters what the site shows, before pushing, and whenever someone asks to look at, screenshot or verify the running site.
+description: Confirm a visible change by looking at the running site. Run it on its own port, take screenshots at phone, tablet and desktop sizes in both colour schemes, say what looks wrong or hard to use, fix it, and stop everything started. Use for any change that alters what the site shows, before pushing, and whenever someone asks to look at, screenshot or verify the running site.
 ---
 
 # Visual check
@@ -21,24 +21,24 @@ Save every image under `.tmp-visual/` (ignored by git), named for size, scheme, 
 
 | Size | Viewport |
 | --- | --- |
-| Narrow phone | 320x640 (windows stacked, no horizontal scroll, no layout shift) |
+| Narrow phone | 320x640 (no horizontal scroll, no layout shift) |
 | Phone | 390x844 |
-| Tablet | 820x1180 (above the 761px breakpoint, so the desktop shell) |
+| Tablet | 820x1180 |
 | Desktop | 1440x900 |
 
-- Cover light and dark (`--color-scheme`; the site follows the system setting only) and, where the change touches the shell, both views (`?view=desktop` and `?view=plain`). The site is English only.
-- Show the state the change affects (a window closed or moved, the actions menu open, a post with its contents list), not only the bare page. Pages to consider: `/`, `/blog`, a post, `/now`, `/work`, `/uses`, `/colophon`.
+- Cover light and dark (`--color-scheme`; the site follows the system setting only). The site is English only.
+- Show the state the change affects (a post with its contents list, a focused link, the footer), not only the bare page. Pages to consider: `/`, `/blog`, a post, `/now`, `/work`, `/uses`, `/colophon`.
 - Use the Playwright CLI from the repository root:
 
 ```bash
-pnpm exec playwright screenshot --viewport-size=390,844 --color-scheme=dark --wait-for-timeout=2000 "http://127.0.0.1:5190/?view=desktop" .tmp-visual/phone-dark-desktop-home.png
+pnpm exec playwright screenshot --viewport-size=390,844 --color-scheme=dark --wait-for-timeout=2000 "http://127.0.0.1:5190/" .tmp-visual/phone-dark-home.png
 ```
 
 If a state needs clicks or key presses, use a short script in `.tmp-visual/` and run it with `node .tmp-visual/shot.mjs` (import `chromium` from `playwright`; set the viewport and `colorScheme` on the context). Read each image; do not assume it is right because it was produced.
 
 ## 3. Judge and fix
 
-Judge against the design system in `AGENTS.md` ("Architecture", Design system and Accessibility). Look for overlap or clipping, windows hiding the footer, weak contrast (the accent colours are not for small text on the wallpaper), touch targets that are too small, a layout that shifts or differs between schemes, hard-coded colours, gradients, blur or decoration, and anything out of keeping with the rest of the site. Write down each problem with its image name. Fix what is in scope, take the affected images again, and repeat until none remain. Mention a problem outside the change under **Follow-ups**.
+Judge against the design system in `AGENTS.md` ("Architecture", Design system and Accessibility). Look for overlap or clipping, weak contrast, touch targets that are too small, a layout that shifts or differs between schemes, hard-coded colours, gradients, blur or decoration, and anything out of keeping with the rest of the site. Write down each problem with its image name. Fix what is in scope, take the affected images again, and repeat until none remain. Mention a problem outside the change under **Follow-ups**.
 
 ## 4. Clean up and report
 

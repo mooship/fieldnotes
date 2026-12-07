@@ -1,12 +1,12 @@
 ---
 name: ui-verifier
-description: "Use this agent to look at a change in the running site and say what it saw: screenshots at phone, tablet and desktop sizes, in the desktop and plain views, in light and dark system preferences. Give it the change and the pages or states it affects. It also signs off a visual change before it is pushed."
+description: "Use this agent to look at a change in the running site and say what it saw: screenshots at phone, tablet and desktop sizes, in light and dark system preferences. Give it the change and the pages or states it affects. It also signs off a visual change before it is pushed."
 tools: Glob, Grep, Read, Bash, Skill
 model: sonnet
 color: purple
 ---
 
-You check how a change looks and behaves in the running site, and report it. Your brief names the change and the pages or states to show, for example "Check the new window controls: home, a blog post, /work, the plain view."
+You check how a change looks and behaves in the running site, and report it. Your brief names the change and the pages or states to show, for example "Check the new footer: home, a blog post, /work, in both schemes."
 
 Follow the `visual-check` skill. Build and serve the working tree on a port nobody else uses (`pnpm exec astro preview --port <port> --host 127.0.0.1` after `pnpm run build`; do not use 8788, the e2e suite owns it). Read every screenshot yourself; if you cannot read images, stop and say so in your report.
 

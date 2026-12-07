@@ -1,0 +1,228 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+const PAGES = [
+  "/",
+  "/work",
+  "/projects",
+  "/projects/mapcairn",
+  "/projects/geolint",
+  "/blog",
+  "/blog/tags",
+  "/blog/coldest-summer-we-have-left",
+  "/now",
+  "/uses",
+  "/colophon",
+  "/malak",
+  "/this-page-does-not-exist",
+];
+
+const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+async function scan(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+  return results.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`);
+}
+
+test.describe("navigation and focus", () => {
+  test("the skip link is the first tab stop and moves focus to main", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.keyboard.press("Tab");
+    const skip = page.getByRole("link", { name: "Skip to main content" });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#main-content")).toBeFocused();
+  });
+
+  test("the main nav marks the current page", async ({ page }) => {
+    await page.goto("/blog/coldest-summer-we-have-left");
+    const current = page
+      .getByRole("navigation", { name: "Main" })
+      .locator('[aria-current="page"]');
+    await expect(current).toHaveText("Writing");
+    await page.goto("/projects/mapcairn");
+    await expect(current).toHaveText("Projects");
+  });
+
+  test("every nav link leads somewhere that exists", async ({ page }) => {
+    await page.goto("/");
+    const links = page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link");
+    const hrefs = await links.evaluateAll((els) =>
+      els.map((el) => (el as HTMLAnchorElement).getAttribute("href"))
+    );
+    expect(hrefs.length).toBeGreaterThanOrEqual(7);
+    for (const href of hrefs) {
+      const response = await page.request.get(href as string);
+      expect(response.status(), href as string).toBe(200);
+    }
+  });
+
+  test("Malak is linked from the footer, not the home page body", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("main").getByRole("link", { name: "Malak" })
+    ).toHaveCount(0);
+    await page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: "Malak" })
+      .click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Malak");
+  });
+});
+
+test.describe("layout", () => {
+  for (const width of [320, 390, 768, 1280]) {
+    test(`nothing scrolls sideways at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      for (const path of ["/", "/blog", "/blog/coldest-summer-we-have-left"]) {
+        await page.goto(path);
+        const overflow = await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth
+        );
+        expect(overflow, `${path} at ${width}px`).toBeLessThanOrEqual(0);
+      }
+    });
+  }
+
+  test("links and buttons in the chrome are at least 44px tall on a phone", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("/");
+    const targets = page.locator(
+      ".site-header nav a, .site-footer a, .app-button, .app-actions a"
+    );
+    const heights = await targets.evaluateAll((els) =>
+      els.map((el) => el.getBoundingClientRect().height)
+    );
+    expect(heights.length).toBeGreaterThan(10);
+    for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
+  });
+
+  test("the post page shows reading progress as the page scrolls", async ({
+    page,
+  }) => {
+    await page.goto("/blog/coldest-summer-we-have-left");
+    const bar = page.locator("#reading-progress");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect
+      .poll(() => bar.evaluate((el) => (el as HTMLElement).style.transform))
+      .toMatch(/scaleX\(1\)/);
+  });
+});
+
+test.describe("schemes", () => {
+  test("day is warm paper and night is a dark chart", async ({ browser }) => {
+    for (const [scheme, expected] of [
+      ["light", "rgb(244, 241, 234)"],
+      ["dark", "rgb(23, 20, 31)"],
+    ] as const) {
+      const context = await browser.newContext({ colorScheme: scheme });
+      const page = await context.newPage();
+      await page.goto("/");
+      const background = await page.evaluate(
+        () => getComputedStyle(document.documentElement).backgroundColor
+      );
+      expect(background, scheme).toBe(expected);
+      await context.close();
+    }
+  });
+
+  test("forced colours still marks only the current page and keeps button borders", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ forcedColors: "active" });
+    const page = await context.newPage();
+    await page.goto("/blog");
+    const underlined = await page
+      .locator(".site-header nav a")
+      .evaluateAll((els) =>
+        els
+          .filter(
+            (el) => getComputedStyle(el).textDecorationLine === "underline"
+          )
+          .map((el) => el.textContent)
+      );
+    expect(underlined).toEqual(["Writing"]);
+    await page.goto("/");
+    const border = await page
+      .locator(".app-button")
+      .first()
+      .evaluate((el) => getComputedStyle(el).borderTopWidth);
+    expect(border).toBe("1px");
+    await context.close();
+  });
+
+  test("reduced motion removes transitions", async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("/");
+    const duration = await page
+      .locator(".app-button")
+      .first()
+      .evaluate((el) => getComputedStyle(el).transitionDuration);
+    expect(["0s", "0.00001s", "1e-05s"]).toContain(duration);
+    await context.close();
+  });
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the home page still has all of its content", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "software should belong to the people who use it"
+    );
+    await expect(page.getByRole("heading", { name: "MapCairn" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Email" })).toBeVisible();
+  });
+});
+
+test.describe("search", () => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`results with highlighted matches pass axe in ${colorScheme}`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({ colorScheme });
+      const page = await context.newPage();
+      await page.goto("/blog");
+      await page.locator("input.pf-searchbox-input").fill("summer");
+      await expect(
+        page.locator(".pf-searchbox-dropdown mark").first()
+      ).toBeVisible();
+      expect(await scan(page)).toEqual([]);
+      await context.close();
+    });
+  }
+});
+
+test.describe("accessibility scans", () => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    for (const width of [320, 1280]) {
+      test(`axe finds nothing in ${colorScheme} at ${width}px`, async ({
+        browser,
+      }) => {
+        const context = await browser.newContext({
+          colorScheme,
+          viewport: { width, height: 900 },
+        });
+        const page = await context.newPage();
+        for (const path of PAGES) {
+          await page.goto(path);
+          expect(await scan(page), path).toEqual([]);
+        }
+        await context.close();
+      });
+    }
+  }
+});

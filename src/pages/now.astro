@@ -1,4 +1,5 @@
 ---
+import BackLink from "../components/BackLink.astro";
 import Layout from "../layouts/Layout.astro";
 import { formatMonthYear, SITE_TITLE } from "../lib/blog";
 import {
@@ -14,7 +15,7 @@ const lastUpdatedDatetime = lastUpdated.toISOString().slice(0, 7);
 <Layout
   title={`Now · ${SITE_TITLE}`}
   description="What I'm working on, reading, playing and thinking about."
-  windowLabel="Now"
+  sheet="Now"
   type="website"
 >
   <div class="page">
@@ -30,22 +31,11 @@ const lastUpdatedDatetime = lastUpdated.toISOString().slice(0, 7);
     <p class="nownownow">
       This is a <a href="https://nownownow.com/about">now page</a>.
     </p>
-    <a href="/" class="nav-link back-link no-print">
-      <span aria-hidden="true">&larr;</span> Back
-    </a>
+    <BackLink />
   </div>
 </Layout>
 
 <style>
-  .page {
-    margin: auto;
-    padding-top: var(--s6);
-  }
-
-  .page-title {
-    margin-bottom: var(--s2);
-  }
-
   .updated {
     margin: 0 0 var(--s8) 0;
   }
@@ -54,34 +44,13 @@ const lastUpdatedDatetime = lastUpdated.toISOString().slice(0, 7);
     display: block;
     margin-top: var(--s1);
     font-size: 0.75rem;
-    font-weight: 400;
     letter-spacing: 0;
     text-transform: none;
   }
 
-  .page :global(p) {
-    line-height: 1.6;
-    margin: 0 0 var(--s4) 0;
-  }
-
-  .page :global(ul) {
-    padding-left: var(--s6);
-    list-style: square;
-    margin-top: 0;
-  }
-
-  .page :global(li) {
-    margin-bottom: var(--s2);
-    color: var(--ink);
-  }
-
   .nownownow {
-    font-size: 0.85rem;
+    font-size: 0.95rem;
     color: var(--ink-soft);
     margin-top: var(--s8);
-  }
-
-  .back-link {
-    margin-top: var(--s4);
   }
 </style>

@@ -1,7 +1,3 @@
-## Personal
-
-Elsewhere:
-
 - [GitHub](https://github.com/Mooship)
 - [Instagram](https://www.instagram.com/jakaranda.tim/)
 - [Threads](https://www.threads.com/@red.sprout/)

@@ -18,10 +18,10 @@ This skill is the repository layer on top of the procedure that Playwright ships
 
 These hold at every stage and override the Playwright procedure.
 
-- Plans go in `specs/<feature>.plan.md` (create the folder when there is a first plan). Tests go in `e2e/`, starting from `e2e/seed.spec.ts`. Desktop shell, plain view and axe regressions belong in `e2e/desktop.spec.ts`: extend it and its `gotoReady` helper instead of duplicating a regression in a new file.
+- Plans go in `specs/<feature>.plan.md` (create the folder when there is a first plan). Tests go in `e2e/`, starting from `e2e/seed.spec.ts`. Navigation, layout, scheme and axe regressions belong in `e2e/site.spec.ts`: extend it instead of duplicating a regression in a new file.
 - Import `test` and `expect` from `@playwright/test`, and `AxeBuilder` from `@axe-core/playwright` for accessibility scans (WCAG A and AA tags through 2.2, light and dark through the colour scheme setting, 320px and 1280px widths).
 - Locators: role and accessible name first, then test ids. Read the copy from `src/sections`, `src/content` and the components rather than guessing it. The site is English only; the themes are the two system colour schemes, so cover both when colour or contrast is involved.
-- Do not sleep. Wait on a locator or an `expect` assertion, and wait for `data-view` as `gotoReady` does before touching the windows.
+- Do not sleep. Wait on a locator or an `expect` assertion. Pages are static documents, so `page.goto` is enough before asserting.
 - Never weaken an assertion, add a fixed wait (`waitForTimeout`), wait for `networkidle`, or skip a test (`test.skip`, `test.fixme`) to make it pass. Fix the cause in the test. If the test is right and the app is wrong, leave the test failing and report the failure and its cause. This replaces the Playwright procedure's allowance for `test.fixme`.
 - Run a spec with `pnpm run test:e2e <spec name>`. Run the specs that cover the change, not the whole suite, unless the change is to the shell, layout, styles or the Worker routes.
 - Format a new spec with `pnpm exec biome check --write <file>`.

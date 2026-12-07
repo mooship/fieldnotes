@@ -4,39 +4,50 @@ import type { APIRoute, GetStaticPaths } from "astro";
 import satori from "satori";
 import sharp from "sharp";
 import { getBlogPosts, getPostSlug } from "../../lib/blog";
+import {
+  CONTOUR_VIEWBOX,
+  COORDINATES,
+  HILL,
+  RINGS,
+  ringTransform,
+  SUMMIT,
+} from "../../lib/contour";
 
 const require = createRequire(import.meta.url);
 
-// Satori cannot read CSS custom properties, so these repeat tokens.css.
-const WALLPAPER = "#0d3a45";
-const WHITE = "#ffffff";
-const ACCENT = "#5f9a45";
-const ACCENT_LIGHT = "#c4e6ae";
+// Satori cannot read CSS custom properties, so these repeat the night sheet in tokens.css.
+const PAPER = "#17141f";
+const INK = "#ece8f4";
+const MUTED = "#b3acc4";
+const CONTOUR = "#8e78c4";
+const LILAC = "#cdbcf5";
 
-type OgFonts = { regular: Buffer; bold: Buffer };
+type OgFonts = { regular: Buffer; semibold: Buffer };
 
 const fonts = {
   promise: undefined as Promise<OgFonts> | undefined,
 };
 
 /**
-Reads the Ubuntu Sans files satori needs (the same face as the site), caching the
-read as a module-level promise so each font is only loaded from disk once no
-matter how many OG images are generated during the build.
+Reads the Newsreader files satori needs (the same face as the site), caching
+the read as a module-level promise so each font is only loaded from disk once
+no matter how many OG images are generated during the build.
 */
 async function loadFonts(): Promise<OgFonts> {
   if (!fonts.promise) {
     const paths = [
       require.resolve(
-        "@fontsource/ubuntu-sans/files/ubuntu-sans-latin-400-normal.woff"
+        "@fontsource/newsreader/files/newsreader-latin-400-normal.woff"
       ),
       require.resolve(
-        "@fontsource/ubuntu-sans/files/ubuntu-sans-latin-700-normal.woff"
+        "@fontsource/newsreader/files/newsreader-latin-600-normal.woff"
       ),
     ];
     fonts.promise = (async () => {
-      const [regular, bold] = await Promise.all(paths.map((p) => readFile(p)));
-      return { regular, bold };
+      const [regular, semibold] = await Promise.all(
+        paths.map((p) => readFile(p))
+      );
+      return { regular, semibold };
     })();
   }
   return fonts.promise;
@@ -53,23 +64,28 @@ export const getStaticPaths: GetStaticPaths = async () => {
   }));
 };
 
-const mark = {
+const contours = {
   type: "svg",
   props: {
-    width: 56,
-    height: 56,
-    viewBox: "0 0 24 24",
+    width: 400,
+    height: 383,
+    viewBox: CONTOUR_VIEWBOX,
+    style: { position: "absolute", right: 40, top: 110 },
     children: [
-      {
-        type: "circle",
-        props: { cx: 12, cy: 12, r: 11.5, fill: ACCENT },
-      },
-      {
+      ...RINGS.map((ring) => ({
         type: "path",
         props: {
-          d: "M12 5c2.6 3 4.5 4.8 4.5 7.4a4.5 4.5 0 0 1-9 0C7.5 9.8 9.4 8 12 5z",
-          fill: WHITE,
+          d: HILL,
+          transform: ringTransform(ring),
+          fill: "none",
+          stroke: CONTOUR,
+          strokeWidth: 2.5,
+          vectorEffect: "non-scaling-stroke",
         },
+      })),
+      {
+        type: "path",
+        props: { d: SUMMIT, fill: LILAC },
       },
     ],
   },
@@ -81,46 +97,50 @@ with satori, then rasterizes it to PNG with sharp.
 */
 export const GET: APIRoute = async ({ props }) => {
   const { title } = props as { title: string };
-  const { regular, bold } = await loadFonts();
+  const { regular, semibold } = await loadFonts();
 
   const svg = await satori(
     {
       type: "div",
       props: {
         style: {
+          position: "relative",
+          boxSizing: "border-box",
           width: "100%",
           height: "100%",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: WALLPAPER,
-          padding: "80px 90px",
-          fontFamily: "Ubuntu Sans",
+          backgroundColor: PAPER,
+          padding: "64px 80px",
+          fontFamily: "Newsreader",
         },
         children: [
           {
             type: "div",
             props: {
               style: {
-                display: "flex",
-                alignItems: "center",
-                gap: "20px",
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: "8px",
+                borderTop: `1px solid ${INK}`,
+                borderBottom: `1px solid ${INK}`,
               },
-              children: [
-                mark,
-                {
-                  type: "div",
-                  props: {
-                    style: {
-                      display: "flex",
-                      fontSize: "30px",
-                      fontWeight: 700,
-                      color: WHITE,
-                    },
-                    children: "Timothy Brits",
-                  },
-                },
-              ],
+            },
+          },
+          contours,
+          {
+            type: "div",
+            props: {
+              style: {
+                display: "flex",
+                fontSize: "34px",
+                fontWeight: 600,
+                color: INK,
+              },
+              children: "Timothy Brits",
             },
           },
           {
@@ -129,18 +149,18 @@ export const GET: APIRoute = async ({ props }) => {
               style: {
                 display: "flex",
                 flexDirection: "column",
+                maxWidth: "760px",
               },
               children: [
                 {
                   type: "div",
                   props: {
                     style: {
-                      fontSize: "76px",
-                      fontWeight: 700,
-                      lineHeight: 1.1,
+                      fontSize: "72px",
+                      fontWeight: 600,
+                      lineHeight: 1.05,
                       letterSpacing: "-0.02em",
-                      color: WHITE,
-                      maxWidth: "100%",
+                      color: INK,
                     },
                     children: title,
                   },
@@ -149,12 +169,12 @@ export const GET: APIRoute = async ({ props }) => {
                   type: "div",
                   props: {
                     style: {
-                      width: "120px",
-                      height: "8px",
-                      borderRadius: "4px",
-                      backgroundColor: ACCENT_LIGHT,
-                      marginTop: "36px",
+                      marginTop: "32px",
+                      fontSize: "26px",
+                      letterSpacing: "0.06em",
+                      color: MUTED,
                     },
+                    children: COORDINATES,
                   },
                 },
               ],
@@ -167,18 +187,8 @@ export const GET: APIRoute = async ({ props }) => {
       width: 1200,
       height: 630,
       fonts: [
-        {
-          name: "Ubuntu Sans",
-          data: regular,
-          weight: 400,
-          style: "normal",
-        },
-        {
-          name: "Ubuntu Sans",
-          data: bold,
-          weight: 700,
-          style: "normal",
-        },
+        { name: "Newsreader", data: regular, weight: 400, style: "normal" },
+        { name: "Newsreader", data: semibold, weight: 600, style: "normal" },
       ],
     }
   );
