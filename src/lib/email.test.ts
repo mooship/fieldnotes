@@ -63,7 +63,7 @@ describe("revealEmailLinks", () => {
 
     document.body.innerHTML = `
       <button type="button" data-copy-email hidden>Copy</button>
-      <span data-desktop-status></span>
+      <span data-copy-status></span>
     `;
 
     revealEmailLinks(document);
@@ -71,9 +71,7 @@ describe("revealEmailLinks", () => {
     const button = document.querySelector<HTMLButtonElement>(
       "button[data-copy-email]"
     )!;
-    const status = document.querySelector<HTMLElement>(
-      "[data-desktop-status]"
-    )!;
+    const status = document.querySelector<HTMLElement>("[data-copy-status]")!;
 
     expect(button.hidden).toBe(false);
 

@@ -13,8 +13,6 @@ The site is laid out like a survey sheet, and it is called Datum, after the fixe
 
 The palette is warm paper and near-black ink with one accent, jacaranda violet, after Pretoria in October. It follows your system setting, so after dark it becomes a deep ink chart with a lilac accent. Body text and links pass WCAG AAA contrast in both. Motion is limited to what the browser does by itself, and reduced-motion preferences are respected.
 
-An earlier version of this site was a small desktop with draggable windows, a terminal and a few games. It is still in the git history.
-
 ## Performance and privacy
 
 No tracking scripts beyond [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/), which is cookieless and doesn't fingerprint. Fonts and search assets are served from this site.
