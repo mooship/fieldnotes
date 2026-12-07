@@ -149,8 +149,9 @@ main:focus {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   min-height: var(--target);
-  min-width: var(--target);
+  min-width: calc(7ch + 2 * var(--s3) + 2px);
   padding: 0 var(--s3);
+  text-align: center;
   background: transparent;
   color: var(--link);
   border: 1px solid var(--hairline);
