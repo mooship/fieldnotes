@@ -24,7 +24,7 @@ I work for a software consultancy, on contract with a property data and analytic
 ## Skills
 
 - **Languages:** TypeScript, JavaScript, C#, SQL.
-- **Frameworks and runtimes:** .NET, Node.js, Express, React, Vue, Astro.
+- **Frameworks and runtimes:** .NET, Node.js, Express, React, Angular, Vue, Astro.
 - **Databases:** SQL Server, PostgreSQL.
 - **Cloud and infrastructure:** Cloudflare, Azure, Bicep, Terraform.
 - **Delivery and tooling:** Git, Vite, GitHub Actions, Azure DevOps, GitLab CI/CD.
