@@ -2,6 +2,7 @@
 title: "Hopping on a Call"
 description: "Against meeting culture, and why GitLab and the Linux kernel both run on the written word."
 pubDate: 2026-04-10
+featured: true
 tags:
   - "work"
   - "productivity"

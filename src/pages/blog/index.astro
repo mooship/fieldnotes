@@ -7,14 +7,17 @@ import {
   BLOG_DESCRIPTION,
   computeReadingTime,
   getBlogPosts,
+  getFeaturedPosts,
   SITE_TITLE,
 } from "../../lib/blog";
 
-const posts = await getBlogPosts();
-const postsWithMeta = posts.map((post) => ({
+const withMeta = (post: (typeof posts)[number]) => ({
   post,
   readingTime: computeReadingTime(post.body),
-}));
+});
+const posts = await getBlogPosts();
+const postsWithMeta = posts.map(withMeta);
+const featuredWithMeta = getFeaturedPosts(posts).map(withMeta);
 ---
 
 <Layout
@@ -34,12 +37,23 @@ const postsWithMeta = posts.map((post) => ({
     <a href="/blog/tags" class="tags-link">
       Browse by tag
     </a>
+    {featuredWithMeta.length > 0 && (
+      <>
+        <h2 id="h-start">Start here</h2>
+        <ul class="wide post-list" aria-labelledby="h-start">
+          {featuredWithMeta.map(({ post, readingTime }) => (
+            <PostListItem post={post} readingTime={readingTime} level={3} />
+          ))}
+        </ul>
+      </>
+    )}
+    <h2 id="h-all">All posts</h2>
     {postsWithMeta.length === 0 ? (
       <p class="empty">No posts yet.</p>
     ) : (
-      <ul class="wide post-list">
+      <ul class="wide post-list" aria-labelledby="h-all">
         {postsWithMeta.map(({ post, readingTime }) => (
-          <PostListItem post={post} readingTime={readingTime} level={2} />
+          <PostListItem post={post} readingTime={readingTime} level={3} />
         ))}
       </ul>
     )}

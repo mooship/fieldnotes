@@ -91,6 +91,18 @@ export async function getBlogPosts() {
   );
 }
 
+interface FeaturablePost {
+  data: { featured: boolean };
+}
+
+/**
+Filters an already-sorted list of posts down to those marked `featured: true`
+in their frontmatter, keeping the order.
+*/
+export function getFeaturedPosts<T extends FeaturablePost>(posts: T[]): T[] {
+  return posts.filter((post) => post.data.featured);
+}
+
 /**
 Estimates reading time (e.g. "3 min read") for a post body. Parses the
 Markdown to a syntax tree first so formatting characters aren't counted

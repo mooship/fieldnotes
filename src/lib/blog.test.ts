@@ -6,6 +6,7 @@ import {
   getAdjacentPosts,
   getAllTags,
   getBlogPosts,
+  getFeaturedPosts,
   getPostSlug,
   getPostsByTag,
   getSiteUrl,
@@ -190,6 +191,23 @@ describe("getBlogPosts", () => {
       "middle.md",
       "older.md",
     ]);
+  });
+});
+
+describe("getFeaturedPosts", () => {
+  it("keeps only featured posts, preserving the given order", () => {
+    const posts = [
+      { id: "a.md", data: { featured: true } },
+      { id: "b.md", data: { featured: false } },
+      { id: "c.md", data: { featured: true } },
+    ];
+    expect(getFeaturedPosts(posts).map((p) => p.id)).toEqual(["a.md", "c.md"]);
+  });
+
+  it("returns an empty list when nothing is featured", () => {
+    expect(
+      getFeaturedPosts([{ id: "a.md", data: { featured: false } }])
+    ).toEqual([]);
   });
 });
 

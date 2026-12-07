@@ -2,6 +2,7 @@
 title: "Depth Beats Width"
 description: "AI orchestration tools like BMAD are impressive, and I still think specialising matters more."
 pubDate: 2026-05-07
+featured: true
 tags:
   - "software"
   - "ai"

@@ -2,6 +2,7 @@
 title: "The Coldest Summer We Have Left"
 description: "A very strong El Niño is forecast for this summer, and I can't stop doing the maths on what that means for every one after it."
 pubDate: 2026-09-05
+featured: true
 tags:
   - "personal"
   - "climate"
