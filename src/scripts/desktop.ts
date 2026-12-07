@@ -1,5 +1,7 @@
 import { APPS, type AppCategory, filterApps } from "../lib/apps";
 import { resolveView } from "../lib/view";
+import { DRAG_QUERY } from "../lib/window-drag";
+import { initWindowDrag } from "./window-drag";
 
 const lifecycle: { controller: AbortController | undefined } = {
   controller: undefined,
@@ -152,7 +154,9 @@ function initialiseDesktop() {
     syncScrollLock();
     focusWindow(item);
     item.focus({ preventScroll: true });
-    item.scrollIntoView({ block: "nearest" });
+    if (!matchMedia(DRAG_QUERY).matches) {
+      item.scrollIntoView({ block: "nearest" });
+    }
     if (before !== "open") {
       announce(
         `${titleOf(item)} ${before === "minimised" ? "restored" : "opened"}`
@@ -270,6 +274,8 @@ function initialiseDesktop() {
     markMaximised(item, maximised);
     announce(`${titleOf(item)} ${maximised ? "maximised" : "restored"}`);
   }
+
+  initWindowDrag(windows, signal);
 
   for (const item of windows) {
     item.addEventListener("pointerdown", () => focusWindow(item), { signal });

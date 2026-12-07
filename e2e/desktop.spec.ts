@@ -2453,3 +2453,184 @@ for (const project of PROJECT_PAGES) {
     await expect(page).toHaveURL(new RegExp(`/projects/${project.slug}$`));
   });
 }
+
+test.describe("fixed desktop", () => {
+  const pageScrolls = (page: Page) =>
+    page.evaluate(
+      () =>
+        globalThis.document.documentElement.scrollHeight >
+        globalThis.innerHeight
+    );
+
+  async function dragBy(page: Page, title: string, dx: number, dy: number) {
+    const bar = windowByTitle(page, title).locator(".window-bar");
+    const box = await bar.boundingBox();
+    if (!box) {
+      throw new Error(`no title bar for ${title}`);
+    }
+    const x = box.x + box.width / 4;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 6 });
+    await page.mouse.up();
+  }
+
+  test("the home page does not scroll and its windows stay above the panel", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoReady(page, "/?view=desktop");
+    expect(await pageScrolls(page)).toBe(false);
+    const panelTop = (await shell(page).panel.boundingBox())?.y ?? 0;
+    for (const { title } of HOME_WINDOWS) {
+      const box = await windowByTitle(page, title).boundingBox();
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(
+        panelTop + 1
+      );
+    }
+  });
+
+  test("a window scrolls its own content, not the page", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 700 });
+    await gotoReady(page, "/?view=desktop");
+    const content = windowByTitle(page, "Projects").locator(".window-content");
+    expect(
+      await content.evaluate((el) => el.scrollHeight > el.clientHeight)
+    ).toBe(true);
+    await content.evaluate((el) => {
+      el.scrollTop = 200;
+    });
+    expect(await content.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    expect(await pageScrolls(page)).toBe(false);
+  });
+
+  test("a post scrolls inside its window and the progress bar follows it", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await gotoReady(page, "/blog/turning-28?view=desktop");
+    expect(await pageScrolls(page)).toBe(false);
+    const content = page.locator(".window-reader > .window-content");
+    const bar = page.locator("#reading-progress");
+    await expect(bar).toHaveCSS("transform", /matrix\(0,/);
+    await content.evaluate((el) => {
+      el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
+    });
+    await expect
+      .poll(() => bar.evaluate((el) => (el as HTMLElement).style.transform))
+      .toMatch(/scaleX\(0\.[3-7]/);
+  });
+
+  test("short screens keep the scrolling page and fixed windows", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await gotoReady(page, "/?view=desktop");
+    expect(await pageScrolls(page)).toBe(true);
+    const personal = windowByTitle(page, "Personal");
+    const before = await personal.boundingBox();
+    await dragBy(page, "Personal", -100, 40);
+    expect(await personal.boundingBox()).toEqual(before);
+  });
+
+  test("a window moves by its title bar and the others stay put", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoReady(page, "/?view=desktop");
+    const personal = windowByTitle(page, "Personal");
+    const malak = windowByTitle(page, "Malak");
+    const before = await personal.boundingBox();
+    const malakBefore = await malak.boundingBox();
+    await dragBy(page, "Personal", -200, 60);
+    const after = await personal.boundingBox();
+    expect(Math.round((after?.x ?? 0) - (before?.x ?? 0))).toBe(-200);
+    expect(Math.round((after?.y ?? 0) - (before?.y ?? 0))).toBe(60);
+    expect(await malak.boundingBox()).toEqual(malakBefore);
+    expect(await pageScrolls(page)).toBe(false);
+  });
+
+  test("a window cannot be dragged off the desktop", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoReady(page, "/?view=desktop");
+    const panelTop = (await shell(page).panel.boundingBox())?.y ?? 0;
+    await dragBy(page, "Personal", 0, -3000);
+    expect((await windowByTitle(page, "Personal").boundingBox())?.y).toBe(0);
+    await dragBy(page, "Personal", 0, 3000);
+    const bar = await windowByTitle(page, "Personal")
+      .locator(".window-bar")
+      .boundingBox();
+    expect(bar?.y ?? 0).toBeLessThan(panelTop);
+    await dragBy(page, "Personal", 3000, 0);
+    expect(
+      (await windowByTitle(page, "Personal").boundingBox())?.x ?? 0
+    ).toBeLessThan(1440);
+  });
+
+  test("a minimised window keeps its place when the screen is resized", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoReady(page, "/?view=desktop");
+    const personal = windowByTitle(page, "Personal");
+    await dragBy(page, "Personal", -200, 60);
+    const before = await personal.boundingBox();
+    await personal.getByRole("button", { name: "Minimise Personal" }).click();
+    await expect(personal).toBeHidden();
+    for (const width of [1400, 1360, 1320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+    }
+    await shell(page)
+      .windowList.getByRole("button", { name: "Personal" })
+      .click();
+    await expect(personal).toBeVisible();
+    const after = await personal.boundingBox();
+    expect(Math.abs((after?.x ?? 0) - (before?.x ?? 0))).toBeLessThan(2);
+    expect(Math.abs((after?.y ?? 0) - (before?.y ?? 0))).toBeLessThan(2);
+  });
+
+  test("Alt with the arrow keys moves the focused window", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoReady(page, "/?view=desktop");
+    const malak = windowByTitle(page, "Malak");
+    const before = await malak.boundingBox();
+    await malak.focus();
+    await page.keyboard.press("Alt+ArrowLeft");
+    await page.keyboard.press("Alt+Shift+ArrowUp");
+    const after = await malak.boundingBox();
+    expect(Math.round((after?.x ?? 0) - (before?.x ?? 0))).toBe(-16);
+    expect(Math.round((after?.y ?? 0) - (before?.y ?? 0))).toBe(-64);
+  });
+
+  test("a double click on the title bar maximises and restores", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoReady(page, "/?view=desktop");
+    const personal = windowByTitle(page, "Personal");
+    const bar = personal.locator(".window-bar");
+    await bar.dblclick({ position: { x: 40, y: 20 } });
+    await expect(personal).toHaveClass(/is-maximised/);
+    await bar.dblclick({ position: { x: 40, y: 20 } });
+    await expect(personal).not.toHaveClass(/is-maximised/);
+  });
+
+  test("the window that was clicked comes to the front", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoReady(page, "/?view=desktop");
+    await dragBy(page, "Malak", 0, -200);
+    await dragBy(page, "Personal", 0, 150);
+    const personal = windowByTitle(page, "Personal");
+    await personal.locator(".window-bar").click({ position: { x: 40, y: 20 } });
+    const topmost = await personal.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const hit = globalThis.document.elementFromPoint(
+        box.x + box.width / 2,
+        box.y + 20
+      );
+      return el.contains(hit);
+    });
+    expect(topmost).toBe(true);
+  });
+});
