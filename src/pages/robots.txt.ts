@@ -12,7 +12,6 @@ export function GET(context: APIContext) {
       "User-agent: *",
       "Allow: /",
       "Disallow: /health",
-      "Disallow: /terminal-index.json",
       "",
       `Sitemap: ${siteUrl}/sitemap-index.xml`,
       "",

@@ -4,7 +4,7 @@ My personal site and blog, laid out like a survey sheet and called Datum, after 
 
 ## Running it
 
-You need Node 24 or later and pnpm 12.23 or later. `packageManager` pins pnpm 12.23.0 for Corepack and Cloudflare Workers Builds.
+The Node and pnpm versions you need are `engines` in `package.json`, and `packageManager` pins pnpm for Corepack and Cloudflare Workers Builds.
 
 ```sh
 git clone https://github.com/mooship/timothybrits.git
@@ -43,7 +43,7 @@ src/
   content/blog/     Blog posts
   components/       Contour, PostListItem, TagList
   layouts/          Layout.astro (header, sheet strip, footer, SEO)
-  scripts/          email.ts
+  scripts/          email.ts, egg.ts (easter eggs), search-a11y.ts
   lib/              Blog, feed, XML, email, contrast and easter-egg
                     helpers, each with a test file
   styles/           tokens, base, typography, shell, code, print
@@ -72,7 +72,7 @@ Every page is a plain document: real headings, lists and links, a skip link, a 3
 ## Stack
 
 - Astro with static output, plus one on-demand `/health` liveness route
-- TypeScript 7.1 beta, with `@astrojs/ts-content-mapper` so `tsc` type-checks `.astro` files
+- TypeScript, with `@astrojs/ts-content-mapper` so `tsc` type-checks `.astro` files
 - Biome for formatting, linting and import sorting, plus ESLint for Baseline-only CSS and Markdown
 - Vitest with happy-dom
 - A Lefthook pre-commit hook that formats and lints staged files (`pnpm install` sets it up); unit tests run separately and in CI
@@ -92,7 +92,7 @@ pnpm run build
 pnpm run test:e2e
 ```
 
-The browser checks cover the skip link, nav links, no sideways scroll from 320px up, touch targets, both colour schemes, reduced motion, content without JavaScript, and WCAG A and AA axe scans of every page at phone and desktop widths in both schemes. They also run in CI with lint, builds and unit tests on Node 24. They don't prove full accessibility; screen-reader, zoom and touch checks still have to be done by hand.
+The browser checks cover the skip link, nav links, no sideways scroll from 320px up, touch targets, both colour schemes, reduced motion, the easter eggs, content without JavaScript, and WCAG A and AA axe scans of every page at phone and desktop widths in both schemes. They also run in CI with lint, builds and unit tests on Node 24. They don't prove full accessibility; screen-reader, zoom and touch checks still have to be done by hand.
 
 Pushes to `main` deploy automatically through Cloudflare, so run these checks before you push. Don't run `pnpm run deploy`, `pnpm run deploy:ci` or any `cf` command that touches the production database or secrets by hand without asking first.
 

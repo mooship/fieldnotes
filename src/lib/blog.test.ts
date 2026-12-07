@@ -11,7 +11,6 @@ import {
   getSiteUrl,
   getTagSlug,
   getTocHeadings,
-  markdownToText,
   renderMarkdownToHtml,
 } from "./blog";
 
@@ -274,49 +273,6 @@ describe("formatMonthYear", () => {
 
   it("omits the day even for the first of the month", () => {
     expect(formatMonthYear(new Date("2024-01-01"))).toBe("January 2024");
-  });
-});
-
-describe("markdownToText", () => {
-  it("drops inline syntax and keeps paragraphs apart", () => {
-    expect(
-      markdownToText(
-        "# Title\n\nSome **bold** and [a link](https://x.org) `code`.\n\nSecond."
-      )
-    ).toBe("Title\n\nSome bold and a link code.\n\nSecond.");
-  });
-
-  it("keeps code blocks as they are", () => {
-    expect(markdownToText("```js\nconst a = 1;\n```")).toBe("const a = 1;");
-  });
-
-  it("turns lists into lines, numbered or not", () => {
-    expect(markdownToText("- one\n- two")).toBe("- one\n- two");
-    expect(markdownToText("3. three\n4. four")).toBe("3. three\n4. four");
-    expect(markdownToText("1. a\n2. b")).toBe("1. a\n2. b");
-    expect(markdownToText("- a\n  - nested\n- b")).toBe("- a\n  - nested\n- b");
-  });
-
-  it("quotes blockquotes line by line", () => {
-    expect(markdownToText("> one\n> two")).toBe("> one\n> two");
-  });
-
-  it("puts table cells on one line per row", () => {
-    expect(markdownToText("| a | b |\n| - | - |\n| 1 | 2 |")).toBe(
-      "a | b\n1 | 2"
-    );
-  });
-
-  it("draws a thematic break and skips HTML and definitions", () => {
-    expect(
-      markdownToText(
-        "one\n\n---\n\n<div>x</div>\n\n[ref]: https://x.org\n\ntwo"
-      )
-    ).toBe("one\n\n* * *\n\ntwo");
-  });
-
-  it("gives an empty string for nothing", () => {
-    expect(markdownToText()).toBe("");
   });
 });
 

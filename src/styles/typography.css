@@ -102,3 +102,15 @@
   fill: var(--ink);
   stroke: none;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .plotting .contour path {
+    animation: plot 1.2s ease-in-out;
+  }
+}
+
+@keyframes plot {
+  50% {
+    stroke-width: 3.5;
+  }
+}

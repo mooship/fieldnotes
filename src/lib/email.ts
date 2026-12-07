@@ -46,7 +46,7 @@ export function revealEmailLinks(root: ParentNode): void {
         announcement = "Failed to copy email address";
       }
       button.textContent = label;
-      const status = root.querySelector<HTMLElement>("[data-desktop-status]");
+      const status = root.querySelector<HTMLElement>("[data-copy-status]");
       if (status) {
         status.textContent = announcement;
       }
