@@ -57,6 +57,13 @@ export default defineConfig({
   build: {
     inlineStylesheets: "never",
   },
+  vite: {
+    build: {
+      // Astro inlines small page scripts; keeping them as files lets the CSP
+      // drop 'unsafe-inline' from script-src.
+      assetsInlineLimit: 0,
+    },
+  },
   prefetch: {
     prefetchAll: true,
     defaultStrategy: "viewport",

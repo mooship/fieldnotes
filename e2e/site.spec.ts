@@ -184,7 +184,10 @@ test.describe("without JavaScript", () => {
       "software should belong to the people who use it"
     );
     await expect(page.getByRole("heading", { name: "MapCairn" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Email" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Email", exact: true })
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "email me" })).toBeVisible();
   });
 });
 

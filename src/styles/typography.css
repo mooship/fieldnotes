@@ -60,6 +60,24 @@
   line-height: 1.65;
 }
 
+:where(.page) figure {
+  margin: 0 0 var(--s8) 0;
+}
+
+:where(.page) figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--hairline);
+}
+
+:where(.page) figcaption {
+  margin-top: var(--s2);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
 :where(.page) ul,
 :where(.page) ol {
   padding-left: var(--s6);
