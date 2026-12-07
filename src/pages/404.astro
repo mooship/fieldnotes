@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import { SITE_TITLE } from "../lib/blog";
 ---
 
-<Layout title={`Page not found · ${SITE_TITLE}`} robots="noindex" windowLabel="Not found">
+<Layout title={`Page not found · ${SITE_TITLE}`} robots="noindex" sheet="Not found">
   <div class="page">
     <h1 class="page-title">404</h1>
     <p>Nothing lives at this address.</p>
@@ -28,21 +28,10 @@ import { SITE_TITLE } from "../lib/blog";
 </Layout>
 
 <style>
-  .page {
-    margin: auto;
-    padding-top: var(--s6);
-  }
-
   .page-title {
-    font-size: 6rem;
+    font-size: 8rem;
     line-height: 1;
     margin-bottom: var(--s2);
-  }
-
-  p {
-    color: var(--ink-soft);
-    font-size: 0.95rem;
-    margin: 0 0 var(--s6) 0;
   }
 
   .links ul {
@@ -56,7 +45,9 @@ import { SITE_TITLE } from "../lib/blog";
   }
 
   .links a {
-    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 </style>
 

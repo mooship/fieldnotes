@@ -2,9 +2,13 @@
   :root {
     --paper: #ffffff;
     --paper-deep: #ffffff;
+    --code-bg: #ffffff;
     --ink: #000000;
     --ink-soft: #333333;
+    --muted: #333333;
     --rule: #999999;
+    --hairline: #999999;
+    --link: #000000;
     --signal: #000000;
   }
 
@@ -13,8 +17,7 @@
   }
 
   html,
-  body,
-  [data-view] body {
+  body {
     background: var(--paper) !important;
   }
 
@@ -23,9 +26,8 @@
     padding: 0;
   }
 
-  .os-window {
-    border: 0;
-    box-shadow: none;
+  .contour {
+    display: none;
   }
 
   .no-print {

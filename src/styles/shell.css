@@ -1,0 +1,217 @@
+.skip-link:focus-visible {
+  position: fixed;
+  top: var(--s4);
+  left: var(--s4);
+  width: auto;
+  height: auto;
+  clip-path: none;
+  margin: 0;
+  overflow: visible;
+  white-space: normal;
+  padding: var(--s3) var(--s4);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  z-index: var(--z-skip-link);
+  text-decoration: none;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* Header and sheet strip */
+.site-header {
+  border-bottom: 1px solid var(--rule);
+}
+
+.site-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s6);
+  border-bottom: 1.5px solid var(--rule);
+  padding-bottom: var(--s1);
+}
+
+.site-brand {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  padding: var(--s2) 0;
+}
+
+.site-brand:hover {
+  color: var(--link);
+}
+
+.site-header nav ul,
+.site-footer nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+  margin: 0;
+}
+
+.site-header nav li,
+.site-footer nav li {
+  margin: 0;
+}
+
+.site-header nav a,
+.site-footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: var(--letter-spacing-meta);
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.site-header nav a:hover,
+.site-footer nav a:hover {
+  border-bottom-color: var(--signal);
+}
+
+.site-header nav a[aria-current="page"] {
+  border-bottom-color: var(--signal);
+}
+
+.sheet-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin: 0;
+  padding: var(--s2) 0;
+}
+
+/* Footer */
+.site-footer {
+  margin-top: var(--s16);
+  border-top: 3px double var(--rule);
+  padding-top: var(--s5);
+}
+
+.site-footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s8);
+}
+
+.elsewhere ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s5);
+  margin: 0;
+}
+
+.elsewhere li {
+  margin: 0;
+  color: var(--ink);
+}
+
+.elsewhere a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.site-footer .meta-label {
+  margin: var(--s2) 0 0 0;
+}
+
+.email-copy {
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--s3);
+  background: transparent;
+  color: var(--link);
+  border: 1px solid var(--hairline);
+  cursor: pointer;
+}
+
+.email-copy:hover {
+  border-color: var(--rule);
+}
+
+/* Buttons, used by the start-here row and the project cards */
+.app-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s5);
+  background: var(--signal);
+  color: var(--on-signal);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.app-button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Project cards, written as HTML in src/sections/opensource.md */
+.app-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--s8);
+  margin: 0;
+  padding: 0;
+}
+
+.app-card {
+  margin: 0;
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s4);
+  color: var(--ink);
+}
+
+.app-card h3 {
+  font-size: 2rem;
+  margin: 0 0 var(--s3) 0;
+}
+
+.project-desc {
+  margin: 0 0 var(--s4) 0;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+  margin: 0;
+}
+
+.app-actions a:not(.app-button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Post lists on the home page, the blog index and tag pages */
+.post-list {
+  margin: 0 0 var(--s8) 0;
+  padding: 0;
+  border-bottom: 1px solid var(--rule);
+}

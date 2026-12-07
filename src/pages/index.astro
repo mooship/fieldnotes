@@ -1,60 +1,226 @@
 ---
-import DesktopWindow from "../components/DesktopWindow.astro";
-import Icon from "../components/Icon.astro";
+import Contour from "../components/Contour.astro";
+import PostListItem from "../components/PostListItem.astro";
 import Layout from "../layouts/Layout.astro";
-import { SITE_TITLE } from "../lib/blog";
+import {
+  computeReadingTime,
+  formatMonthYear,
+  getBlogPosts,
+  SITE_TITLE,
+} from "../lib/blog";
 import { Content as IntroContent } from "../sections/intro.md";
+import {
+  Content as NowContent,
+  frontmatter as nowFrontmatter,
+} from "../sections/now.md";
 import { Content as OpenSourceContent } from "../sections/opensource.md";
-import { Content as PersonalContent } from "../sections/personal.md";
-import { Content as MalakContent } from "../sections/malak.md";
+
+const STATEMENT =
+  "I build public digital infrastructure and open-source tools for collective ownership.";
+const latest = (await getBlogPosts()).slice(0, 2);
+const nowDate = new Date(nowFrontmatter.lastUpdated as string);
 ---
 
 <Layout
   title={SITE_TITLE}
-  description="Timothy Brits is a software developer in Pretoria, South Africa."
+  description={`Timothy Brits is a software developer in Pretoria, South Africa. ${STATEMENT}`}
   type="website"
-  desktop
+  sheet="Sheet 1 of 4 · Home"
 >
-  <main id="main-content" class="desktop-home" tabindex="-1">
-    <DesktopWindow id="welcome" title="About me" position="welcome">
-      <div class="desktop-intro">
-        <div class="intro-avatar">
-          <img
-            src="/avatar.svg"
-            alt="Illustration of a friendly green dinosaur"
-            width="120"
-            height="120"
-            decoding="async"
-          />
-        </div>
-        <div class="intro-copy">
-          <h1>Timothy Brits</h1>
-          <IntroContent />
-          <nav class="intro-links no-print" aria-label="Start here">
-            <a class="app-button" href="/work">Work</a>
-            <a class="app-button" href="/blog">Writing</a>
-            <a
-              class="app-button"
-              href="#window-projects"
-              data-window-target="projects">Projects</a
-            >
-          </nav>
-        </div>
-      </div>
-    </DesktopWindow>
-    <DesktopWindow id="projects" title="Projects" position="projects">
-      <div class="software-bar no-print">
-        <Icon name="folder" size={28} />
-        <p class="software-title">Software</p>
-        <p class="software-note">Open source projects</p>
-      </div>
-      <OpenSourceContent />
-    </DesktopWindow>
-    <DesktopWindow id="personal" title="Personal" position="personal">
-      <PersonalContent />
-    </DesktopWindow>
-    <DesktopWindow id="malak" title="Malak" position="malak">
-      <MalakContent />
-    </DesktopWindow>
-  </main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">{STATEMENT}</h1>
+      <div class="hero-lead"><IntroContent /></div>
+      <p class="start no-print">
+        <a class="app-button" href="/work">Work</a>
+        <a class="app-button" href="/blog">Writing</a>
+        <a class="app-button" href="/projects">Projects</a>
+      </p>
+    </div>
+    <div class="hero-art"><Contour /></div>
+  </section>
+
+  <section class="sheet" id="projects" aria-labelledby="h-projects">
+    <div class="sheet-rail">
+      <p class="meta-label">Sheet 2</p>
+      <h2 id="h-projects">Projects</h2>
+    </div>
+    <div class="sheet-body"><OpenSourceContent /></div>
+  </section>
+
+  <section class="sheet" aria-labelledby="h-writing">
+    <div class="sheet-rail">
+      <p class="meta-label">Sheet 3</p>
+      <h2 id="h-writing">Writing</h2>
+    </div>
+    <div class="sheet-body">
+      <ul class="post-list">
+        {latest.map((post) => (
+          <PostListItem post={post} readingTime={computeReadingTime(post.body)} />
+        ))}
+      </ul>
+      <p class="more">
+        <a href="/blog">All posts</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="/atom.xml">Atom</a>
+        <a href="/feed.json">JSON Feed</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="sheet" aria-labelledby="h-now">
+    <div class="sheet-rail">
+      <p class="meta-label">Sheet 4</p>
+      <p class="rail-title" id="h-now">Now</p>
+      <p class="meta-label">
+        Updated <time datetime={nowDate.toISOString().slice(0, 10)}>{formatMonthYear(nowDate)}</time>
+      </p>
+    </div>
+    <div class="sheet-body now">
+      <NowContent />
+      <p class="more"><a href="/now">More on the Now page</a></p>
+    </div>
+  </section>
 </Layout>
+
+<style>
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s12);
+    padding: var(--s16) 0 var(--s12);
+  }
+
+  .hero-copy {
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+
+  .hero-art {
+    flex: 1 1 280px;
+    max-width: 440px;
+  }
+
+  h1 {
+    font-size: 4.25rem;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0 0 var(--s6) 0;
+    max-width: 16ch;
+  }
+
+  .hero-lead :global(p) {
+    font-size: 1.5rem;
+    line-height: 1.4;
+    margin: 0 0 var(--s8) 0;
+    color: var(--ink-soft);
+  }
+
+  .start {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    margin: 0;
+  }
+
+  @media (max-width: 640px) {
+    h1 {
+      font-size: 2.5rem;
+    }
+
+    .hero {
+      padding-top: var(--s10);
+      gap: var(--s8);
+    }
+  }
+
+  .sheet {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s6) var(--s12);
+    border-top: 1.5px solid var(--rule);
+    padding: var(--s10) 0;
+  }
+
+  .sheet-rail {
+    flex: 0 0 200px;
+  }
+
+  .sheet-rail .meta-label {
+    margin: 0 0 var(--s1) 0;
+  }
+
+  .sheet-rail h2,
+  .sheet-rail .rail-title {
+    font-size: 1.875rem;
+    line-height: 1.15;
+    margin: 0 0 var(--s2) 0;
+  }
+
+  .sheet-body {
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+
+  .post-list {
+    margin: 0;
+    padding: 0;
+  }
+
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s5);
+    margin: var(--s4) 0 0 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .now {
+    display: grid;
+    grid-template-columns: minmax(140px, 200px) 1fr;
+    column-gap: var(--s6);
+    align-content: start;
+  }
+
+  .now :global(h2) {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: var(--letter-spacing-meta);
+    text-transform: uppercase;
+    color: var(--muted);
+    border-top: 1px solid var(--hairline);
+    padding: var(--s4) 0 0 0;
+    margin: 0;
+  }
+
+  .now :global(p:not(.more)) {
+    border-top: 1px solid var(--hairline);
+    padding: var(--s3) 0 var(--s4) 0;
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+
+  .now .more {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 640px) {
+    .now {
+      grid-template-columns: 1fr;
+    }
+
+    .now :global(p:not(.more)) {
+      border-top: 0;
+      padding-top: var(--s1);
+    }
+  }
+</style>

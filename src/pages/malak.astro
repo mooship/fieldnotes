@@ -1,0 +1,21 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { SITE_TITLE } from "../lib/blog";
+import { Content as MalakContent } from "../sections/malak.md";
+---
+
+<Layout
+  title={`Malak · ${SITE_TITLE}`}
+  ogTitle="Malak"
+  description="Malak is a university student in Gaza, studying remotely."
+  sheet="Malak"
+  type="website"
+>
+  <div class="page">
+    <h1 class="page-title">Malak</h1>
+    <MalakContent />
+    <a href="/" class="nav-link back-link no-print">
+      <span aria-hidden="true">&larr;</span> Home
+    </a>
+  </div>
+</Layout>

@@ -1,6 +1,6 @@
 /**
 Syntax colours for fenced code, one source for `astro.config.mjs` and its
-test. Each is at least 5:1 on the code block background (`--paper-deep`
+test. Each is at least 5:1 on the code block background (`--code-bg`
 #e9e3d7), against the 4.5:1 AA needs; the ratios are in `tokens.css`.
 Shiki's own `min-light` fell to 1.38 (comments) and 3.62 (strings) there.
 */
@@ -21,7 +21,7 @@ const rule = (scope: string[], foreground: string) => ({
 
 /** A small light theme with the scopes `min-light` coloured, darkened. */
 export const codeTheme = {
-  name: "petrichor-code",
+  name: "datum-code",
   type: "light" as const,
   fg: CODE_COLOURS.text,
   tokenColors: [

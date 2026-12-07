@@ -1,0 +1,24 @@
+---
+/**
+Decorative contour lines, like a hill on a map. Hidden from assistive
+technology: it never carries meaning.
+*/
+const hill =
+  "M-120,-20 C-130,-90 -50,-150 30,-140 C110,-130 160,-70 150,0 C140,80 70,140 -10,135 C-90,130 -110,50 -120,-20 Z";
+const rings = [
+  [-10, -10, 1.45],
+  [-6, -8, 1.22],
+  [0, -4, 1],
+  [8, 0, 0.8],
+  [16, 4, 0.6],
+  [22, 8, 0.4],
+  [28, 12, 0.2],
+];
+---
+
+<svg class="contour" viewBox="-240 -230 480 460" aria-hidden="true" focusable="false">
+  {rings.map(([x, y, scale]) => (
+    <path transform={`translate(${x} ${y}) scale(${scale})`} d={hill} />
+  ))}
+  <path class="mark" d="M28,2 l8,-14 l8,14 z"></path>
+</svg>

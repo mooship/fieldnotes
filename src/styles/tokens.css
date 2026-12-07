@@ -1,56 +1,30 @@
-/* Petrichor: rain on warm stone. Windows and reading surfaces are warm light stone, the panel and menu are warm charcoal, the wallpaper is deep petrol. */
-/* Contrast on paper #f6f2ea: ink #26231f 14.01, ink-soft #48433b 8.78, link #275717 7.64, signal #34681f 5.98. On paper-deep #e9e3d7: ink 12.24, ink-soft 7.67, link 6.68, signal 5.22. */
-/* Contrast on panel #2a2622: panel-ink #f2eee6 12.97, panel-mute #bdb5a8 7.39, accent-text #a8d98c 9.27. White on button #3a7227 5.81, on close #b3392a 5.94, on wallpaper #0d3a45 12.29. */
-/* Accents set in Settings replace the accent tokens (values in src/lib/settings.ts). Fern is the default and is the set in this file. Each pair, ratio on its surface:
-   Fern: white on button #3a7227 5.81, on hover #2d5a1e 8.10, text #a8d98c on panel 9.27, link #275717 on paper 7.64 (paper-deep 6.68), hover #1b3c10 11.06, signal #34681f 5.98 (on paper-deep 5.22), white on --accent #5f9a45 3.39.
-   Rain: white on button #3c5da6 6.35, on hover #2f4b8a 8.42, text #a3bdf2 on panel 7.95, link #2b4a8c on paper 7.64, hover #1d3466 10.84, signal #3a5ca3 5.81 (on paper-deep 5.07), white on --accent #5b7fc4 3.98.
-   Clay: white on button #9b4a27 6.17, on hover #803b1e 8.20, text #eba98a on panel 7.56, link #8a3f1f on paper 6.69, hover #6b2f15 9.21, signal #a04b27 5.33 (on paper-deep 4.65), white on --accent #b86a42 4.06.
-   Heather: white on button #7a4a96 6.47, on hover #613a78 8.81, text #d2b0e6 on panel 7.93, link #69397f on paper 7.55, hover #4d2b5f 10.30, signal #7d4d97 5.56 (on paper-deep 4.86), white on --accent #8e63a8 4.67.
-   Rowan: white on button #a62b52 6.80, on hover #862141 9.10, text #f2a5ba on panel 7.77, link #8c1f43 on paper 7.86 (paper-deep 6.87), hover #6a1733 10.55, signal #a62b52 6.09 (on paper-deep 5.32), white on --accent #c2466b 4.79. Rowan is a crimson (hue near 340) so it stays apart from the close button #b3392a (hue 7) and Clay; Fern is a leaf green (hue near 105) apart from the petrol wallpaper, the terminal cyan and the terminal yellow. */
-/* Wallpaper moods, set from the visitor's local hour on the root as data-time (dawn 5 to 8, day 8 to 17, dusk 17 to 20, night 20 to 5). Day is the default. Dawn is a rose-grey slate, day petrol, dusk plum-navy, night deep ink blue-green; a test keeps every pair apart. */
-/* White text on the wallpaper, worst case per mood is the glow colour at full strength under a 7% white ring. Base, glow, glow with ring: dawn 8.92, 5.40, 4.63. day 12.29, 6.40, 5.43. dusk 14.45, 7.41, 6.19. night 18.73, 11.47, 9.41. Every mood stays above 4.5 (checked in src/lib/contrast.test.ts). */
-/* A tap ripple is a 2px ring at 45% white that fades as it grows, so it never sits under a label for more than a moment. */
-/* Spacing runs on a 4px unit. Controls are 7u (28px) on desktop and 11u (44px) on phones. */
+/* Datum: a survey sheet. Warm paper by day, a deep ink chart by night, one accent (jacaranda). Both schemes follow the system setting. */
+/* Day, on paper #f4f1ea: ink #1c1b22 15.3, ink-soft #3a3743 10.6, muted #5a5666 6.3, link #4a2f8a 9.0. White-on-button: paper on #4a2f8a 9.0. */
+/* Night, on paper #17141f: ink #ece8f4, ink-soft #cfc9dc, muted #b3acc4, link #cdbcf5. Ratios are asserted in src/lib/contrast.test.ts. */
+/* Code blocks keep one light surface in both schemes (--code-bg #e9e3d7), so the syntax colours in src/lib/code-theme.ts are measured against it once: text #26231f 12.24, comment #5f584b 5.51, keyword #a3201a 5.91, string #1e6b2e 5.14, constant #1d4f91 6.37, function #6a3aa8 5.90, parameter #8a4b00 5.32. */
+/* Spacing runs on a 4px unit. Controls are at least 44px tall. */
 :root {
-  color-scheme: light;
-  --desktop: #0d3a45;
-  --desktop-glow: #1f6872;
-  --desktop-dawn: #3d4a62;
-  --desktop-glow-dawn: #77647a;
-  --desktop-dusk: #2e1f58;
-  --desktop-glow-dusk: #5e4a8c;
-  --desktop-night: #04141b;
-  --desktop-glow-night: #0f3f4a;
-  --paper: #f6f2ea;
-  --paper-deep: #e9e3d7;
-  --ink: #26231f;
-  --ink-soft: #48433b;
-  --rule: #8c857a;
-  --link: #275717;
-  --link-hover: #1b3c10;
-  --signal: #34681f;
-  --shadow: #0f0d0b;
-  --selection-bg: #ddd3b8;
-  --selection-fg: #26231f;
-  --panel: #2a2622;
-  --panel-hi: #3d3833;
-  --panel-line: #4f4943;
-  --panel-ink: #f2eee6;
-  --panel-mute: #bdb5a8;
-  --accent: #5f9a45;
-  --accent-text: #a8d98c;
-  --accent-btn: #3a7227;
-  --accent-btn-hover: #2d5a1e;
-  --close-bg: #b3392a;
-  --icon-white: #ffffff;
-  --icon-accent-light: #c4e6ae;
-  --icon-fold: #d8d0c2;
-  --icon-dark: #1a2226;
-  --letter-spacing-meta: 0.04em;
-  --content-width: 720px;
-  --radius: 6px;
-  --radius-window: 8px;
-  --u: 4px;
+  color-scheme: light dark;
+  --paper: #f4f1ea;
+  --paper-deep: #e9e4d8;
+  --ink: #1c1b22;
+  --ink-soft: #3a3743;
+  --muted: #5a5666;
+  --rule: #1c1b22;
+  --hairline: #bdb7aa;
+  --link: #4a2f8a;
+  --link-hover: #1c1b22;
+  --signal: #4a2f8a;
+  --on-signal: #f4f1ea;
+  --contour: #4a2f8a;
+  --selection-bg: #d9cdf2;
+  --selection-fg: #1c1b22;
+  --code-bg: #e9e3d7;
+  --code-ink: #26231f;
+  --letter-spacing-meta: 0.05em;
+  --content-width: 1200px;
+  --measure: 68ch;
+  --radius: 2px;
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -60,82 +34,26 @@
   --s8: 32px;
   --s10: 40px;
   --s12: 48px;
-  --panel-height: 44px;
-  --shadow-offset: 8px;
-  --z-ripple: 5;
+  --s16: 64px;
   --z-reading-progress: 20;
-  --z-window-active: 30;
-  --z-program: 40;
-  --z-menu: 80;
-  --z-panel: 90;
-  --z-wipe: 200;
   --z-skip-link: 9999;
 }
 
-/* Saved appearance. src/scripts/appearance-early.js sets these attributes on the root before first paint. Fern is the :root set above; a test keeps each block here equal to src/lib/settings.ts. */
-html[data-accent="rain"] {
-  --accent: #5b7fc4;
-  --accent-text: #a3bdf2;
-  --accent-btn: #3c5da6;
-  --accent-btn-hover: #2f4b8a;
-  --link: #2b4a8c;
-  --link-hover: #1d3466;
-  --signal: #3a5ca3;
-  --icon-accent-light: #b9cdf5;
-}
-
-html[data-accent="clay"] {
-  --accent: #b86a42;
-  --accent-text: #eba98a;
-  --accent-btn: #9b4a27;
-  --accent-btn-hover: #803b1e;
-  --link: #8a3f1f;
-  --link-hover: #6b2f15;
-  --signal: #a04b27;
-  --icon-accent-light: #e6b799;
-}
-
-html[data-accent="heather"] {
-  --accent: #8e63a8;
-  --accent-text: #d2b0e6;
-  --accent-btn: #7a4a96;
-  --accent-btn-hover: #613a78;
-  --link: #69397f;
-  --link-hover: #4d2b5f;
-  --signal: #7d4d97;
-  --icon-accent-light: #dcc3ec;
-}
-
-html[data-accent="rowan"] {
-  --accent: #c2466b;
-  --accent-text: #f2a5ba;
-  --accent-btn: #a62b52;
-  --accent-btn-hover: #862141;
-  --link: #8c1f43;
-  --link-hover: #6a1733;
-  --signal: #a62b52;
-  --icon-accent-light: #f6bccb;
-}
-
-html[data-text-size="large"] {
-  font-size: 112.5%;
-}
-
-html[data-text-size="larger"] {
-  font-size: 125%;
-}
-
-/* Code blocks sit on paper-deep #e9e3d7. Syntax colours live in src/lib/code-theme.ts and are tested against this token: text #26231f 12.24, comment #5f584b 5.51, keyword #a3201a 5.91, string #1e6b2e 5.14, constant #1d4f91 6.37, function #6a3aa8 5.90, parameter #8a4b00 5.32. */
-/* Dig Site. Earth #b79b73 against the grid gaps (ink-soft) 3.71, covered-tile hover #c9b08b 4.70; desktop petrol on earth 4.65 and on hover 5.89; ink on earth 5.92. Digits on a dug tile (paper-deep #e9e3d7): 1 6.07, 2 5.16, 3 5.65, 4 7.63, 5 6.56, 6 5.35, 7 12.24, 8 5.43. */
-:root {
-  --dig-earth: #b79b73;
-  --dig-earth-hover: #c9b08b;
-  --dig-1: #1f4fa3;
-  --dig-2: #2c6a1e;
-  --dig-3: #a5271f;
-  --dig-4: #5b2a8c;
-  --dig-5: #7a3d12;
-  --dig-6: #0b6470;
-  --dig-7: #26231f;
-  --dig-8: #5a5a55;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #17141f;
+    --paper-deep: #221e2d;
+    --ink: #ece8f4;
+    --ink-soft: #cfc9dc;
+    --muted: #b3acc4;
+    --rule: #ece8f4;
+    --hairline: #4a4458;
+    --link: #cdbcf5;
+    --link-hover: #ffffff;
+    --signal: #cdbcf5;
+    --on-signal: #17141f;
+    --contour: #8e78c4;
+    --selection-bg: #4a3d73;
+    --selection-fg: #ffffff;
+  }
 }

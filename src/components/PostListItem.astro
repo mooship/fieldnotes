@@ -1,8 +1,16 @@
 ---
-import { formatDate, getPostSlug } from "../lib/blog";
+import { formatDate, type getBlogPosts, getPostSlug } from "../lib/blog";
 import TagList from "./TagList.astro";
 
-const { post, readingTime } = Astro.props;
+interface Props {
+  post: Awaited<ReturnType<typeof getBlogPosts>>[number];
+  readingTime?: string;
+  /** Heading level of the title: 3 under a section heading, 2 on a page of its own. */
+  level?: 2 | 3;
+}
+
+const { post, readingTime, level = 3 } = Astro.props;
+const Heading = `h${level}` as const;
 const slug = getPostSlug(post.id);
 ---
 
@@ -14,9 +22,11 @@ const slug = getPostSlug(post.id);
     {readingTime && <span class="meta-label">{readingTime}</span>}
   </div>
   <div class="post-content">
-    <a class="post-title" href={`/blog/${slug}`}>
-      {post.data.title}
-    </a>
+    <Heading class="post-heading">
+      <a class="post-title" href={`/blog/${slug}`}>
+        {post.data.title}
+      </a>
+    </Heading>
     <p class="post-desc">{post.data.description}</p>
     <TagList tags={post.data.tags} />
   </div>
@@ -25,15 +35,16 @@ const slug = getPostSlug(post.id);
 <style>
   li {
     display: grid;
-    grid-template-columns: 140px 1fr;
+    grid-template-columns: 170px 1fr;
     column-gap: var(--s6);
-    align-items: baseline;
-    padding: var(--s6) 0;
-    border-bottom: 1px solid var(--rule);
+    align-items: start;
+    padding: var(--s5) 0;
+    border-top: 1px solid var(--rule);
     margin-bottom: 0;
+    color: var(--ink);
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 560px) {
     li {
       grid-template-columns: 1fr;
       row-gap: var(--s2);
@@ -44,26 +55,26 @@ const slug = getPostSlug(post.id);
     display: flex;
     flex-direction: column;
     gap: var(--s1);
+    padding-top: var(--s2);
+  }
+
+  .post-heading {
+    font-size: 1.75rem;
+    margin: 0 0 var(--s2) 0;
   }
 
   .post-title {
-    display: inline-block;
-    font-size: 1.125rem;
-    font-weight: 600;
-    line-height: 1.2;
+    color: var(--ink);
+    text-decoration-color: var(--hairline);
   }
 
-  @media (max-width: 760px), (pointer: coarse) {
-    .post-title {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-    }
+  .post-title:hover {
+    color: var(--link);
   }
 
   .post-desc {
-    margin: var(--s2) 0 0 0;
-    font-size: 0.9375rem;
+    margin: 0;
+    font-size: 1.0625rem;
     color: var(--ink-soft);
     line-height: 1.5;
   }

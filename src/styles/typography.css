@@ -1,44 +1,99 @@
 .page-title {
-  font-family: var(--font-sans);
-  font-size: 2.25rem;
-  font-weight: 600;
-  line-height: 1.15;
+  font-size: 4rem;
   letter-spacing: -0.02em;
-  margin: 0 0 var(--s6) 0;
+  line-height: 1.05;
+  margin: 0 0 var(--s8) 0;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .page-title {
-    font-size: 1.875rem;
+    font-size: 2.5rem;
   }
-}
-
-main h2 {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 1.5rem;
-  letter-spacing: -0.01em;
-  margin: var(--s12) 0 var(--s3) 0;
 }
 
 .meta-label {
   display: block;
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: var(--letter-spacing-meta);
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-soft);
+  color: var(--muted);
 }
 
 .nav-link {
   display: inline-block;
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   font-size: 0.8125rem;
-  font-weight: 600;
   letter-spacing: var(--letter-spacing-meta);
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--link);
   text-decoration: none;
+}
+
+.nav-link:hover {
+  text-decoration: underline;
+}
+
+/* The reading column used by every standalone page and post. */
+.page {
+  padding-top: var(--s12);
+}
+
+.page > :not(.page-title, .wide) {
+  max-width: var(--measure);
+}
+
+.page h2 {
+  font-size: 2rem;
+  margin: var(--s12) 0 var(--s3) 0;
+}
+
+.page h3 {
+  font-size: 1.375rem;
+  margin: var(--s8) 0 var(--s2) 0;
+}
+
+.page p {
+  margin: 0 0 var(--s5) 0;
+  line-height: 1.65;
+}
+
+.page ul,
+.page ol {
+  padding-left: var(--s6);
+  margin: 0 0 var(--s5) 0;
+}
+
+.page ul {
+  list-style: square;
+}
+
+.page li {
+  margin-bottom: var(--s2);
+  line-height: 1.55;
+}
+
+.back-link {
+  margin-top: var(--s12);
+  padding: var(--s3) 0;
+}
+
+.contour {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: var(--contour);
+  stroke-width: 1.4;
+}
+
+.contour path {
+  vector-effect: non-scaling-stroke;
+}
+
+.contour .mark {
+  fill: var(--ink);
+  stroke: none;
 }

@@ -4,17 +4,17 @@ import { CODE_COLOURS, codeTheme } from "./code-theme";
 import { contrastRatio } from "./contrast";
 
 const tokens = readFileSync("src/styles/tokens.css", "utf8");
-const paperDeep = /--paper-deep:\s*(#[0-9a-f]{6})/i.exec(tokens)?.[1] ?? "";
+const codeBg = /--code-bg:\s*(#[0-9a-f]{6})/i.exec(tokens)?.[1] ?? "";
 
 describe("code theme", () => {
   it("reads the code block background from tokens.css", () => {
-    expect(paperDeep).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(codeBg).toMatch(/^#[0-9a-f]{6}$/i);
   });
 
   it.each(Object.entries(CODE_COLOURS))(
     "%s keeps at least 5:1 on the code block background",
     (_role, colour) => {
-      expect(contrastRatio(colour, paperDeep)).toBeGreaterThanOrEqual(5);
+      expect(contrastRatio(colour, codeBg)).toBeGreaterThanOrEqual(5);
     }
   );
 

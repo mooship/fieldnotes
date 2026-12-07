@@ -8,36 +8,14 @@ import { Content as WorkContent } from "../sections/work.md";
   title={`Work · ${SITE_TITLE}`}
   ogTitle="Work"
   description="Timothy Brits' software engineering experience, skills and education. Based in Pretoria, South Africa."
-  windowLabel="Work"
+  sheet="Work"
   type="website"
 >
   <div class="page">
     <h1 class="page-title">Work</h1>
     <WorkContent />
     <a href="/" class="nav-link back-link no-print">
-      <span aria-hidden="true">&larr;</span> Back
+      <span aria-hidden="true">&larr;</span> Home
     </a>
   </div>
 </Layout>
-
-<style>
-  .page {
-    margin: auto;
-    padding-top: var(--s6);
-  }
-
-  .page :global(ul) {
-    padding-left: var(--s6);
-    list-style: square;
-    margin-top: 0;
-  }
-
-  .page :global(li) {
-    margin-bottom: var(--s3);
-    color: var(--ink);
-  }
-
-  .back-link {
-    margin-top: var(--s8);
-  }
-</style>

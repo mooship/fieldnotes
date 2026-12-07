@@ -1,44 +1,40 @@
 html {
   background: var(--paper);
   overflow-x: clip;
-  transition: background-color 0.25s ease;
+  scroll-padding-top: var(--s8);
 }
 
 body {
-  font-family: var(--font-sans);
-  font-size: 1rem;
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings:
-    "kern" 1,
-    "liga" 1,
-    "calt" 1;
   color: var(--ink);
-  transition: color 0.25s ease;
   max-width: var(--content-width);
   margin: 0 auto;
-  padding: calc(40px + env(safe-area-inset-top))
-    calc(20px + env(safe-area-inset-right))
-    calc(40px + env(safe-area-inset-bottom))
-    calc(20px + env(safe-area-inset-left));
+  padding: calc(24px + env(safe-area-inset-top))
+    calc(40px + env(safe-area-inset-right))
+    calc(64px + env(safe-area-inset-bottom))
+    calc(40px + env(safe-area-inset-left));
+}
+
+@media (max-width: 640px) {
+  body {
+    padding-inline: calc(20px + env(safe-area-inset-right))
+      calc(20px + env(safe-area-inset-left));
+  }
 }
 
 h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-sans);
-  font-weight: 600;
+  font-family: var(--font-serif);
+  font-weight: 500;
   letter-spacing: -0.01em;
-  line-height: 1.2;
-}
-
-a:focus-visible,
-button:focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 2px;
-  border-radius: var(--radius);
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 a {
@@ -46,16 +42,18 @@ a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  text-decoration-color: var(--rule);
-  transition:
-    color 0.15s ease,
-    text-decoration-color 0.15s ease;
 }
 
 a:hover {
   color: var(--link-hover);
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--link-hover);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
 }
 
 ::selection {
@@ -68,13 +66,8 @@ ul {
   padding: 0;
 }
 
-p {
-  text-wrap: pretty;
-}
-
+p,
 li {
-  margin-bottom: var(--s2);
-  color: var(--ink-soft);
   text-wrap: pretty;
 }
 
@@ -96,5 +89,6 @@ li {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

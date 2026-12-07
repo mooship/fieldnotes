@@ -30,93 +30,65 @@ describe("contrastRatio", () => {
   it("is 1 for a colour on itself", () => {
     expect(contrastRatio("#5b7fc4", "#5b7fc4")).toBe(1);
   });
+});
 
-  it("matches the ratios documented for the default Petrichor palette", () => {
-    expect(contrastRatio("#26231f", "#f6f2ea")).toBeCloseTo(14.01, 1);
-    expect(contrastRatio("#48433b", "#f6f2ea")).toBeCloseTo(8.78, 1);
-    expect(contrastRatio("#275717", "#f6f2ea")).toBeCloseTo(7.64, 1);
-    expect(contrastRatio("#34681f", "#f6f2ea")).toBeCloseTo(5.98, 1);
-    expect(contrastRatio("#f2eee6", "#2a2622")).toBeCloseTo(12.97, 1);
-    expect(contrastRatio("#bdb5a8", "#2a2622")).toBeCloseTo(7.39, 1);
-    expect(contrastRatio("#a8d98c", "#2a2622")).toBeCloseTo(9.27, 1);
-    expect(contrastRatio("#ffffff", "#3a7227")).toBeCloseTo(5.81, 1);
-    expect(contrastRatio("#ffffff", "#b3392a")).toBeCloseTo(5.94, 1);
-  });
+/** Reads the custom properties of one scheme out of tokens.css. */
+function scheme(dark: boolean): Record<string, string> {
+  const css = readFileSync("src/styles/tokens.css", "utf8");
+  const [light, afterMedia] = css.split("@media (prefers-color-scheme: dark)");
+  const read = (block: string) =>
+    Object.fromEntries(
+      [...block.matchAll(/--([a-z-]+): (#[0-9a-f]{6});/gi)].map((match) => [
+        match[1],
+        match[2],
+      ])
+    );
+  return dark ? { ...read(light), ...read(afterMedia ?? "") } : read(light);
+}
 
-  it("keeps white text above 4.5 on every wallpaper mood, worst case", () => {
-    const css = readFileSync("src/styles/tokens.css", "utf8");
-    const value = (name: string) =>
-      new RegExp(`${name}: (#[0-9a-f]{6});`).exec(css)?.[1] as string;
-    const channel = (hex: string, index: number) =>
-      Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
-    const underRing = (hex: string) =>
-      `#${[0, 1, 2]
-        .map((index) =>
-          Math.round(channel(hex, index) * 0.93 + 255 * 0.07)
-            .toString(16)
-            .padStart(2, "0")
-        )
-        .join("")}`;
-    for (const mood of ["", "-dawn", "-dusk", "-night"]) {
-      const base = value(`--desktop${mood}`);
-      const glow = value(`--desktop-glow${mood}`);
-      expect(contrastRatio("#ffffff", base)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio("#ffffff", glow)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio("#ffffff", underRing(glow))).toBeGreaterThanOrEqual(
-        4.5
-      );
-    }
-  });
+describe.each([
+  ["day", false],
+  ["night", true],
+])("the %s sheet", (_name, dark) => {
+  const colour = scheme(dark);
+  const ratio = (foreground: string, background: string) =>
+    contrastRatio(colour[foreground] as string, colour[background] as string);
 
-  it("keeps the four wallpaper moods visibly different", () => {
-    const css = readFileSync("src/styles/tokens.css", "utf8");
-    const value = (name: string) =>
-      new RegExp(`${name}: (#[0-9a-f]{6});`).exec(css)?.[1] as string;
-    const channel = (hex: string, index: number) =>
-      Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
-    const distance = (first: string, second: string) =>
-      Math.hypot(
-        ...[0, 1, 2].map(
-          (index) => channel(first, index) - channel(second, index)
-        )
-      );
-    const moods = ["", "-dawn", "-dusk", "-night"];
-    for (const [index, first] of moods.entries()) {
-      for (const second of moods.slice(index + 1)) {
-        expect(
-          distance(value(`--desktop${first}`), value(`--desktop${second}`))
-        ).toBeGreaterThanOrEqual(40);
-        expect(
-          distance(
-            value(`--desktop-glow${first}`),
-            value(`--desktop-glow${second}`)
-          )
-        ).toBeGreaterThanOrEqual(40);
+  it("holds AAA (7:1) for body text and links on paper and on the deeper surface", () => {
+    for (const background of ["paper", "paper-deep"]) {
+      for (const foreground of ["ink", "ink-soft", "link"]) {
+        expect(ratio(foreground, background)).toBeGreaterThanOrEqual(7);
       }
     }
   });
 
-  it("keeps every Dig Site number readable on a dug tile", () => {
-    const digits = [
-      "#1f4fa3",
-      "#2c6a1e",
-      "#a5271f",
-      "#5b2a8c",
-      "#7a3d12",
-      "#0b6470",
-      "#26231f",
-      "#5a5a55",
-    ];
-    for (const digit of digits) {
-      expect(contrastRatio(digit, "#e9e3d7")).toBeGreaterThanOrEqual(4.5);
-    }
-    expect(new Set(digits).size).toBe(8);
+  it("keeps the muted metadata colour above AA on both surfaces", () => {
+    expect(ratio("muted", "paper")).toBeGreaterThanOrEqual(4.5);
+    expect(ratio("muted", "paper-deep")).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("keeps Dig Site covered tiles and glyphs distinct enough to see", () => {
-    expect(contrastRatio("#b79b73", "#48433b")).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio("#c9b08b", "#48433b")).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio("#0d3a45", "#b79b73")).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio("#26231f", "#b79b73")).toBeGreaterThanOrEqual(3);
+  it("holds AAA for button text on the accent and for the skip link", () => {
+    expect(ratio("on-signal", "signal")).toBeGreaterThanOrEqual(7);
+    expect(ratio("paper", "ink")).toBeGreaterThanOrEqual(7);
+  });
+
+  it("keeps the focus ring and the rules visible against paper (3:1)", () => {
+    expect(ratio("signal", "paper")).toBeGreaterThanOrEqual(3);
+    expect(ratio("rule", "paper")).toBeGreaterThanOrEqual(3);
+  });
+
+  it("keeps selected text readable", () => {
+    expect(ratio("selection-fg", "selection-bg")).toBeGreaterThanOrEqual(7);
+  });
+});
+
+describe("the code block surface", () => {
+  it("is the same light surface in both schemes, with readable ink", () => {
+    const light = scheme(false);
+    const dark = scheme(true);
+    expect(dark["code-bg"]).toBe(light["code-bg"]);
+    expect(
+      contrastRatio(light["code-ink"] as string, light["code-bg"] as string)
+    ).toBeGreaterThanOrEqual(7);
   });
 });

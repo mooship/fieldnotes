@@ -1,5 +1,3 @@
-## Open source
-
 <ul class="app-cards">
   <li class="app-card">
     <h3>MapCairn</h3>

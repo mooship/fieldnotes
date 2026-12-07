@@ -5,7 +5,6 @@ import Layout from "../../layouts/Layout.astro";
 import {
   BLOG_DESCRIPTION,
   computeReadingTime,
-  formatDate,
   getBlogPosts,
   SITE_TITLE,
 } from "../../lib/blog";
@@ -15,17 +14,12 @@ const postsWithMeta = posts.map((post) => ({
   post,
   readingTime: computeReadingTime(post.body),
 }));
-const latest = posts[0];
-const windowInfo = latest
-  ? `${posts.length} posts · latest ${formatDate(latest.data.pubDate)}`
-  : undefined;
 ---
 
 <Layout
   title={`Writing · ${SITE_TITLE}`}
   description={BLOG_DESCRIPTION}
-  windowLabel="Writing"
-  {windowInfo}
+  sheet="Writing"
   type="website"
 >
   <div class="page">
@@ -42,31 +36,19 @@ const windowInfo = latest
     {postsWithMeta.length === 0 ? (
       <p class="empty">No posts yet.</p>
     ) : (
-      <ul>
+      <ul class="wide post-list">
         {postsWithMeta.map(({ post, readingTime }) => (
-          <PostListItem post={post} readingTime={readingTime} />
+          <PostListItem post={post} readingTime={readingTime} level={2} />
         ))}
       </ul>
     )}
     <a href="/" class="nav-link back-link no-print">
-      <span aria-hidden="true">&larr;</span> Back
+      <span aria-hidden="true">&larr;</span> Home
     </a>
   </div>
 </Layout>
 
 <style>
-  .page {
-    margin: auto;
-    padding-top: var(--s6);
-  }
-
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 var(--s12) 0;
-    border-top: 1px solid var(--rule);
-  }
-
   .empty {
     color: var(--ink-soft);
     font-size: 0.95rem;
@@ -93,7 +75,7 @@ const windowInfo = latest
 
   .search-wrapper :global(.pagefind-ui) {
     --pf-background: var(--paper);
-    --pf-border: var(--rule);
+    --pf-border: var(--ink-soft);
     --pf-border-focus: var(--signal);
     --pf-border-radius: var(--radius);
     --pf-font: var(--font-sans);
