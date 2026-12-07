@@ -223,13 +223,27 @@ to the clipboard.
     });
   }
 
+  /**
+In the fixed desktop the reading window scrolls inside itself and the page
+does not, so progress and scrollspy follow that element; elsewhere they
+follow the page.
+*/
+  function readerScroller() {
+    const content = document.querySelector<HTMLElement>(
+      ".window-reader > .window-content"
+    );
+    return content && getComputedStyle(content).overflowY === "auto"
+      ? content
+      : undefined;
+  }
+
   const progressState: { controller: AbortController | undefined } = {
     controller: undefined,
   };
 
   /**
-Wires the reading-progress bar to `window`'s `scroll` event and a
-`ResizeObserver`, both of which survive view-transition navigations.
+Wires the reading-progress bar to a capturing `scroll` listener on
+`document` and a `ResizeObserver`, both of which survive view-transition navigations.
 Aborts and replaces any listeners from a previous navigation first, so
 repeat calls (once per `astro:page-load`) don't stack duplicates.
 */
@@ -245,11 +259,15 @@ repeat calls (once per `astro:page-load`) don't stack duplicates.
     let scrollable = 0;
 
     const measure = () => {
-      scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const scroller = readerScroller();
+      scrollable = scroller
+        ? scroller.scrollHeight - scroller.clientHeight
+        : document.documentElement.scrollHeight - window.innerHeight;
     };
 
     const updateProgress = () => {
-      const progress = scrollable > 0 ? window.scrollY / scrollable : 0;
+      const position = readerScroller()?.scrollTop ?? window.scrollY;
+      const progress = scrollable > 0 ? position / scrollable : 0;
       bar.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
     };
 
@@ -266,8 +284,9 @@ repeat calls (once per `astro:page-load`) don't stack duplicates.
     measure();
     updateProgress();
 
-    window.addEventListener("scroll", onScroll, {
+    document.addEventListener("scroll", onScroll, {
       passive: true,
+      capture: true,
       signal,
     });
 
@@ -276,6 +295,8 @@ repeat calls (once per `astro:page-load`) don't stack duplicates.
       updateProgress();
     });
     resizeObserver.observe(document.documentElement);
+    const scroller = readerScroller();
+    if (scroller) resizeObserver.observe(scroller);
     signal.addEventListener("abort", () => resizeObserver.disconnect());
   }
 
@@ -330,7 +351,7 @@ across navigations the same way `initReadingProgress` does.
           );
         if (visible[0]) setActive(visible[0].target.id);
       },
-      { rootMargin: "0px 0px -70% 0px" }
+      { root: readerScroller() ?? null, rootMargin: "0px 0px -70% 0px" }
     );
     for (const element of headingElements) observer.observe(element);
     signal.addEventListener("abort", () => observer.disconnect());

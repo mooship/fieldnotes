@@ -1216,3 +1216,86 @@ body .astro-code span {
     display: none;
   }
 }
+
+/* Fixed desktop: on a roomy screen the page never scrolls. The wallpaper and panel stay put and each window scrolls its own contents. Smaller screens keep the scrolling layout so nothing is out of reach. */
+@media (min-width: 1001px) and (min-height: 640px) {
+  html[data-view="desktop"],
+  html[data-view="desktop"] body {
+    box-sizing: border-box;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  [data-view="desktop"] .os-desktop {
+    box-sizing: border-box;
+    height: calc(100dvh - var(--panel-height));
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  [data-view="desktop"] .desktop-workspace {
+    min-height: 0;
+  }
+
+  [data-view="desktop"] .desktop-workspace > main {
+    flex: 1;
+    min-height: 0;
+  }
+
+  [data-view="desktop"] .desktop-workspace > main:not(.desktop-home) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-view="desktop"] .desktop-home {
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  [data-view="desktop"] .desktop-home > .os-window,
+  [data-view="desktop"] .window-reader {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-view="desktop"] .window-reader {
+    flex: 1;
+    width: 100%;
+    margin: 0;
+  }
+
+  [data-view="desktop"] .os-window:not(.is-program) > .window-content {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+/* Windows move by an offset, so the layout under them never reflows. */
+@media (min-width: 1001px) and (min-height: 640px) {
+  [data-view="desktop"] .os-window {
+    translate: var(--drag-x, 0) var(--drag-y, 0);
+  }
+
+  [data-view="desktop"] .os-window.is-maximised {
+    translate: none;
+  }
+
+  [data-view="desktop"] .os-window.is-active:not(.is-program) {
+    z-index: var(--z-window-active);
+  }
+
+  [data-view="desktop"] .os-window:not(.is-maximised) > .window-bar {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  [data-view="desktop"] .os-window.is-dragging > .window-bar {
+    cursor: grabbing;
+  }
+
+  [data-view="desktop"] .os-window.is-dragging {
+    box-shadow: 0 18px 44px color-mix(in srgb, var(--shadow) 65%, transparent);
+  }
+}

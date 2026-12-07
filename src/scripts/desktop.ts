@@ -1,5 +1,6 @@
 import { APPS, type AppCategory, filterApps } from "../lib/apps";
 import { resolveView } from "../lib/view";
+import { initWindowDrag } from "./window-drag";
 
 const lifecycle: { controller: AbortController | undefined } = {
   controller: undefined,
@@ -270,6 +271,8 @@ function initialiseDesktop() {
     markMaximised(item, maximised);
     announce(`${titleOf(item)} ${maximised ? "maximised" : "restored"}`);
   }
+
+  initWindowDrag(windows, signal);
 
   for (const item of windows) {
     item.addEventListener("pointerdown", () => focusWindow(item), { signal });
