@@ -29,7 +29,7 @@ export async function GET(context: APIContext) {
     `- [Work](${site}/work): Software engineering experience, skills, education and contact details.`,
     `- [Uses](${site}/uses): The tools, hardware, and software I use daily.`,
     `- [Projects](${site}/projects): Open source projects: MapCairn and geolint.`,
-    `- [Malak](${site}/malak): Malak is a university student in Gaza, studying remotely.`,
+    `- [Malak](${site}/malak): Malak is a university student in Gaza, studying remotely. She finished school with top marks and dreams of studying in person, somewhere safe.`,
     `- [Colophon](${site}/colophon): How this site is built, designed, and hosted.`,
     `- [MapCairn](${site}/projects/mapcairn): An open source SDK that puts a finished map interface on MapLibre GL JS.`,
     `- [geolint](${site}/projects/geolint): A GeoJSON linter, a command and a library, that finds mistakes a schema check misses.`,
