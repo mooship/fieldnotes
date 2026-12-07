@@ -54,6 +54,18 @@ geolint "data/**/*.geojson" --format sarif > geolint.sarif
 geolint --fix data.geojson
 ```
 
+Here it is on a small file of Pretoria parcels with a swapped point, a bowtie polygon and a ring that was never closed:
+
+```text
+$ geolint --region ZA parcels.geojson
+parcels.geojson: warning coordinate-order (high confidence) /features/0/geometry/coordinates The position is outside ZA but inside it when the two numbers are swapped, so the coordinates may be written as latitude, longitude.
+parcels.geojson: error self-intersection (high confidence) /features/1/geometry/coordinates/0 Ring crosses itself at 28.21, -25.76.
+parcels.geojson: warning winding-order (high confidence) /features/1/geometry/coordinates/0 The outer ring runs clockwise, but RFC 7946 asks for counter-clockwise.
+parcels.geojson: error unclosed-ring (high confidence) /features/3/geometry/coordinates/0 The ring is not closed: its last position is not the same as its first.
+parcels.geojson: warning winding-order (high confidence) /features/3/geometry/coordinates/0 The outer ring runs clockwise, but RFC 7946 asks for counter-clockwise.
+2 errors, 3 warnings, 0 info in 1 file.
+```
+
 The exit code is 0 for a clean file, 1 for warnings only, 2 for errors and 3 for input that could not be read.
 
 ## Source

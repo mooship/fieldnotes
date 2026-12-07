@@ -1,5 +1,10 @@
 MapCairn is an open source SDK that puts a finished interface on top of MapLibre GL JS. The interface is a single standard custom element, `<mapcairn-map>`, so it works in any framework or in none. It is built on MapLibre and Lit, written in TypeScript and licensed under Apache-2.0.
 
+<figure>
+  <img src="/img/mapcairn-playground.webp" width="1280" height="800" decoding="async" alt="The MapCairn playground centred on Pretoria: a search box and a tools panel at top left, zoom controls at top right, and a street map with a place marker.">
+  <figcaption>The playground, after searching for Pretoria.</figcaption>
+</figure>
+
 ## The problem
 
 A map renderer draws a map and leaves everything around it to you: search, zoom controls, measuring, drawing, a layers panel, credits, keyboard support, translations. For a public-interest site that needs a good map without a map team, that is a lot of interface to build and keep accessible. MapCairn supplies that interface so a page can have a working map from one tag.
