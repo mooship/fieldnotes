@@ -20,4 +20,4 @@ Claude Code also reads `CLAUDE.local.md` (git-ignored) for your own working styl
 
 ## Editing the instruction files
 
-This file and `AGENTS.md` load into every session, so each line costs context. Keep each under about 200 lines, state rules as specific, checkable instructions, and put a procedure that matters for one task in a skill. Do not import long documents with `@`. Rules that must hold every time belong in a hook, a test or the lint, not only in prose. When a rule changes, change it in one place and remove the old wording.
+This file and `AGENTS.md` load into every session, so each line costs context. Keep each under about 200 lines, state rules as specific, checkable instructions, and put a procedure that matters for one task in a skill. Do not import long documents with `@`. Rules that must hold every time belong in a hook, a test or the lint, not only in prose. When a rule changes, change it in one place and remove the old wording. Keep both files evergreen: describe what the site is now, with no history, removed features or migration notes (git has them), and point to `package.json` or the config for version numbers instead of copying them.
