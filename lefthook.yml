@@ -7,3 +7,8 @@ pre-commit:
       glob: "*.{css,md}"
       run: pnpm exec eslint --fix --max-warnings 0 --no-warn-ignored {staged_files}
       stage_fixed: true
+
+commit-msg:
+  commands:
+    no-tool-attribution:
+      run: "! grep -qiE '^(co-authored-by:.*(claude|anthropic|copilot|openai|chatgpt)|claude-session:)|generated with .*(claude|copilot|chatgpt)' {1} || { echo 'Remove the tool attribution (Co-Authored-By, session link or Generated with footer) from the commit message.' >&2; exit 1; }"
