@@ -52,12 +52,13 @@ import { SITE_TITLE } from "../lib/blog";
 </style>
 
 <script>
-  import { incrementSessionCount } from "../lib/easter-eggs";
+  import { incrementSessionCount, pickMessage } from "../lib/easter-eggs";
 
   const messages = [
     "This page doesn't exist. It must have been collectivised.",
     "Gone again? At this point it's a pattern, not an accident.",
     "Still not here. Maybe try the sitemap, or acceptance.",
+    "No benchmark at this address. The surveyor has gone home.",
   ];
   const visits = incrementSessionCount("timothybrits:404-visits");
 
@@ -65,7 +66,7 @@ import { SITE_TITLE } from "../lib/blog";
     '[data-role="404-message"]'
   );
   if (message) {
-    message.textContent = messages[Math.min(visits, messages.length) - 1];
+    message.textContent = pickMessage(visits, messages);
     message.hidden = false;
   }
 </script>

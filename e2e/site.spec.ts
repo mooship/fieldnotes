@@ -188,6 +188,38 @@ test.describe("without JavaScript", () => {
   });
 });
 
+test.describe("easter eggs", () => {
+  test("typing the hidden word plots the sheet, and a field does not", async ({
+    page,
+  }) => {
+    await page.goto("/now");
+    const strip = page.locator(".sheet-strip span").first();
+    const label = await strip.textContent();
+    await page.keyboard.type("Survey");
+    await expect(page.locator("html")).toHaveClass(/plotting/);
+    await expect(strip).toHaveText("Field book");
+    await expect(strip).toHaveText(label ?? "", { timeout: 4000 });
+    await expect(page.locator("html")).not.toHaveClass(/plotting/);
+  });
+
+  test("keystrokes in the search field are left alone", async ({ page }) => {
+    await page.goto("/blog");
+    await page.locator("input").first().click();
+    await page.keyboard.type("survey");
+    await expect(page.locator("html")).not.toHaveClass(/plotting/);
+  });
+
+  test("a printed page ends with the sheet title block", async ({ page }) => {
+    await page.goto("/now");
+    await page.emulateMedia({ media: "print" });
+    const block = page.locator(".print-block");
+    await expect(block).toBeVisible();
+    await expect(block).toContainText("Scale 1:1");
+    await page.emulateMedia({ media: "screen" });
+    await expect(block).toBeHidden();
+  });
+});
+
 test.describe("search", () => {
   for (const colorScheme of ["light", "dark"] as const) {
     test(`results with highlighted matches pass axe in ${colorScheme}`, async ({

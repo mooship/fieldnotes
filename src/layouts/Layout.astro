@@ -195,8 +195,12 @@ const jsonLd = {
       </div>
       <p class="meta-label">© {SITE_AUTHOR} · Pretoria, South Africa</p>
     </footer>
+    <p class="print-block">
+      Sheet: {sheet ?? SITE_TITLE} · Scale 1:1 · {COORDINATES}
+    </p>
     <script>
       import "../scripts/email";
+      import "../scripts/egg";
     </script>
   </body>
 </html>

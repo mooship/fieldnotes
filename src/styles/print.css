@@ -52,4 +52,14 @@
   a[href^="#"]::after {
     content: "";
   }
+
+  .print-block {
+    display: block;
+    margin-top: var(--s8);
+    padding: var(--s2) 0;
+    border-top: 3px double var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    break-inside: avoid;
+  }
 }

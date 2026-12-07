@@ -237,3 +237,7 @@ main:focus {
     border: 1px solid ButtonText;
   }
 }
+
+.print-block {
+  display: none;
+}
