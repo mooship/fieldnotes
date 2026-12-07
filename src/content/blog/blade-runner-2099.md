@@ -9,11 +9,13 @@ tags:
 
 I've just finished Blade Runner 2099 and I'm still thinking about it. It's one of the best things I've watched this year.
 
+It caught me off guard, too. I had no idea it was ever in production, so finding it was an incredibly pleasant surprise.
+
 Michelle Yeoh plays Olwen, a replicant Blade Runner nearing the end of her life. Hunter Schafer plays Cora, a human who poses as a replicant to get out from under the life she was born into. I'll leave the plot there, since it's a show that's nicer to walk into without much warning.
 
 The cast won me over first. Yeoh has the presence you'd expect, and Schafer keeps up with her easily. A trans actress and an Asian actress carrying a big sci-fi show is still rare enough to notice, and I enjoyed it.
 
-I also liked how much time the show spends on replicant society. It gave me a proper sense of these people and how they live, which I hadn't realised I wanted until I had it. And it looks fantastic: the sets and the lighting are gorgeous, and when the fights come, they hit hard.
+The show doesn't spend that much time on replicant life, but the glimpses it gives were interesting and kept me hooked. And it looks fantastic: the sets and the lighting are gorgeous, and when the fights come, they hit hard.
 
 I know the reviews were mixed. Most critics liked the leads and had more trouble with the writing and the pace. I can see their point, but I was too busy enjoying it to mind.
 
