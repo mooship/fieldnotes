@@ -291,14 +291,10 @@ test.describe("field note", () => {
     expect(second).not.toBe(first);
   });
 
-  for (const width of [320, 1280]) {
-    test(`filling it in moves nothing at ${width}px, even for the longest note`, async ({
+  for (const width of [320, 390, 768, 1280]) {
+    test(`filling it in moves nothing at ${width}px, whichever note it is`, async ({
       browser,
     }) => {
-      const longest = FIELD_NOTES.reduce(
-        (best, note, i) => (note.length > FIELD_NOTES[best].length ? i : best),
-        0
-      );
       const top = (page: Page) =>
         page
           .locator("#projects")
@@ -316,12 +312,19 @@ test.describe("field note", () => {
 
       const context = await browser.newContext({ viewport });
       const page = await context.newPage();
-      await fixRandom(page, (longest + 0.5) / FIELD_NOTES.length);
       await page.goto("/");
-      await expect(page.locator(".field-note-text")).toHaveText(
-        FIELD_NOTES[longest]
-      );
-      expect(Math.abs((await top(page)) - before)).toBeLessThan(0.5);
+      await expect(page.locator("[data-field-note]")).toBeVisible();
+      const tops = await page.evaluate((notes) => {
+        const text = document.querySelector(".field-note-text");
+        const section = document.querySelector("#projects");
+        if (!text || !section) return [];
+        return notes.map((note) => {
+          text.textContent = note;
+          return section.getBoundingClientRect().top + scrollY;
+        });
+      }, FIELD_NOTES as string[]);
+      expect(tops).toHaveLength(FIELD_NOTES.length);
+      for (const t of tops) expect(Math.abs(t - before)).toBeLessThan(0.5);
       await context.close();
     });
   }
