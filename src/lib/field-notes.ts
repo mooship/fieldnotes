@@ -25,6 +25,15 @@ export const FIELD_NOTES: readonly string[] = [
   "Lekker is a perfectly good code review comment.",
   "Measure twice, cut once, and write down the margin of error.",
   "The map is never finished. Neither is the changelog.",
+  "On a Mercator map, Greenland rivals Africa. It does not.",
+  "Here be dragons was the original risk register.",
+  "A map with no scale bar is just a drawing with confidence.",
+  "Generalisation is cartography for leaving things out.",
+  "The shortest route between two points is rarely the road.",
+  "Contour lines never cross. Polygons could learn from them.",
+  "North is only up by habit. Medieval maps put east on top.",
+  "The equator is the only line nobody had to argue about.",
+  "The prime meridian was decided by vote. France abstained.",
 ];
 
 /** The longest a note may be before it risks a third line on a phone. */
