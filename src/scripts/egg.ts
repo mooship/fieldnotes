@@ -1,4 +1,9 @@
-import { advanceSequence, isTypingTarget } from "../lib/easter-eggs";
+import {
+  advanceSequence,
+  isJacarandaSeason,
+  isTypingTarget,
+  petal,
+} from "../lib/easter-eggs";
 
 console.log(
   "You found the console. The source is at https://github.com/mooship/timothybrits and there is a hidden word: try typing it."
@@ -30,3 +35,25 @@ document.addEventListener("keydown", (event) => {
     if (strip) strip.textContent = label;
   }, 1500);
 });
+
+const PETALS = 14;
+
+if (
+  isJacarandaSeason(new Date()) &&
+  !matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  const layer = document.createElement("div");
+  layer.className = "petals no-print";
+  layer.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < PETALS; i++) {
+    const p = petal(i, PETALS);
+    const el = document.createElement("span");
+    el.style.setProperty("--left", `${p.left}vw`);
+    el.style.setProperty("--drift", `${p.drift}vw`);
+    el.style.setProperty("--delay", `${p.delay}s`);
+    el.style.setProperty("--duration", `${p.duration}s`);
+    el.style.setProperty("--size", `${p.size}px`);
+    layer.append(el);
+  }
+  document.body.append(layer);
+}

@@ -44,3 +44,36 @@ export function isTypingTarget(
     ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName ?? "")
   );
 }
+
+/** Jacaranda blooms in Pretoria through October and November. */
+export function isJacarandaSeason(date: Date): boolean {
+  return [9, 10].includes(date.getMonth());
+}
+
+export interface Petal {
+  /** Horizontal start, in vw. */
+  left: number;
+  /** Sideways drift over the fall, in vw. */
+  drift: number;
+  /** Seconds before the petal starts falling. */
+  delay: number;
+  /** Seconds to fall the full height. */
+  duration: number;
+  /** Petal length in px. */
+  size: number;
+}
+
+/**
+Lays out petal `index` of `count`. Deterministic, so the spread is even and
+testable: columns are spaced across the width, and the other values cycle
+through small co-prime sets so no two neighbours move alike.
+*/
+export function petal(index: number, count: number): Petal {
+  return {
+    left: ((index + 0.5) / count) * 100,
+    drift: ((index * 7) % 11) - 5,
+    delay: (index * 1.3) % 9,
+    duration: 11 + ((index * 3) % 7),
+    size: 9 + ((index * 5) % 6),
+  };
+}

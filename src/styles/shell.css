@@ -241,3 +241,41 @@ main:focus {
 .print-block {
   display: none;
 }
+
+/* Jacaranda petals, added by src/scripts/egg.ts in October and November */
+.petals {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.petals span {
+  position: absolute;
+  top: 0;
+  left: var(--left);
+  width: calc(var(--size) * 0.6);
+  height: var(--size);
+  border-radius: 80% 0 80% 0;
+  background: var(--contour);
+  opacity: 0;
+  animation: petal-fall var(--duration) linear var(--delay) infinite;
+}
+
+@keyframes petal-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -5vh, 0) rotate(0deg);
+  }
+
+  10%,
+  80% {
+    opacity: 0.5;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), 105vh, 0) rotate(540deg);
+  }
+}

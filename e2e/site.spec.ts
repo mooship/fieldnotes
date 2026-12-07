@@ -209,6 +209,29 @@ test.describe("easter eggs", () => {
     await expect(page.locator("html")).not.toHaveClass(/plotting/);
   });
 
+  test("jacaranda petals fall in season only, and not with reduced motion", async ({
+    browser,
+  }) => {
+    const visit = async (
+      iso: string,
+      reducedMotion: "reduce" | "no-preference"
+    ) => {
+      const context = await browser.newContext({ reducedMotion });
+      const page = await context.newPage();
+      await page.clock.setFixedTime(new Date(iso));
+      await page.goto("/");
+      const count = await page.locator(".petals span").count();
+      const violations = count ? await scan(page) : [];
+      await context.close();
+      return { count, violations };
+    };
+    const october = await visit("2026-10-20T10:00:00", "no-preference");
+    expect(october.count).toBe(14);
+    expect(october.violations).toEqual([]);
+    expect((await visit("2026-12-07T10:00:00", "no-preference")).count).toBe(0);
+    expect((await visit("2026-10-20T10:00:00", "reduce")).count).toBe(0);
+  });
+
   test("a printed page ends with the sheet title block", async ({ page }) => {
     await page.goto("/now");
     await page.emulateMedia({ media: "print" });
