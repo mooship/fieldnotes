@@ -99,6 +99,20 @@ main:focus {
   padding-top: var(--s5);
 }
 
+.footer-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s4);
+  margin: 0 0 var(--s4) 0;
+}
+
+.footer-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+}
+
 .site-footer-row {
   display: flex;
   flex-wrap: wrap;
