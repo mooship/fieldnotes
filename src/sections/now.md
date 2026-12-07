@@ -4,7 +4,7 @@ lastUpdated: "2026-12-07"
 
 ## What I'm doing
 
-Working as a mid-level software engineer. Outside of work, looking for an open-source project to contribute to.
+Working as a mid-level software engineer. Outside of work, building [MapCairn](/projects/mapcairn) and a handful of GIS packages, and looking for other open-source projects to contribute to.
 
 ## What I'm reading
 
