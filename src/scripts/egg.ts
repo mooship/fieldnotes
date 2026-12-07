@@ -4,6 +4,7 @@ import {
   isTypingTarget,
   petal,
 } from "../lib/easter-eggs";
+import { nextFieldNote } from "../lib/field-notes";
 
 console.log(
   "You found the console. The source is at https://github.com/mooship/timothybrits and there is a hidden word: try typing it."
@@ -56,4 +57,11 @@ if (
     layer.append(el);
   }
   document.body.append(layer);
+}
+
+const fieldNote = document.querySelector<HTMLElement>("[data-field-note]");
+const fieldNoteText = fieldNote?.querySelector(".field-note-text");
+if (fieldNote && fieldNoteText) {
+  fieldNoteText.textContent = nextFieldNote(Math.random, sessionStorage);
+  fieldNote.classList.add("ready");
 }

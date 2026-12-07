@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { FIELD_NOTES } from "../src/lib/field-notes";
 
 const PAGES = [
   "/",
@@ -244,6 +245,86 @@ test.describe("easter eggs", () => {
     await page.emulateMedia({ media: "screen" });
     await expect(block).toBeHidden();
   });
+});
+
+test.describe("field note", () => {
+  const fixRandom = (page: Page, value: number) =>
+    page.addInitScript((r) => {
+      Math.random = () => r;
+    }, value);
+
+  test("the home page shows one note from the pool, away from the footer", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const note = page.locator("[data-field-note]");
+    await expect(note).toBeVisible();
+    expect(FIELD_NOTES).toContain(
+      (await note.locator(".field-note-text").textContent()) ?? ""
+    );
+    await expect(page.locator("footer [data-field-note]")).toHaveCount(0);
+  });
+
+  test("other pages have no note", async ({ page }) => {
+    await page.goto("/now");
+    await expect(page.locator("[data-field-note]")).toHaveCount(0);
+  });
+
+  test("without JavaScript it stays empty and hidden", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(page.locator("[data-field-note]")).toBeHidden();
+    await expect(page.locator(".field-note-text")).toHaveText("");
+    await context.close();
+  });
+
+  test("the next visit in a session shows a different note", async ({
+    page,
+  }) => {
+    await fixRandom(page, 0);
+    await page.goto("/");
+    const first = await page.locator(".field-note-text").textContent();
+    await page.goto("/now");
+    await page.goto("/");
+    const second = await page.locator(".field-note-text").textContent();
+    expect(second).not.toBe(first);
+  });
+
+  for (const width of [320, 1280]) {
+    test(`filling it in moves nothing at ${width}px, even for the longest note`, async ({
+      browser,
+    }) => {
+      const longest = FIELD_NOTES.reduce(
+        (best, note, i) => (note.length > FIELD_NOTES[best].length ? i : best),
+        0
+      );
+      const top = (page: Page) =>
+        page
+          .locator("#projects")
+          .evaluate((el) => el.getBoundingClientRect().top + scrollY);
+      const viewport = { width, height: 900 };
+
+      const bare = await browser.newContext({
+        viewport,
+        javaScriptEnabled: false,
+      });
+      const barePage = await bare.newPage();
+      await barePage.goto("/");
+      const before = await top(barePage);
+      await bare.close();
+
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+      await fixRandom(page, (longest + 0.5) / FIELD_NOTES.length);
+      await page.goto("/");
+      await expect(page.locator(".field-note-text")).toHaveText(
+        FIELD_NOTES[longest]
+      );
+      expect(Math.abs((await top(page)) - before)).toBeLessThan(0.5);
+      await context.close();
+    });
+  }
 });
 
 test.describe("search", () => {
