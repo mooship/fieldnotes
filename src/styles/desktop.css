@@ -1269,10 +1269,8 @@ body .astro-code span {
     overflow-y: auto;
     scrollbar-width: thin;
   }
-}
 
-/* Windows move by an offset, so the layout under them never reflows. */
-@media (min-width: 1001px) and (min-height: 640px) {
+  /* Windows move by an offset, so the layout under them never reflows. */
   [data-view="desktop"] .os-window {
     translate: var(--drag-x, 0) var(--drag-y, 0);
   }

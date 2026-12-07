@@ -61,6 +61,7 @@ export function initWindowDrag(windows: HTMLElement[], signal: AbortSignal) {
     if (!bar) {
       continue;
     }
+    bar.title = "Drag to move. Alt and the arrow keys also move this window.";
     let grab: { id: number; x: number; y: number; from: Offset } | undefined;
 
     bar.addEventListener(
@@ -104,6 +105,17 @@ export function initWindowDrag(windows: HTMLElement[], signal: AbortSignal) {
     };
     bar.addEventListener("pointerup", drop, { signal });
     bar.addEventListener("pointercancel", drop, { signal });
+    bar.addEventListener("lostpointercapture", drop, { signal });
+    item.addEventListener(
+      "os:open",
+      () => {
+        const at = offsets.get(item);
+        if (at && movable(item)) {
+          place(item, at);
+        }
+      },
+      { signal }
+    );
     bar.addEventListener(
       "dblclick",
       (event) => {
@@ -145,7 +157,9 @@ export function initWindowDrag(windows: HTMLElement[], signal: AbortSignal) {
     "resize",
     () => {
       for (const [item, offset] of offsets) {
-        place(item, offset);
+        if (!item.hidden && movable(item)) {
+          place(item, offset);
+        }
       }
     },
     { signal }

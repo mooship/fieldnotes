@@ -2568,6 +2568,28 @@ test.describe("fixed desktop", () => {
     ).toBeLessThan(1440);
   });
 
+  test("a minimised window keeps its place when the screen is resized", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await gotoReady(page, "/?view=desktop");
+    const personal = windowByTitle(page, "Personal");
+    await dragBy(page, "Personal", -200, 60);
+    const before = await personal.boundingBox();
+    await personal.getByRole("button", { name: "Minimise Personal" }).click();
+    await expect(personal).toBeHidden();
+    for (const width of [1400, 1360, 1320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+    }
+    await shell(page)
+      .windowList.getByRole("button", { name: "Personal" })
+      .click();
+    await expect(personal).toBeVisible();
+    const after = await personal.boundingBox();
+    expect(Math.abs((after?.x ?? 0) - (before?.x ?? 0))).toBeLessThan(2);
+    expect(Math.abs((after?.y ?? 0) - (before?.y ?? 0))).toBeLessThan(2);
+  });
+
   test("Alt with the arrow keys moves the focused window", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoReady(page, "/?view=desktop");

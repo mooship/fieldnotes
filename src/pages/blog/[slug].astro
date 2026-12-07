@@ -357,6 +357,14 @@ across navigations the same way `initReadingProgress` does.
     signal.addEventListener("abort", () => observer.disconnect());
   }
 
+  matchMedia("(min-width: 1001px) and (min-height: 640px)").addEventListener(
+    "change",
+    () => {
+      initReadingProgress();
+      initTocScrollspy();
+    }
+  );
+
   document.addEventListener("astro:page-load", () => {
     initCopyButtons();
     initShareButton();
