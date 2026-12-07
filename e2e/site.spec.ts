@@ -137,6 +137,31 @@ test.describe("schemes", () => {
     }
   });
 
+  test("forced colours still marks only the current page and keeps button borders", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ forcedColors: "active" });
+    const page = await context.newPage();
+    await page.goto("/blog");
+    const underlined = await page
+      .locator(".site-header nav a")
+      .evaluateAll((els) =>
+        els
+          .filter(
+            (el) => getComputedStyle(el).textDecorationLine === "underline"
+          )
+          .map((el) => el.textContent)
+      );
+    expect(underlined).toEqual(["Writing"]);
+    await page.goto("/");
+    const border = await page
+      .locator(".app-button")
+      .first()
+      .evaluate((el) => getComputedStyle(el).borderTopWidth);
+    expect(border).toBe("1px");
+    await context.close();
+  });
+
   test("reduced motion removes transitions", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
@@ -161,6 +186,24 @@ test.describe("without JavaScript", () => {
     await expect(page.getByRole("heading", { name: "MapCairn" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Email" })).toBeVisible();
   });
+});
+
+test.describe("search", () => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`results with highlighted matches pass axe in ${colorScheme}`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({ colorScheme });
+      const page = await context.newPage();
+      await page.goto("/blog");
+      await page.locator("input.pf-searchbox-input").fill("summer");
+      await expect(
+        page.locator(".pf-searchbox-dropdown mark").first()
+      ).toBeVisible();
+      expect(await scan(page)).toEqual([]);
+      await context.close();
+    });
+  }
 });
 
 test.describe("accessibility scans", () => {

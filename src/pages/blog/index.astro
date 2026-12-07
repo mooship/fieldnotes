@@ -48,6 +48,10 @@ const postsWithMeta = posts.map((post) => ({
   </div>
 </Layout>
 
+<script>
+  import "../../scripts/search-a11y";
+</script>
+
 <style>
   .empty {
     color: var(--ink-soft);
@@ -78,8 +82,9 @@ const postsWithMeta = posts.map((post) => ({
     --pf-border: var(--ink-soft);
     --pf-border-focus: var(--signal);
     --pf-border-radius: var(--radius);
-    --pf-font: var(--font-sans);
+    --pf-font: var(--font-serif);
     --pf-hover: var(--paper-deep);
+    --pf-mark: var(--ink);
     --pf-input-font-size: 16px;
     --pf-outline-focus: var(--signal);
     --pf-outline-offset: 2px;

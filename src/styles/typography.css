@@ -36,7 +36,7 @@
   text-decoration: underline;
 }
 
-/* The reading column used by every standalone page and post. */
+/* The reading column used by every standalone page and post. Rules inside it use :where() so components placed in it (post lists, project cards) can override them. */
 .page {
   padding-top: var(--s12);
 }
@@ -45,32 +45,32 @@
   max-width: var(--measure);
 }
 
-.page h2 {
+:where(.page) h2 {
   font-size: 2rem;
   margin: var(--s12) 0 var(--s3) 0;
 }
 
-.page h3 {
+:where(.page) h3 {
   font-size: 1.375rem;
   margin: var(--s8) 0 var(--s2) 0;
 }
 
-.page p {
+:where(.page) p {
   margin: 0 0 var(--s5) 0;
   line-height: 1.65;
 }
 
-.page ul,
-.page ol {
+:where(.page) ul,
+:where(.page) ol {
   padding-left: var(--s6);
   margin: 0 0 var(--s5) 0;
 }
 
-.page ul {
+:where(.page) ul {
   list-style: square;
 }
 
-.page li {
+:where(.page) li {
   margin-bottom: var(--s2);
   line-height: 1.55;
 }
