@@ -8,7 +8,7 @@ Working as a mid-level software engineer. Outside of work, building [MapCairn](/
 
 ## What I'm reading
 
-Book two of Liu Cixin's Three-Body trilogy, *The Dark Forest*, along with other science fiction. Mostly audiobooks, to be honest.
+Book two of Liu Cixin's Three-Body trilogy, *The Dark Forest*, along with other science fiction. Mostly audiobooks.
 
 ## What I'm playing
 

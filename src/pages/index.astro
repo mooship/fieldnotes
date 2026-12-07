@@ -36,6 +36,10 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
         <a class="app-button" href="/blog">Writing</a>
         <a class="app-button" href="/projects">Projects</a>
       </p>
+      <p class="field-note no-print" data-field-note>
+        <span class="meta-label">Field note</span>
+        <span class="field-note-text"></span>
+      </p>
     </div>
     <div class="hero-art no-print"><Contour /></div>
   </section>
@@ -122,6 +126,25 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
     flex-wrap: wrap;
     gap: var(--s3);
     margin: 0;
+  }
+
+  .field-note {
+    margin: var(--s8) 0 0;
+    max-width: 40ch;
+    min-height: 4.1rem;
+    visibility: hidden;
+  }
+
+  .field-note.ready {
+    visibility: visible;
+  }
+
+  .field-note-text {
+    display: block;
+    font-size: 1rem;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--ink-soft);
   }
 
   @media (max-width: 640px) {

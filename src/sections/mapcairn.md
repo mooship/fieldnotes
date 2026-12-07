@@ -48,7 +48,7 @@ The documentation has the complete page, the files to copy and a guide for apps 
 
 ## What to know before using it
 
-The SDK is before 1.0. While the version starts with 0, a minor release can break the public API, and the changelog names each breaking change. It is code and not a hosted service: you choose and host your own tile, search and routing providers. It does not do GIS analysis, it works only with MapLibre GL JS, and it does not offer 3D terrain.
+The SDK is before 1.0. While the version starts with 0, a minor release can break the public API, and the changelog names each breaking change. It is code, not a hosted service: you choose and host your own tile, search and routing providers. It does not do GIS analysis, it works only with MapLibre GL JS, and it does not offer 3D terrain.
 
 ## Source
 
