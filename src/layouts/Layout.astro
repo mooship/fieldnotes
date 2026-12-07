@@ -7,6 +7,7 @@ import "../styles/code.css";
 import "../styles/print.css";
 import { Font } from "astro:assets";
 import { SITE_AUTHOR, SITE_TITLE } from "../lib/blog";
+import { COORDINATES } from "../lib/contour";
 import { Content as PersonalContent } from "../sections/personal.md";
 
 const NAV = [
@@ -65,12 +66,12 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": schemaType,
   name: type === "website" ? SITE_TITLE : ogTitle,
-  ...(canonical && { url: canonical }),
+  url: canonical,
   ...(description && { description }),
   ...(image && { image }),
   ...(type === "article" && {
     headline: ogTitle,
-    ...(canonical && { mainEntityOfPage: canonical }),
+    mainEntityOfPage: canonical,
     author: { "@type": "Person", name: SITE_AUTHOR },
     publisher: { "@type": "Person", name: SITE_AUTHOR },
     ...(datePublished && { datePublished: datePublished.toISOString() }),
@@ -96,7 +97,7 @@ const jsonLd = {
     />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="canonical" href={canonical} />
     <meta name="robots" content={robots} />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
@@ -125,7 +126,7 @@ const jsonLd = {
     <meta property="og:title" content={ogTitle} />
     {description && <meta property="og:description" content={description} />}
     <meta property="og:type" content={type} />
-    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={SITE_TITLE} />
     <meta property="og:locale" content="en_ZA" />
     {image && (
@@ -171,7 +172,7 @@ const jsonLd = {
       </div>
       <p class="sheet-strip meta-label">
         <span>{sheet ?? SITE_TITLE}</span>
-        <span>25.75° S · 28.23° E · Pretoria</span>
+        <span>{COORDINATES}</span>
       </p>
     </header>
     <main id="main-content" tabindex="-1">

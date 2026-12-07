@@ -1,4 +1,5 @@
 ---
+import BackLink from "../../../components/BackLink.astro";
 import Layout from "../../../layouts/Layout.astro";
 import {
   BLOG_DESCRIPTION,
@@ -35,9 +36,7 @@ const tags = getAllTags(posts);
         ))}
       </ul>
     )}
-    <a href="/blog" class="nav-link back-link no-print">
-      <span aria-hidden="true">&larr;</span> All posts
-    </a>
+    <BackLink href="/blog" label="All posts" />
   </div>
 </Layout>
 
@@ -66,12 +65,5 @@ const tags = getAllTags(posts);
     flex-shrink: 0;
   }
 
-  .empty {
-    color: var(--ink-soft);
-    font-size: 0.95rem;
-  }
 
-  .back-link {
-    margin-top: var(--s6);
-  }
 </style>

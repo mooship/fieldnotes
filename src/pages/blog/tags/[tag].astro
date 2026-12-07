@@ -1,4 +1,5 @@
 ---
+import BackLink from "../../../components/BackLink.astro";
 import PostListItem from "../../../components/PostListItem.astro";
 import Layout from "../../../layouts/Layout.astro";
 import {
@@ -39,9 +40,7 @@ const postsWithMeta = posts.map((post) => ({
         <PostListItem post={post} readingTime={readingTime} level={2} />
       ))}
     </ul>
-    <a href="/blog/tags" class="nav-link back-link no-print">
-      <span aria-hidden="true">&larr;</span> All tags
-    </a>
+    <BackLink href="/blog/tags" label="All tags" />
   </div>
 </Layout>
 

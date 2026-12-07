@@ -37,7 +37,7 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
         <a class="app-button" href="/projects">Projects</a>
       </p>
     </div>
-    <div class="hero-art"><Contour /></div>
+    <div class="hero-art no-print"><Contour /></div>
   </section>
 
   <section class="sheet" id="projects" aria-labelledby="h-projects">
@@ -179,7 +179,7 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
   .more a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: var(--target);
   }
 
   .now {

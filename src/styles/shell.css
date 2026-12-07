@@ -65,7 +65,7 @@ main:focus {
 .site-footer nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--target);
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   letter-spacing: var(--letter-spacing-meta);
@@ -123,7 +123,7 @@ main:focus {
 .elsewhere a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--target);
 }
 
 .site-footer .meta-label {
@@ -134,8 +134,8 @@ main:focus {
   font: inherit;
   font-family: var(--font-mono);
   font-size: 0.8125rem;
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--target);
+  min-width: var(--target);
   padding: 0 var(--s3);
   background: transparent;
   color: var(--link);
@@ -151,7 +151,7 @@ main:focus {
 .app-button {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--target);
   padding: 0 var(--s5);
   background: var(--signal);
   color: var(--on-signal);
@@ -206,7 +206,7 @@ main:focus {
 .app-actions a:not(.app-button) {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--target);
 }
 
 /* Post lists on the home page, the blog index and tag pages */

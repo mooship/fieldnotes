@@ -1,4 +1,5 @@
 ---
+import BackLink from "../../components/BackLink.astro";
 import Search from "astro-pagefind/components/Search.astro";
 import PostListItem from "../../components/PostListItem.astro";
 import Layout from "../../layouts/Layout.astro";
@@ -30,7 +31,7 @@ const postsWithMeta = posts.map((post) => ({
         searchboxOptions={{ "hide-shortcut": "true" }}
       />
     </div>
-    <a href="/blog/tags" class="nav-link tags-link">
+    <a href="/blog/tags" class="tags-link">
       Browse by tag
     </a>
     {postsWithMeta.length === 0 ? (
@@ -42,9 +43,7 @@ const postsWithMeta = posts.map((post) => ({
         ))}
       </ul>
     )}
-    <a href="/" class="nav-link back-link no-print">
-      <span aria-hidden="true">&larr;</span> Home
-    </a>
+    <BackLink />
   </div>
 </Layout>
 
@@ -53,14 +52,7 @@ const postsWithMeta = posts.map((post) => ({
 </script>
 
 <style>
-  .empty {
-    color: var(--ink-soft);
-    font-size: 0.95rem;
-  }
 
-  .back-link {
-    margin-top: var(--s6);
-  }
 
   .search-wrapper {
     min-height: 36px;
@@ -68,12 +60,9 @@ const postsWithMeta = posts.map((post) => ({
   }
 
   .tags-link {
-    display: inline-block;
-    color: var(--link);
-    font-size: 0.9375rem;
-    letter-spacing: normal;
-    text-decoration: underline;
-    text-transform: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
     margin-bottom: var(--s6);
   }
 
@@ -96,7 +85,7 @@ const postsWithMeta = posts.map((post) => ({
 
   @media (max-width: 760px), (pointer: coarse) {
     .search-wrapper {
-      min-height: 44px;
+      min-height: var(--target);
     }
 
     .search-wrapper :global(.pagefind-ui) {

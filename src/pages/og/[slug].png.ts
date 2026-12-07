@@ -4,6 +4,14 @@ import type { APIRoute, GetStaticPaths } from "astro";
 import satori from "satori";
 import sharp from "sharp";
 import { getBlogPosts, getPostSlug } from "../../lib/blog";
+import {
+  CONTOUR_VIEWBOX,
+  COORDINATES,
+  HILL,
+  RINGS,
+  ringTransform,
+  SUMMIT,
+} from "../../lib/contour";
 
 const require = createRequire(import.meta.url);
 
@@ -56,31 +64,19 @@ export const getStaticPaths: GetStaticPaths = async () => {
   }));
 };
 
-const HILL =
-  "M-120,-20 C-130,-90 -50,-150 30,-140 C110,-130 160,-70 150,0 C140,80 70,140 -10,135 C-90,130 -110,50 -120,-20 Z";
-const RINGS = [
-  [-10, -10, 1.45],
-  [-6, -8, 1.22],
-  [0, -4, 1],
-  [8, 0, 0.8],
-  [16, 4, 0.6],
-  [22, 8, 0.4],
-  [28, 12, 0.2],
-] as const;
-
 const contours = {
   type: "svg",
   props: {
     width: 400,
     height: 383,
-    viewBox: "-240 -230 480 460",
+    viewBox: CONTOUR_VIEWBOX,
     style: { position: "absolute", right: 40, top: 110 },
     children: [
-      ...RINGS.map(([x, y, scale]) => ({
+      ...RINGS.map((ring) => ({
         type: "path",
         props: {
           d: HILL,
-          transform: `translate(${x} ${y}) scale(${scale})`,
+          transform: ringTransform(ring),
           fill: "none",
           stroke: CONTOUR,
           strokeWidth: 2.5,
@@ -89,7 +85,7 @@ const contours = {
       })),
       {
         type: "path",
-        props: { d: "M28,2 l8,-14 l8,14 z", fill: LILAC },
+        props: { d: SUMMIT, fill: LILAC },
       },
     ],
   },
@@ -178,7 +174,7 @@ export const GET: APIRoute = async ({ props }) => {
                       letterSpacing: "0.06em",
                       color: MUTED,
                     },
-                    children: "25.75° S · 28.23° E · Pretoria",
+                    children: COORDINATES,
                   },
                 },
               ],

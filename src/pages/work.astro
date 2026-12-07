@@ -1,4 +1,5 @@
 ---
+import BackLink from "../components/BackLink.astro";
 import Layout from "../layouts/Layout.astro";
 import { SITE_TITLE } from "../lib/blog";
 import { Content as WorkContent } from "../sections/work.md";
@@ -14,8 +15,6 @@ import { Content as WorkContent } from "../sections/work.md";
   <div class="page">
     <h1 class="page-title">Work</h1>
     <WorkContent />
-    <a href="/" class="nav-link back-link no-print">
-      <span aria-hidden="true">&larr;</span> Home
-    </a>
+    <BackLink />
   </div>
 </Layout>
