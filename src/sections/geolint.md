@@ -83,5 +83,6 @@ The exit code is 0 for a clean file, 1 for warnings only, 2 for errors and 3 for
 
 The code, rule fixtures, benchmarks and design notes are on GitHub, licensed under Apache-2.0:
 
+- [Valid, and Still Wrong](/blog/geolint), a post on what it catches and where it falls short
 - [geolint on GitHub](https://github.com/MapCairn/geolint)
 - [geolint on npm](https://www.npmjs.com/package/@mapcairn/geolint)
