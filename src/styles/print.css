@@ -30,14 +30,14 @@
     display: none !important;
   }
 
-  article pre {
+  .page pre {
     white-space: pre-wrap;
     overflow-wrap: break-word;
     border: 1px solid var(--rule);
   }
 
   article blockquote,
-  article pre,
+  .page pre,
   article figure,
   article img {
     break-inside: avoid;

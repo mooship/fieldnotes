@@ -41,7 +41,7 @@
   padding-top: var(--s12);
 }
 
-.page > :not(.page-title, .wide) {
+.page > :not(.page-title, .wide, pre) {
   max-width: var(--measure);
 }
 
