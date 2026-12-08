@@ -25,6 +25,26 @@ A layer is data: one definition describes a feed, a set of raster or vector tile
 
 The SDK is split into five packages: `core`, `map`, `theme`, the MapLibre adapter and the `sdk` package that bundles them. Most apps install only `@mapcairn/sdk`.
 
+## Why it exists
+
+I could not find a free, open-source SDK that gave a developer the finished interface around a map, not only the map itself. Commercial toolkits do that well. The open ones I found draw the map and leave search, measuring, drawing, layers, credits, keyboard support and translation to you. MapCairn is my attempt at the open version.
+
+I also wanted to learn GIS properly. A toolkit has no place to hide: to offer a layer you have to understand tiles, web mercator and the services real data comes from, and to measure a line you have to decide what a distance means on a globe.
+
+## One decision: a layer is data
+
+The choice that shaped the rest is that a layer is a definition, not code. One object says where the data comes from, how to colour it and what to say in its key and its card. The SDK draws it, builds the key, and checks it. Adding a source of data means writing an object, not map code.
+
+The checking is where most of the care went. The validator is written by hand, so the core package has no dependencies. It rejects a URL that is not https, a template variable with nothing to fill it, and a style where colour is the only thing telling two categories apart. That last rule turns an accessibility guideline into a check the validator enforces.
+
+A list of definitions is treated as untrusted. One bad definition costs one layer, not the whole list: it is left out with the reasons, and when two share an id the first valid one wins. This matters because a host can load layers at runtime, and a typo in a config should not blank the map.
+
+Real services need a little translation. A WMS layer, for example, asks for a picture by bounding box, so the URL template has a placeholder that the SDK fills with the tile's bounds in web mercator metres (`EPSG:3857`). The documentation has worked layers for OGC API Features, WMS and WMTS.
+
+## What it does not do
+
+MapCairn is a map interface, not a GIS analysis engine. It measures, draws and has geometry helpers, but it does no overlay analysis or geoprocessing. It works only with MapLibre GL JS, has no 3D terrain, and is code you host with your own tile, search and routing providers. Before 1.0 a minor release can break the API, and the changelog lists each break.
+
 ## Try it
 
 The playground is a complete map built from the SDK's own packages. Search for a place, draw a shape, read its length or area, turn on a data layer, or switch the interface between English and Afrikaans. It has no accounts and sets no cookies.
