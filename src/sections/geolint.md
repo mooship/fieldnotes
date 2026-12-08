@@ -35,17 +35,14 @@ Results can be printed for a person, written as JSON, or written as SARIF for co
 
 ## Try it
 
-The package is not published to npm yet, so it is built from the repository. It needs Node 24 or newer and pnpm 12 or newer.
+geolint 1.0.0 is on npm as `@mapcairn/geolint` and needs Node 24 or newer. Run it without installing, or install it as a command:
 
 ```text
-git clone https://github.com/MapCairn/geolint.git
-cd geolint
-pnpm install --frozen-lockfile
-pnpm run build
-node dist/cli/bin.js data.geojson
+npx @mapcairn/geolint data.geojson
+npm install --global @mapcairn/geolint
 ```
 
-Once it is available as a command, these are the common forms:
+These are the common forms:
 
 ```text
 geolint data.geojson
@@ -73,3 +70,4 @@ The exit code is 0 for a clean file, 1 for warnings only, 2 for errors and 3 for
 The code, rule fixtures, benchmarks and design notes are on GitHub, licensed under Apache-2.0:
 
 - [geolint on GitHub](https://github.com/MapCairn/geolint)
+- [geolint on npm](https://www.npmjs.com/package/@mapcairn/geolint)
