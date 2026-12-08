@@ -1,5 +1,6 @@
 ---
 import BackLink from "../components/BackLink.astro";
+import Tatreez from "../components/Tatreez.astro";
 import Layout from "../layouts/Layout.astro";
 import { SITE_TITLE } from "../lib/blog";
 import { Content as MalakContent } from "../sections/malak.md";
@@ -16,6 +17,10 @@ import { Content as MalakContent } from "../sections/malak.md";
 >
   <div class="page malak">
     <h1 class="page-title">Malak</h1>
+    <figure class="tatreez-figure">
+      <Tatreez />
+      <figcaption>A tatreez star, after the cross-stitch embroidery of Palestine.</figcaption>
+    </figure>
     <MalakContent />
     <p>If you can't give right now, sharing this page helps too.</p>
     <p>
@@ -46,5 +51,17 @@ import { Content as MalakContent } from "../sections/malak.md";
 <style>
   .malak :global(.app-actions) {
     margin-bottom: var(--s6);
+  }
+
+  .tatreez-figure {
+    width: 11rem;
+    margin-bottom: var(--s6);
+  }
+
+  @media (min-width: 60rem) {
+    .tatreez-figure {
+      float: right;
+      margin-left: var(--s8);
+    }
   }
 </style>
