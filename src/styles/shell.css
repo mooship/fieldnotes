@@ -154,7 +154,7 @@ main:focus {
   text-align: center;
   background: transparent;
   color: var(--link);
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--muted);
   cursor: pointer;
 }
 

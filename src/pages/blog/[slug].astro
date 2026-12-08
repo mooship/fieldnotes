@@ -107,16 +107,16 @@ const tocHeadings = getTocHeadings(headings);
       <nav class="post-nav wide no-print" aria-label="Post navigation">
         {adjacent.prev ? (
           <a href={`/blog/${adjacent.prev.slug}`} class="post-nav-link prev">
-            <span aria-hidden="true">&larr;</span>
-            <span>{adjacent.prev.title}</span>
+            <span class="meta-label"><span aria-hidden="true">&larr;</span> Previous</span>
+            <span class="post-nav-title">{adjacent.prev.title}</span>
           </a>
         ) : (
           <span />
         )}
         {adjacent.next ? (
           <a href={`/blog/${adjacent.next.slug}`} class="post-nav-link next">
-            <span>{adjacent.next.title}</span>
-            <span aria-hidden="true">&rarr;</span>
+            <span class="meta-label">Next <span aria-hidden="true">&rarr;</span></span>
+            <span class="post-nav-title">{adjacent.next.title}</span>
           </a>
         ) : (
           <span />
@@ -583,15 +583,42 @@ the viewport as the reader scrolls.
 
   .post-nav-link {
     display: flex;
-    align-items: center;
-    gap: var(--s2);
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--s1);
     min-height: var(--target);
     max-width: 48%;
     font-size: 1.125rem;
+    text-decoration: none;
+  }
+
+  .post-nav-link .meta-label {
+    color: var(--muted);
+  }
+
+  .post-nav-title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
 
   .post-nav-link.next {
     margin-left: auto;
     text-align: right;
+  }
+
+  @media (max-width: 560px) {
+    .post-nav {
+      flex-direction: column;
+      gap: var(--s4);
+    }
+
+    .post-nav > span:empty {
+      display: none;
+    }
+
+    .post-nav-link {
+      max-width: none;
+    }
   }
 </style>

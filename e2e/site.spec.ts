@@ -109,6 +109,26 @@ test.describe("layout", () => {
     for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
   });
 
+  test("tag links and post navigation are named and at least 44px tall", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    for (const path of ["/blog", "/blog/tags", "/blog/hello-world"]) {
+      await page.goto(path);
+      const heights = await page
+        .locator(".post-tags a, .tag-title, .post-nav-link")
+        .evaluateAll((els) =>
+          els.map((el) => el.getBoundingClientRect().height)
+        );
+      expect(heights.length, path).toBeGreaterThan(0);
+      for (const height of heights)
+        expect(height, path).toBeGreaterThanOrEqual(44);
+    }
+    await expect(
+      page.locator(".post-nav-link").first().locator(".meta-label")
+    ).toHaveText(/Previous|Next/);
+  });
+
   test("the post page shows reading progress as the page scrolls", async ({
     page,
   }) => {
