@@ -175,7 +175,7 @@ Workers static assets reads `public/_headers` and `public/_redirects` natively. 
 
 **Standalone pages:** `/now`, `/work`, `/uses`, `/colophon` and `/malak` import markdown from `src/sections/` and use the `.page` reading column; `/projects` shows the same cards as the home page, and `/projects/mapcairn` and `/projects/geolint` hold the long write-ups. Add new routes to the `NAV` constant if they belong in the header, to `llms.txt`, and to the e2e page list; the sitemap and search index are generated automatically.
 
-**Components:** `Contour.astro` (the decorative hill), `PostListItem.astro` and `TagList.astro`.
+**Components:** `Contour.astro` (the decorative hill), `Tatreez.astro` (the stitched star on `/malak` and its share card, drawn from `src/lib/tatreez.ts`), `PostListItem.astro` and `TagList.astro`.
 
 **SEO:** `Layout.astro` accepts `title`, `description`, `image`, `canonical`, `robots` and `type` props, and generates Open Graph tags, Twitter card tags and hand-built JSON-LD.
 

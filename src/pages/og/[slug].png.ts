@@ -12,6 +12,11 @@ import {
   ringTransform,
   SUMMIT,
 } from "../../lib/contour";
+import {
+  TATREEZ_ACCENT,
+  TATREEZ_INK,
+  TATREEZ_VIEWBOX,
+} from "../../lib/tatreez";
 
 const require = createRequire(import.meta.url);
 
@@ -69,6 +74,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
       params: { slug: "malak" },
       props: {
         title: "Help Malak continue her studies and support her family",
+        motif: "tatreez",
       },
     },
     ...posts.map((post) => ({
@@ -105,12 +111,44 @@ const contours = {
   },
 };
 
+const tatreez = {
+  type: "svg",
+  props: {
+    width: 380,
+    height: 380,
+    viewBox: TATREEZ_VIEWBOX,
+    style: { position: "absolute", right: 50, top: 125 },
+    children: [
+      {
+        type: "path",
+        props: {
+          d: TATREEZ_INK,
+          fill: "none",
+          stroke: CONTOUR,
+          strokeWidth: 2.4,
+          strokeLinecap: "round",
+        },
+      },
+      {
+        type: "path",
+        props: {
+          d: TATREEZ_ACCENT,
+          fill: "none",
+          stroke: LILAC,
+          strokeWidth: 2.4,
+          strokeLinecap: "round",
+        },
+      },
+    ],
+  },
+};
+
 /**
 Renders a post's Open Graph image at build time: lays out the card as an SVG
 with satori, then rasterizes it to PNG with sharp.
 */
 export const GET: APIRoute = async ({ props }) => {
-  const { title } = props as { title: string };
+  const { title, motif } = props as { title: string; motif?: "tatreez" };
   const { regular, semibold } = await loadFonts();
 
   const svg = await satori(
@@ -144,7 +182,7 @@ export const GET: APIRoute = async ({ props }) => {
               },
             },
           },
-          contours,
+          motif === "tatreez" ? tatreez : contours,
           {
             type: "div",
             props: {

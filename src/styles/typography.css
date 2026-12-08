@@ -121,6 +121,21 @@
   stroke: none;
 }
 
+.tatreez {
+  display: block;
+  width: 100%;
+  max-width: 11rem;
+  height: auto;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.tatreez .accent {
+  stroke: var(--signal);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .plotting .contour path {
     animation: plot 1.2s ease-in-out;
