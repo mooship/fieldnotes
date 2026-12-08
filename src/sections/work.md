@@ -1,4 +1,4 @@
-I'm a full-stack engineer in Pretoria. By day I build valuation, credit-risk and reporting software in .NET and TypeScript for banks, lenders and insurers. Outside work I build open-source mapping tools, and that is the work I most want to do more of.
+I'm a full-stack engineer in Pretoria. By day I build valuation, credit-risk and reporting software in .NET and TypeScript for banks, lenders and insurers. Outside work I build open-source mapping tools, and that is the work I most want to do more of. I work remotely from South Africa and I'm open to conversations with GIS and mapping teams.
 
 ## Open source
 
@@ -44,7 +44,7 @@ Graduated cum laude. Golden Key International Honour Society inductee.
 
 ## Contact
 
-I'm happy in my current role and open to the right next one: a GIS or mapping company, or a remote-first product company building something global and unusual. Open-source collaborators are just as welcome.
+I'm happy in my current role. If you build web mapping or geospatial software, or run a remote team that could use a full-stack engineer who cares about maps, I'd like to hear from you. MapCairn and geolint are the best picture of how I work.
 
 [LinkedIn](https://www.linkedin.com/in/timothybrits) and [GitHub](https://github.com/Mooship) have the rest.
 
