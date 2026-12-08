@@ -46,4 +46,6 @@ Graduated cum laude. Golden Key International Honour Society inductee.
 
 I'm happy in my current role and open to the right next one: a GIS or mapping company, or a remote-first product company building something global and unusual. Open-source collaborators are just as welcome.
 
+[LinkedIn](https://www.linkedin.com/in/timothybrits) and [GitHub](https://github.com/Mooship) have the rest.
+
 <a href="/work#contact" data-email data-email-text>hello at timothybrits dot co dot za</a> <button type="button" class="email-copy no-print" data-copy-email aria-label="Copy email address" hidden>Copy</button>
