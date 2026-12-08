@@ -33,6 +33,20 @@ The swap and projection rules are guesses, so each finding carries a confidence.
 
 Results can be printed for a person, written as JSON, or written as SARIF for code-scanning tools. The engine uses no Node built-ins, so it can also run in a browser or a Worker.
 
+## Naming the projection
+
+The rule with the most judgement in it is `projected-coords`. A file that claims to be in degrees but holds numbers like 262000 and 6247000 (a spot in Cape Town) is plainly wrong, and "this is wrong" is not much help. The useful answer is which coordinate system the numbers came from, so the person can reproject them.
+
+The first decision is what counts as projected. A longitude a little past 180 is the `antimeridian` rule's business, and a pair that is out of range as written but valid with the two numbers swapped belongs to `coordinate-order`. The projection rule only fires when neither explanation fits.
+
+To name a system, geolint runs each candidate backwards. It takes up to 16 evenly spaced positions from the geometry, converts them from metres to longitude and latitude with that system's inverse projection, and checks whether the result lands inside the area where the system is meant to be used. The inverse formulas are written out in the engine: Web Mercator, transverse Mercator for UTM and the British and Irish grids, and Lambert conformal conic for Lambert-93. That means no projection library, and the engine still runs in a browser or a Worker.
+
+What it says depends on how much it can know. Those Cape Town numbers fit Web Mercator, a UTM zone and Lambert-93 all at once, so without a hint geolint lists all three, in a fixed order, and says the UTM zone is not known. It will not pick one and sound sure. With `--region ZA` it tries all 120 UTM zones and the other systems, keeps those that put at least half the sample inside the country's outline, and ranks them. EPSG:32734, UTM zone 34S, comes first. If nothing fits, it says so and lists what it tried.
+
+A guess is never repaired. `--fix` leaves projected coordinates alone, because reprojecting on a guess would replace a visible mistake with a hidden one. The finding is an error with high confidence that the data is projected, and the system is only ever "the most likely".
+
+The list of systems is short. Adding a national grid is one entry in a list, and the rule does not change.
+
 ## Try it
 
 geolint 1.0.0 is on npm as `@mapcairn/geolint` and needs Node 22.20 or newer, with Node 22 or 24 recommended. Run it without installing, or install it as a command:
