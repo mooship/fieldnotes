@@ -106,6 +106,30 @@ test.describe("code blocks", () => {
     expect(await button.boundingBox()).toEqual(before);
   });
 
+  test("a code block that scrolls sideways fades at the edge it can scroll towards", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("/projects/geolint");
+    const scroller = page.locator(".code-scroll").first();
+    await expect(scroller).toHaveAttribute("data-more-end", "");
+    await expect(scroller).not.toHaveAttribute("data-more-start", "");
+    await scroller.locator("pre").evaluate((el) => {
+      el.scrollLeft = el.scrollWidth;
+    });
+    await expect(scroller).toHaveAttribute("data-more-start", "");
+    await expect(scroller).not.toHaveAttribute("data-more-end", "");
+  });
+
+  test("a code block that fits has no fade", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/projects/geolint");
+    const scroller = page.locator(".code-scroll").first();
+    await expect(scroller.locator("pre")).toBeVisible();
+    await expect(scroller).not.toHaveAttribute("data-more-end", "");
+    await expect(scroller).not.toHaveAttribute("data-more-start", "");
+  });
+
   test("a code block uses more than the reading measure on a desktop", async ({
     page,
   }) => {

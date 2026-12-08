@@ -9,6 +9,22 @@ function flash(button: HTMLElement, message: string) {
   }, RESET_DELAY_MS);
 }
 
+/**
+Marks the edges a block can still scroll towards, so a fade can hint that
+there is more code. It sits on an overlay, not a mask on the block, which would
+clip the keyboard focus ring.
+*/
+function watchOverflow(pre: HTMLElement, scroller: HTMLElement) {
+  const update = () => {
+    const room = pre.scrollWidth - pre.clientWidth;
+    scroller.toggleAttribute("data-more-start", pre.scrollLeft > 1);
+    scroller.toggleAttribute("data-more-end", pre.scrollLeft < room - 1);
+  };
+  pre.addEventListener("scroll", update, { passive: true });
+  new ResizeObserver(update).observe(pre);
+  update();
+}
+
 for (const pre of document.querySelectorAll<HTMLElement>(".page pre")) {
   const code = pre.querySelector("code");
   if (!code) continue;
@@ -37,6 +53,10 @@ for (const pre of document.querySelectorAll<HTMLElement>(".page pre")) {
     bar.append(label);
   }
   bar.append(button);
+  const scroller = document.createElement("div");
+  scroller.className = "code-scroll";
   pre.replaceWith(block);
-  block.append(bar, pre);
+  scroller.append(pre);
+  block.append(bar, scroller);
+  watchOverflow(pre, scroller);
 }
