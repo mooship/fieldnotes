@@ -67,7 +67,8 @@ const pathname = url.pathname;
 const canonical = canonicalProperty ?? url.origin + url.pathname;
 const isCurrent = (href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-const schemaType = type === "article" ? "Article" : "WebSite";
+const schemaType =
+  type === "article" ? "Article" : pathname === "/" ? "ProfilePage" : "WebSite";
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": schemaType,
@@ -75,6 +76,21 @@ const jsonLd = {
   url: canonical,
   ...(description && { description }),
   ...(image && { image }),
+  ...(schemaType === "ProfilePage" && {
+    mainEntity: {
+      "@type": "Person",
+      name: SITE_AUTHOR,
+      url: Astro.site?.href,
+      jobTitle: "Software developer",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Pretoria",
+        addressCountry: "ZA",
+      },
+      knowsAbout: ["Web mapping", "GeoJSON", "TypeScript", ".NET"],
+      sameAs: ["https://github.com/Mooship"],
+    },
+  }),
   ...(type === "article" && {
     headline: ogTitle,
     mainEntityOfPage: canonical,

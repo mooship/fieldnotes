@@ -12,7 +12,7 @@ Book two of Liu Cixin's Three-Body trilogy, *The Dark Forest*, along with other 
 
 ## What I'm playing
 
-Age of Empires II: Definitive Edition, Stardew Valley, Minecraft, and Star Wars: Knights of the Old Republic II – The Sith Lords.
+Age of Empires II: Definitive Edition, Stardew Valley, Minecraft, and Star Wars Knights of the Old Republic II: The Sith Lords.
 
 ## What I'm interested in
 
