@@ -1,6 +1,6 @@
 ---
 title: "Blade Runner 2099"
-description: "A show I enjoyed a lot, with a cast I'd happily watch again."
+description: "Prime Video's Blade Runner 2099, set fifty years after 2049, with Michelle Yeoh and Hunter Schafer. I enjoyed it a lot."
 pubDate: 2026-12-07
 tags:
   - "tv"
@@ -9,7 +9,9 @@ tags:
 
 I've just finished Blade Runner 2099 and I'm still thinking about it. It's one of the best things I've watched this year.
 
-It caught me off guard, too. I had no idea it was ever in production, so finding it was an incredibly pleasant surprise.
+It's an eight-episode series on Prime Video, set fifty years after Blade Runner 2049, with Ridley Scott as an executive producer and Silka Luisa as its creator and showrunner.
+
+It caught me off guard, too. I had no idea it was in production, so finding it was a pleasant surprise.
 
 Michelle Yeoh plays Olwen, a replicant Blade Runner nearing the end of her life. Hunter Schafer plays Cora, a human who poses as a replicant to get out from under the life she was born into. I'll leave the plot there, since it's a show that's nicer to walk into without much warning.
 
@@ -19,4 +21,4 @@ The show doesn't spend that much time on replicant life, but the glimpses it giv
 
 I know the reviews were mixed. Most critics liked the leads and had more trouble with the writing and the pace. I can see their point, but I was too busy enjoying it to mind.
 
-There's no second season announced, and the showrunner says she wrote it as one complete story. I'd still like to see more. If the original films did anything for you, give it a go.
+There's no second season announced, and Luisa says she wrote it as one complete story. I'd still like to see more. If the original films did anything for you, give it a go.
