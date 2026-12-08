@@ -18,6 +18,7 @@ const withMeta = (post: (typeof posts)[number]) => ({
 });
 const postsWithMeta = posts.map(withMeta);
 const featuredWithMeta = getFeaturedPosts(posts).map(withMeta);
+const rest = postsWithMeta.filter(({ post }) => !post.data.featured);
 ---
 
 <Layout
@@ -47,16 +48,17 @@ const featuredWithMeta = getFeaturedPosts(posts).map(withMeta);
         </ul>
       </>
     )}
-    <h2 id="h-all">All posts</h2>
-    {postsWithMeta.length === 0 ? (
-      <p class="empty">No posts yet.</p>
-    ) : (
-      <ul class="wide post-list" aria-labelledby="h-all">
-        {postsWithMeta.map(({ post, readingTime }) => (
-          <PostListItem post={post} readingTime={readingTime} />
-        ))}
-      </ul>
+    {rest.length > 0 && (
+      <>
+        <h2 id="h-all">{featuredWithMeta.length > 0 ? "More posts" : "All posts"}</h2>
+        <ul class="wide post-list" aria-labelledby="h-all">
+          {rest.map(({ post, readingTime }) => (
+            <PostListItem post={post} readingTime={readingTime} />
+          ))}
+        </ul>
+      </>
     )}
+    {postsWithMeta.length === 0 && <p class="empty">No posts yet.</p>}
     <BackLink />
   </div>
 </Layout>
@@ -78,6 +80,13 @@ const featuredWithMeta = getFeaturedPosts(posts).map(withMeta);
     align-items: center;
     min-height: var(--target);
     margin-bottom: var(--s6);
+  }
+
+  /* Pagefind raises its selectors to id specificity, so only !important wins. */
+  .search-wrapper :global(.pf-searchbox-footer-key) {
+    font-size: 0.8125rem !important;
+    height: auto !important;
+    min-height: 20px !important;
   }
 
   .search-wrapper :global(.pagefind-ui) {

@@ -129,6 +129,25 @@ test.describe("layout", () => {
     ).toHaveText(/Previous|Next/);
   });
 
+  test("the coordinates leave the sheet strip on a phone only", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("/");
+    await expect(page.locator(".sheet-strip span").last()).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.locator(".sheet-strip span").last()).toBeVisible();
+  });
+
+  test("the blog index lists a featured post once", async ({ page }) => {
+    await page.goto("/blog");
+    const hrefs = await page
+      .locator(".post-title")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("href")));
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    await expect(page.locator("#h-all")).toHaveText("More posts");
+  });
+
   test("the post page shows reading progress as the page scrolls", async ({
     page,
   }) => {
