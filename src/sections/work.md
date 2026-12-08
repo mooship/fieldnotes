@@ -18,7 +18,7 @@ A software consultancy. I'm on contract with a property data and analytics compa
 - Property valuation platform: onboarded a major South African retail bank onto the multi-tenant valuation system and built new-developments functionality for a home-loans lender.
 - Retail data platform: on a legacy ASP.NET MVC 5 and WebForms stack, upgraded .NET Framework, added Excel and PDF reporting, redesigned the maps and replaced manual file-copy deployments with CI/CD.
 
-### Entelect Software
+### [Entelect Software](https://entelect.com/)
 
 **Software Engineer · January 2021 to January 2023**
 
