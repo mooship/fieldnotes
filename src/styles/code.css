@@ -38,14 +38,27 @@
 
 .code-bar {
   display: flex;
-  justify-content: flex-end;
-  padding: var(--s2) var(--s2) 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s1) var(--s2) var(--s1) var(--s5);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.code-lang {
+  color: var(--code-ink);
+  font: 400 0.8125rem / 1.2 var(--font-mono);
+  letter-spacing: var(--letter-spacing-meta);
+  text-transform: uppercase;
+}
+
+.code-bar .copy-btn {
+  margin-left: auto;
 }
 
 .code-block pre {
   border: 0;
   margin: 0;
-  padding-top: var(--s3);
 }
 
 /* Code lines are long, so on a wide screen the block takes the whole column instead of the reading measure. */

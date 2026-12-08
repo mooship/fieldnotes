@@ -29,6 +29,13 @@ for (const pre of document.querySelectorAll<HTMLElement>(".page pre")) {
   block.className = "code-block";
   const bar = document.createElement("div");
   bar.className = "code-bar no-print";
+  const language = pre.dataset.language;
+  if (language) {
+    const label = document.createElement("span");
+    label.className = "code-lang";
+    label.textContent = language;
+    bar.append(label);
+  }
   bar.append(button);
   pre.replaceWith(block);
   block.append(bar, pre);
