@@ -1,6 +1,6 @@
 ## Hardware
 
-- MacBook Air M4, 512GB / 16GB. Beautiful machine, and macOS is a joy to develop on.
+- MacBook Air M4 with 16GB of memory and 512GB of storage, running macOS.
 
 ## Editor
 
@@ -24,8 +24,6 @@
 
 ## AI
 
-- [Claude Code](https://claude.ai/code). The best reasoning of the assistants I've tried.
+- [Claude Code](https://claude.ai/code) writes much of the code on this site, held to a test-first rule and a full set of checks before anything merges.
 
-## This site
-
-[Astro](https://astro.build) with static output, deployed to Cloudflare Workers and measured with Cloudflare Web Analytics (no cookies). Type is [Newsreader](https://fontsource.org/fonts/newsreader) for reading and [JetBrains Mono](https://fontsource.org/fonts/jetbrains-mono) for code and metadata.
+The stack behind this site is on the [colophon](/colophon).

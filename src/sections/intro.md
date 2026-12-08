@@ -1,1 +1,1 @@
-Software developer from Pretoria, South Africa. Open to contributing to GIS and mapping projects: <a href="/work#contact" data-email>email me</a>.
+Software developer in Pretoria, South Africa. I build open-source tools for maps, and I'd like to help with yours: <a href="/work#contact" data-email>email me</a>.
