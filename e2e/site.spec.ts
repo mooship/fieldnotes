@@ -134,9 +134,9 @@ test.describe("layout", () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto("/");
-    await expect(page.locator(".sheet-strip span").last()).toBeHidden();
+    await expect(page.locator(".sheet-strip .coordinates")).toBeHidden();
     await page.setViewportSize({ width: 1280, height: 800 });
-    await expect(page.locator(".sheet-strip span").last()).toBeVisible();
+    await expect(page.locator(".sheet-strip .coordinates")).toBeVisible();
   });
 
   test("the blog index lists a featured post once", async ({ page }) => {

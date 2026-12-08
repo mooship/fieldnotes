@@ -12,6 +12,7 @@ import {
   getSiteUrl,
   getTagSlug,
   getTocHeadings,
+  getUnfeaturedPosts,
   renderMarkdownToHtml,
 } from "./blog";
 
@@ -208,6 +209,20 @@ describe("getFeaturedPosts", () => {
     expect(
       getFeaturedPosts([{ id: "a.md", data: { featured: false } }])
     ).toEqual([]);
+  });
+});
+
+describe("getUnfeaturedPosts", () => {
+  it("keeps only posts that are not featured, preserving the given order", () => {
+    const posts = [
+      { id: "a.md", data: { featured: true } },
+      { id: "b.md", data: { featured: false } },
+      { id: "c.md", data: { featured: false } },
+    ];
+    expect(getUnfeaturedPosts(posts).map((p) => p.id)).toEqual([
+      "b.md",
+      "c.md",
+    ]);
   });
 });
 

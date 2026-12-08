@@ -94,7 +94,7 @@ main:focus {
 
 /* The coordinates are decoration: drop them on a phone so the header takes one line less. */
 @media (max-width: 480px) {
-  .sheet-strip span:last-child {
+  .sheet-strip .coordinates {
     display: none;
   }
 }
