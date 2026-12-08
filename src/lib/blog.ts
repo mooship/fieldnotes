@@ -104,6 +104,13 @@ export function getFeaturedPosts<T extends FeaturablePost>(posts: T[]): T[] {
 }
 
 /**
+The posts `getFeaturedPosts` leaves out, keeping the order.
+*/
+export function getUnfeaturedPosts<T extends FeaturablePost>(posts: T[]): T[] {
+  return posts.filter((post) => !post.data.featured);
+}
+
+/**
 Estimates reading time (e.g. "3 min read") for a post body. Parses the
 Markdown to a syntax tree first so formatting characters aren't counted
 as words.

@@ -50,14 +50,17 @@ const tags = getAllTags(posts);
 
   li {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: var(--s4);
-    padding: var(--s4) 0;
+    padding: var(--s2) 0;
     border-bottom: 1px solid var(--hairline);
   }
 
   .tag-title {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
     font-size: 1.375rem;
   }
 

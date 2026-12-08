@@ -109,6 +109,45 @@ test.describe("layout", () => {
     for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
   });
 
+  test("tag links and post navigation are named and at least 44px tall", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    for (const path of ["/blog", "/blog/tags", "/blog/hello-world"]) {
+      await page.goto(path);
+      const heights = await page
+        .locator(".post-tags a, .tag-title, .post-nav-link")
+        .evaluateAll((els) =>
+          els.map((el) => el.getBoundingClientRect().height)
+        );
+      expect(heights.length, path).toBeGreaterThan(0);
+      for (const height of heights)
+        expect(height, path).toBeGreaterThanOrEqual(44);
+    }
+    await expect(
+      page.locator(".post-nav-link").first().locator(".meta-label")
+    ).toHaveText(/Previous|Next/);
+  });
+
+  test("the coordinates leave the sheet strip on a phone only", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("/");
+    await expect(page.locator(".sheet-strip .coordinates")).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.locator(".sheet-strip .coordinates")).toBeVisible();
+  });
+
+  test("the blog index lists a featured post once", async ({ page }) => {
+    await page.goto("/blog");
+    const hrefs = await page
+      .locator(".post-title")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("href")));
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    await expect(page.locator("#h-all")).toHaveText("More posts");
+  });
+
   test("the post page shows reading progress as the page scrolls", async ({
     page,
   }) => {

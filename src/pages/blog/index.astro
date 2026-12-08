@@ -8,6 +8,7 @@ import {
   computeReadingTime,
   getBlogPosts,
   getFeaturedPosts,
+  getUnfeaturedPosts,
   SITE_TITLE,
 } from "../../lib/blog";
 
@@ -16,8 +17,9 @@ const withMeta = (post: (typeof posts)[number]) => ({
   post,
   readingTime: computeReadingTime(post.body),
 });
-const postsWithMeta = posts.map(withMeta);
 const featuredWithMeta = getFeaturedPosts(posts).map(withMeta);
+const rest = getUnfeaturedPosts(posts).map(withMeta);
+const hasFeatured = featuredWithMeta.length > 0;
 ---
 
 <Layout
@@ -37,7 +39,7 @@ const featuredWithMeta = getFeaturedPosts(posts).map(withMeta);
     <a href="/blog/tags" class="tags-link">
       Browse by tag
     </a>
-    {featuredWithMeta.length > 0 && (
+    {hasFeatured && (
       <>
         <h2 id="h-start">Start here</h2>
         <ul class="wide post-list" aria-labelledby="h-start">
@@ -47,16 +49,17 @@ const featuredWithMeta = getFeaturedPosts(posts).map(withMeta);
         </ul>
       </>
     )}
-    <h2 id="h-all">All posts</h2>
-    {postsWithMeta.length === 0 ? (
-      <p class="empty">No posts yet.</p>
-    ) : (
-      <ul class="wide post-list" aria-labelledby="h-all">
-        {postsWithMeta.map(({ post, readingTime }) => (
-          <PostListItem post={post} readingTime={readingTime} />
-        ))}
-      </ul>
+    {rest.length > 0 && (
+      <>
+        <h2 id="h-all">{hasFeatured ? "More posts" : "All posts"}</h2>
+        <ul class="wide post-list" aria-labelledby="h-all">
+          {rest.map(({ post, readingTime }) => (
+            <PostListItem post={post} readingTime={readingTime} />
+          ))}
+        </ul>
+      </>
     )}
+    {posts.length === 0 && <p class="empty">No posts yet.</p>}
     <BackLink />
   </div>
 </Layout>
@@ -78,6 +81,12 @@ const featuredWithMeta = getFeaturedPosts(posts).map(withMeta);
     align-items: center;
     min-height: var(--target);
     margin-bottom: var(--s6);
+  }
+
+  /* Pagefind raises its selectors to id specificity, so only !important wins. */
+  .search-wrapper :global(.pf-searchbox-footer-key) {
+    font-size: 0.8125rem !important;
+    height: 20px !important;
   }
 
   .search-wrapper :global(.pagefind-ui) {

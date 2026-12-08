@@ -92,6 +92,13 @@ main:focus {
   padding: var(--s2) 0;
 }
 
+/* The coordinates are decoration: drop them on a phone so the header takes one line less. */
+@media (max-width: 480px) {
+  .sheet-strip .coordinates {
+    display: none;
+  }
+}
+
 /* Footer */
 .site-footer {
   margin-top: var(--s16);
@@ -154,7 +161,7 @@ main:focus {
   text-align: center;
   background: transparent;
   color: var(--link);
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--muted);
   cursor: pointer;
 }
 
