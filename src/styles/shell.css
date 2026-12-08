@@ -287,3 +287,21 @@ main:focus {
     transform: translate3d(var(--drift), 105vh, 0) rotate(540deg);
   }
 }
+
+.share-btn {
+  background: transparent;
+  border: 1px solid var(--rule);
+  padding: 0 var(--s4);
+  min-height: var(--target);
+  min-width: var(--target);
+  font: 400 0.8125rem / 1.2 var(--font-mono);
+  letter-spacing: var(--letter-spacing-meta);
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.share-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
