@@ -78,6 +78,33 @@ test.describe("navigation and focus", () => {
   });
 });
 
+test.describe("code blocks", () => {
+  test("every code block has a copy button that copies its text", async ({
+    context,
+    page,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/projects/mapcairn");
+    const block = page.locator(".page pre").first();
+    await block.getByRole("button", { name: "Copy code" }).click();
+    await expect(block.getByRole("button")).toHaveText("Copied!");
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toBe(await block.locator("code").textContent());
+  });
+
+  test("a code block uses more than the reading measure on a desktop", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/projects/mapcairn");
+    const [block, paragraph] = await Promise.all([
+      page.locator(".page pre").first().boundingBox(),
+      page.locator(".page > p").first().boundingBox(),
+    ]);
+    expect(block?.width).toBeGreaterThan(paragraph?.width ?? Infinity);
+  });
+});
+
 test.describe("layout", () => {
   for (const width of [320, 390, 768, 1280]) {
     test(`nothing scrolls sideways at ${width}px`, async ({ page }) => {

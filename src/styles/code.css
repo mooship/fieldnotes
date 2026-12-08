@@ -8,3 +8,49 @@
   font-weight: var(--shiki-light-font-weight);
   text-decoration: var(--shiki-light-text-decoration);
 }
+
+.page pre {
+  font-family: var(--font-mono), monospace;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  padding: calc(var(--s2) + var(--target) + var(--s2)) var(--s5) var(--s5);
+  border-radius: var(--radius);
+  border: 1px solid var(--hairline);
+  overflow-x: auto;
+  margin: var(--s6) 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  position: relative;
+}
+
+.page pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+/* Code lines are long, so on a wide screen the block takes the whole column instead of the reading measure. */
+.page > pre {
+  max-width: none;
+}
+
+.copy-btn {
+  position: absolute;
+  top: var(--s2);
+  right: var(--s2);
+  background: var(--code-bg);
+  color: var(--code-ink);
+  border: 1px solid var(--code-ink);
+  padding: 0 var(--s4);
+  min-height: var(--target);
+  min-width: var(--target);
+  font: 400 0.8125rem / 1.2 var(--font-mono);
+  letter-spacing: var(--letter-spacing-meta);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  background: var(--code-ink);
+  color: var(--code-bg);
+}
