@@ -85,11 +85,25 @@ test.describe("code blocks", () => {
   }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/projects/mapcairn");
-    const block = page.locator(".page pre").first();
+    const block = page.locator(".code-block").first();
     await block.getByRole("button", { name: "Copy code" }).click();
     await expect(block.getByRole("button")).toHaveText("Copied!");
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toBe(await block.locator("code").textContent());
+  });
+
+  test("the copy button stays put when the code scrolls sideways", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("/projects/geolint");
+    const block = page.locator(".code-block").first();
+    const button = block.getByRole("button", { name: "Copy code" });
+    const before = await button.boundingBox();
+    await block.locator("pre").evaluate((el) => {
+      el.scrollLeft = el.scrollWidth;
+    });
+    expect(await button.boundingBox()).toEqual(before);
   });
 
   test("a code block uses more than the reading measure on a desktop", async ({
@@ -98,7 +112,7 @@ test.describe("code blocks", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/projects/mapcairn");
     const [block, paragraph] = await Promise.all([
-      page.locator(".page pre").first().boundingBox(),
+      page.locator(".page > .code-block").first().boundingBox(),
       page.locator(".page > p").first().boundingBox(),
     ]);
     expect(block?.width).toBeGreaterThan(paragraph?.width ?? Infinity);

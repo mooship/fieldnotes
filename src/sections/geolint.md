@@ -35,7 +35,7 @@ Results can be printed for a person, written as JSON, or written as SARIF for co
 
 ## Try it
 
-geolint 1.0.0 is on npm as `@mapcairn/geolint` and needs Node 24 or newer. Run it without installing, or install it as a command:
+geolint 1.0.0 is on npm as `@mapcairn/geolint` and supports Node 22 and newer, with Node 22 or 24 recommended. Run it without installing, or install it as a command:
 
 ```text
 npx @mapcairn/geolint data.geojson

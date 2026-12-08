@@ -13,14 +13,13 @@
   font-family: var(--font-mono), monospace;
   background: var(--code-bg);
   color: var(--code-ink);
-  padding: calc(var(--s2) + var(--target) + var(--s2)) var(--s5) var(--s5);
+  padding: var(--s5);
   border-radius: var(--radius);
   border: 1px solid var(--hairline);
   overflow-x: auto;
   margin: var(--s6) 0;
   font-size: 0.9rem;
   line-height: 1.6;
-  position: relative;
 }
 
 .page pre code {
@@ -29,22 +28,33 @@
   color: inherit;
 }
 
-/* With room to spare, the copy button sits beside the first line instead of above it, and the right padding keeps that line clear of it. */
-@media (min-width: 641px) {
-  .page pre {
-    padding: var(--s5) calc(var(--s5) + 5.5rem) var(--s5) var(--s5);
-  }
+/* The copy button lives in a bar above the code, outside the scrolling area, so it never moves or covers a line. */
+.code-block {
+  background: var(--code-bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  margin: var(--s6) 0;
+}
+
+.code-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--s2) var(--s2) 0;
+}
+
+.code-block pre {
+  border: 0;
+  margin: 0;
+  padding-top: var(--s3);
 }
 
 /* Code lines are long, so on a wide screen the block takes the whole column instead of the reading measure. */
-.page > pre {
+.page > pre,
+.page > .code-block {
   max-width: none;
 }
 
 .copy-btn {
-  position: absolute;
-  top: var(--s2);
-  right: var(--s2);
   background: var(--code-bg);
   color: var(--code-ink);
   border: 1px solid var(--code-ink);

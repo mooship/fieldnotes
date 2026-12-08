@@ -13,7 +13,7 @@ for (const pre of document.querySelectorAll<HTMLElement>(".page pre")) {
   const code = pre.querySelector("code");
   if (!code) continue;
   const button = document.createElement("button");
-  button.className = "copy-btn no-print";
+  button.className = "copy-btn";
   button.type = "button";
   button.setAttribute("aria-label", "Copy code");
   button.textContent = "Copy";
@@ -25,5 +25,11 @@ for (const pre of document.querySelectorAll<HTMLElement>(".page pre")) {
       flash(button, "Failed");
     }
   });
-  pre.append(button);
+  const block = document.createElement("div");
+  block.className = "code-block";
+  const bar = document.createElement("div");
+  bar.className = "code-bar no-print";
+  bar.append(button);
+  pre.replaceWith(block);
+  block.append(bar, pre);
 }
