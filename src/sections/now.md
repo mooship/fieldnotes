@@ -1,10 +1,10 @@
 ---
-lastUpdated: "2026-12-07"
+lastUpdated: "2026-12-08"
 ---
 
 ## What I'm doing
 
-Working as a mid-level software engineer. Outside of work, building [MapCairn](/projects/mapcairn) and a handful of GIS packages, and looking for other open-source projects to contribute to.
+By day, property valuation software in .NET and TypeScript. The rest of my time goes into [MapCairn](/projects/mapcairn) and [geolint](/projects/geolint), and into finding a mapping project to contribute to.
 
 ## What I'm reading
 

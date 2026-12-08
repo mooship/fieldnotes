@@ -1,15 +1,22 @@
-I'm a Pretoria-based full-stack engineer with experience in financial services, property and geospatial products. Since 2021, my work has included valuation platforms, credit-risk tooling, customer-facing portals and regulatory features using .NET, TypeScript, React and SQL.
+I'm a full-stack engineer in Pretoria. By day I build valuation, credit-risk and reporting software in .NET and TypeScript for banks, lenders and insurers. Outside work I build open-source mapping tools, and that is the work I most want to do more of.
+
+## Open source
+
+- [MapCairn](/projects/mapcairn): a MapLibre and Lit toolkit for maps that serve the public, with typed design tokens and a live reference site. No accounts, cookies or tracking.
+- [geolint](/projects/geolint): a GeoJSON linter, as a command and a library, that catches swapped coordinates, wrong winding and antimeridian crossings that schema validation passes. Apache-2.0, on npm.
+
+I'm looking for GIS and mapping projects to contribute to. If you maintain one and have an issue that suits a newcomer, or you want help with something small, [get in touch](#contact).
 
 ## Experience
 
-### Software consultancy
+### [AgileBridge](https://www2.agilebridge.co.za)
 
-I work for a software consultancy, on contract with a property data and analytics company, contributing to its property and retail teams.
+A software consultancy. I'm on contract with a property data and analytics company, working in its property and retail teams.
 
 **Intermediate Software Engineer · November 2024 to present**
 
-- Property valuation platform: extended the multi-tenant valuation system to onboard a major South African retail bank and delivered new-developments functionality for a home-loans lender.
-- Retail data platform: worked on a legacy ASP.NET MVC 5 and WebForms stack. Upgraded .NET Framework, added Excel and PDF reporting, redesigned maps and introduced CI/CD to replace manual file-copy deployments.
+- Property valuation platform: onboarded a major South African retail bank onto the multi-tenant valuation system and built new-developments functionality for a home-loans lender.
+- Retail data platform: on a legacy ASP.NET MVC 5 and WebForms stack, upgraded .NET Framework, added Excel and PDF reporting, redesigned the maps and replaced manual file-copy deployments with CI/CD.
 
 ### Entelect Software
 
@@ -17,17 +24,16 @@ I work for a software consultancy, on contract with a property data and analytic
 
 **Intermediate Software Engineer · January 2023 to October 2024**
 
-- Standard Bank: built .NET integrations for credit-risk calculations and tools to digitise credit applications. Led the migration of the CMT projects from .NET Core 3.1 to .NET 6.
-- De Beers Group: delivered the Sales Planning System and Sightholder Portal end-to-end using .NET, React, Docker and SQL Server.
-- Munich RE: delivered compliance features for Flowin and Fly-Buy, expanded international reinsurance support and maintained on-demand flight insurance functionality.
+- Standard Bank: built .NET integrations for credit-risk calculations and tools to digitise credit applications, and led the move of the CMT projects from .NET Core 3.1 to .NET 6.
+- De Beers Group: delivered the Sales Planning System and Sightholder Portal end to end with .NET, React, Docker and SQL Server.
+- Munich RE: delivered compliance features for Flowin and Fly-Buy, expanded international reinsurance support and maintained on-demand flight insurance.
 
 ## Skills
 
-- Languages: TypeScript, JavaScript, C#, SQL.
-- Frameworks and runtimes: .NET, Node.js, Express, React, Angular, Vue, Astro.
-- Databases: SQL Server, PostgreSQL.
-- Cloud and infrastructure: Cloudflare, Azure, Bicep, Terraform.
-- Delivery and tooling: Git, Vite, GitHub Actions, Azure DevOps, GitLab CI/CD.
+- Day to day: TypeScript, C#, SQL, .NET, React, Cloudflare.
+- Mapping: MapLibre GL JS, GeoJSON, Lit.
+- Also shipped with: Node.js, Express, Angular, Vue, Astro, SQL Server, PostgreSQL, Azure, Bicep, Terraform.
+- Delivery: Git, Vite, GitHub Actions, Azure DevOps, GitLab CI/CD.
 
 ## Education and certification
 
