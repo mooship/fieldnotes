@@ -30,6 +30,11 @@
     display: none !important;
   }
 
+  .code-scroll::before,
+  .code-scroll::after {
+    display: none;
+  }
+
   .page pre {
     white-space: pre-wrap;
     overflow-wrap: break-word;

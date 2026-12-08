@@ -61,6 +61,38 @@
   margin: 0;
 }
 
+/* A fade over the edge a block can still scroll towards. It is an overlay because a mask would clip the focus ring. */
+.code-scroll {
+  position: relative;
+}
+
+.code-scroll::before,
+.code-scroll::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--s8);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.code-scroll::before {
+  left: 0;
+  background: linear-gradient(to right, var(--code-bg), transparent);
+}
+
+.code-scroll::after {
+  right: 0;
+  background: linear-gradient(to left, var(--code-bg), transparent);
+}
+
+.code-scroll[data-more-start]::before,
+.code-scroll[data-more-end]::after {
+  opacity: 1;
+}
+
 /* Code lines are long, so on a wide screen the block takes the whole column instead of the reading measure. */
 .page > pre,
 .page > .code-block {
