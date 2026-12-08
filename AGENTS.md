@@ -20,7 +20,7 @@ pnpm run deploy        # build, then `cf deploy`: never run without the user's e
 pnpm run deploy:ci     # `cf deploy` without a build: what Workers Builds runs, see Deployment
 pnpm test             # run Vitest unit tests
 pnpm run test:coverage # run Vitest with coverage: CI fails under 100% lines/branches/functions/statements in src/lib
-pnpm run test:e2e      # run Playwright against the built Worker (`pnpm run preview` on port 8788, or `E2E_PORT`); also runs in CI
+pnpm run test:e2e      # run Playwright against the built Worker (`pnpm run preview` on port 8788, or `E2E_PORT`); also runs in CI; set `E2E_CHROMIUM_PATH` where the pre-installed Chromium is not the build this Playwright downloads
 pnpm run lighthouse    # run Lighthouse CI against the built site (median of 5 runs; blocking in CI, see CI)
 ```
 
