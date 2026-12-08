@@ -29,6 +29,13 @@
   color: inherit;
 }
 
+/* With room to spare, the copy button sits beside the first line instead of above it, and the right padding keeps that line clear of it. */
+@media (min-width: 641px) {
+  .page pre {
+    padding: var(--s5) calc(var(--s5) + 5.5rem) var(--s5) var(--s5);
+  }
+}
+
 /* Code lines are long, so on a wide screen the block takes the whole column instead of the reading measure. */
 .page > pre {
   max-width: none;
