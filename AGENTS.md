@@ -169,7 +169,7 @@ Workers static assets reads `public/_headers` and `public/_redirects` natively. 
 
 **Build pipeline:** Astro integrations run at build time: `@astrojs/sitemap` and `astro-pagefind` (full-text search of blog post bodies only: `data-pagefind-body` is on the post article; search UI is rendered in the blog index via `astro-pagefind/components/Search`). `@astrojs/rss` is used by `rss.xml.ts`.
 
-**OG images:** `/og/[slug].png.ts` uses `satori` and `sharp` at build time: the night sheet with the post title in Newsreader (from `@fontsource/newsreader`), the contour hill and the coordinates. Satori cannot read CSS variables, so the file repeats the night tokens.
+**OG images:** `/og/[slug].png.ts` (one card per post, the default card and the Malak page's card) uses `satori` and `sharp` at build time: the night sheet with the post title in Newsreader (from `@fontsource/newsreader`), the contour hill and the coordinates. Satori cannot read CSS variables, so the file repeats the night tokens.
 
 **Health check:** `GET` and `HEAD /health` (`src/pages/health.ts`, `prerender = false`) return 200 with `{"status":"ok"}`, `Content-Type: application/json` and `Cache-Control: no-store`, built by `healthResponse` in `src/lib/health.ts`. It is for uptime monitors and proves only that the Worker answers. It must stay on demand, since a prerendered file would be served by the static assets layer. Worker responses do not get `public/_headers`, so it carries no security headers. It is `Disallow`ed in `robots.txt` and is not in the sitemap or `llms.txt`.
 

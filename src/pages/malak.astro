@@ -11,10 +11,40 @@ import { Content as MalakContent } from "../sections/malak.md";
   description="Malak is a university student in Gaza, studying remotely. She finished school with top marks and dreams of studying in person, somewhere safe."
   sheet="Malak"
   type="website"
+  image={new URL("/og/malak.png", Astro.site).href}
+  imageAlt="Title card: Help Malak continue her studies and support her family"
 >
-  <div class="page">
+  <div class="page malak">
     <h1 class="page-title">Malak</h1>
     <MalakContent />
+    <p>If you can't give right now, sharing this page helps too.</p>
+    <p>
+      <button
+        class="share-btn no-print"
+        type="button"
+        aria-label="Share this page"
+        data-title="Help Malak continue her studies"
+      >
+        Share
+      </button>
+    </p>
+    <p
+      class="visually-hidden"
+      role="status"
+      aria-live="polite"
+      id="action-status"
+    >
+    </p>
     <BackLink />
   </div>
 </Layout>
+
+<script>
+  import "../scripts/share";
+</script>
+
+<style>
+  .malak :global(.app-actions) {
+    margin-bottom: var(--s6);
+  }
+</style>
