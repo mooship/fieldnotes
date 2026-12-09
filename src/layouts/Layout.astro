@@ -91,6 +91,12 @@ const breadcrumbs = parent
       })),
     }
   : undefined;
+const person = { "@type": "Person", name: SITE_AUTHOR, url: Astro.site?.href };
+const FEEDS = [
+  { type: "application/atom+xml", label: "Atom", href: "/atom.xml" },
+  { type: "application/rss+xml", label: "RSS", href: "/rss.xml" },
+  { type: "application/feed+json", label: "JSON Feed", href: "/feed.json" },
+];
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": schemaType,
@@ -119,8 +125,8 @@ const jsonLd = {
   ...(type === "article" && {
     headline: ogTitle,
     mainEntityOfPage: canonical,
-    author: { "@type": "Person", name: SITE_AUTHOR, url: Astro.site?.href },
-    publisher: { "@type": "Person", name: SITE_AUTHOR, url: Astro.site?.href },
+    author: person,
+    publisher: person,
     ...(datePublished && { datePublished: datePublished.toISOString() }),
     ...(dateModified && { dateModified: dateModified.toISOString() }),
   }),
@@ -170,9 +176,9 @@ const jsonLd = {
       href="/apple-touch-icon.png?v=7"
     />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="alternate" type="application/atom+xml" title={`${SITE_TITLE}: Atom`} href="/atom.xml" />
-    <link rel="alternate" type="application/rss+xml" title={`${SITE_TITLE}: RSS`} href="/rss.xml" />
-    <link rel="alternate" type="application/feed+json" title={`${SITE_TITLE}: JSON Feed`} href="/feed.json" />
+    {FEEDS.map(({ type, label, href }) => (
+      <link rel="alternate" type={type} title={`${SITE_TITLE}: ${label}`} href={href} />
+    ))}
     <meta name="generator" content={Astro.generator} />
     <meta property="og:title" content={ogTitle} />
     {description && <meta property="og:description" content={description} />}
@@ -180,13 +186,17 @@ const jsonLd = {
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={SITE_TITLE} />
     <meta property="og:locale" content="en_ZA" />
-    {type === "article" && datePublished && (
-      <meta property="article:published_time" content={datePublished.toISOString()} />
+    {type === "article" && (
+      <>
+        {datePublished && (
+          <meta property="article:published_time" content={datePublished.toISOString()} />
+        )}
+        {dateModified && (
+          <meta property="article:modified_time" content={dateModified.toISOString()} />
+        )}
+        {tags.map((tag) => <meta property="article:tag" content={tag} />)}
+      </>
     )}
-    {type === "article" && dateModified && (
-      <meta property="article:modified_time" content={dateModified.toISOString()} />
-    )}
-    {type === "article" && tags.map((tag) => <meta property="article:tag" content={tag} />)}
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />

@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import cloudflare from "@astrojs/cloudflare";
 import { unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
@@ -11,6 +12,21 @@ import {
   SMARTYPANTS_OPTIONS,
 } from "./src/lib/markdown-config.ts";
 import { rehypeWidow } from "./src/lib/rehype-widow.ts";
+import { postLastmod, withLastmod } from "./src/lib/sitemap.ts";
+
+// The config cannot import `astro:content`, so `getBlogPosts()` is out of
+// reach here: read each post's frontmatter dates directly.
+const POSTS_DIR = new URL("./src/content/blog/", import.meta.url);
+const lastmods = new Map(
+  readdirSync(POSTS_DIR)
+    .filter((file) => file.endsWith(".md"))
+    .flatMap((file) => {
+      const lastmod = postLastmod(
+        readFileSync(new URL(file, POSTS_DIR), "utf8")
+      );
+      return lastmod ? [[file.replace(/\.md$/, ""), lastmod]] : [];
+    })
+);
 
 export default defineConfig({
   site: "https://timothybrits.co.za",
@@ -84,5 +100,8 @@ export default defineConfig({
       defaultColor: false,
     },
   },
-  integrations: [sitemap(), pagefind()],
+  integrations: [
+    sitemap({ serialize: (item) => withLastmod(item, lastmods) }),
+    pagefind(),
+  ],
 });

@@ -1,6 +1,6 @@
 ---
 title: "Hello, World"
-description: "An introduction: who I am, what I do, and what this blog will be."
+description: "An introduction to the blog: who I am, a software developer in Pretoria, what I work on, and what to expect from this place."
 pubDate: 2026-03-22
 featured: true
 tags:
