@@ -1,6 +1,9 @@
 {
   "name": "Timothy Brits",
   "short_name": "Timothy",
+  "description": "A software developer in Pretoria who builds open-source tools for maps.",
+  "lang": "en-ZA",
+  "start_url": "/",
   "icons": [
     {
       "src": "/android-chrome-192x192.png?v=7",

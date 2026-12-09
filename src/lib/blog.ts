@@ -35,7 +35,8 @@ export function formatMonthYear(date: Date): string {
 
 export const SITE_TITLE = "Timothy Brits";
 export const SITE_AUTHOR = "Timothy Brits";
-export const BLOG_DESCRIPTION = "Writing by Timothy Brits.";
+export const BLOG_DESCRIPTION =
+  "Posts on open-source mapping tools, software, games, science fiction and the climate, by Timothy Brits, a software developer in Pretoria.";
 
 /**
 Derives a post's URL slug from its content collection id, e.g. "my-post.md" -> "my-post".

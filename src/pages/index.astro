@@ -22,7 +22,8 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
 ---
 
 <Layout
-  title={SITE_TITLE}
+  title={`${SITE_TITLE} · Software developer in Pretoria`}
+  ogTitle={SITE_TITLE}
   description={`Timothy Brits is a software developer in Pretoria, South Africa. ${STATEMENT}`}
   type="website"
   sheet="Sheet 1 of 4 · Home"
@@ -104,6 +105,13 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
   .hero-art {
     flex: 1 1 280px;
     max-width: 440px;
+  }
+
+  @media (max-width: 640px) {
+    .hero-art {
+      flex-basis: 200px;
+      max-width: 200px;
+    }
   }
 
   h1 {
