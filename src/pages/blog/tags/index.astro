@@ -2,7 +2,6 @@
 import BackLink from "../../../components/BackLink.astro";
 import Layout from "../../../layouts/Layout.astro";
 import {
-  BLOG_DESCRIPTION,
   getAllTags,
   getBlogPosts,
   SITE_TITLE,
@@ -14,7 +13,7 @@ const tags = getAllTags(posts);
 
 <Layout
   title={`Tags · ${SITE_TITLE}`}
-  description={BLOG_DESCRIPTION}
+  description="Every topic Timothy Brits writes about, with the number of posts under each tag."
   sheet="Writing · Tags"
   type="website"
 >

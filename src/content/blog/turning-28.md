@@ -1,6 +1,6 @@
 ---
 title: "Turning 28"
-description: "10 years since matric. It feels like a lifetime ago."
+description: "Ten years after matric, turning 28 and looking back at the exams, the pressure and the decisions that felt like they would define everything."
 pubDate: 2026-03-26
 tags:
   - "personal"

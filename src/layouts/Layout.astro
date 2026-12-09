@@ -40,6 +40,10 @@ export interface Props {
   dateModified?: Date;
   /** Label for the sheet strip under the header, e.g. "Writing". */
   sheet?: string;
+  /** The section page this one sits under, for breadcrumb structured data. */
+  parent?: { name: string; href: string };
+  /** Post tags, emitted as `article:tag`. */
+  tags?: string[];
 }
 
 const {
@@ -54,6 +58,8 @@ const {
   datePublished,
   dateModified,
   sheet,
+  parent,
+  tags = [],
 } = Astro.props;
 
 const image = imageProperty ?? new URL("/og/default.png", Astro.site).href;
@@ -69,6 +75,28 @@ const isCurrent = (href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 const schemaType =
   type === "article" ? "Article" : pathname === "/" ? "ProfilePage" : "WebSite";
+const breadcrumbs = parent
+  ? {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { name: SITE_TITLE, href: "/" },
+        parent,
+        { name: ogTitle, href: pathname },
+      ].map(({ name, href }, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name,
+        item: new URL(href, Astro.site).href,
+      })),
+    }
+  : undefined;
+const person = { "@type": "Person", name: SITE_AUTHOR, url: Astro.site?.href };
+const FEEDS = [
+  { type: "application/atom+xml", label: "Atom", href: "/atom.xml" },
+  { type: "application/rss+xml", label: "RSS", href: "/rss.xml" },
+  { type: "application/feed+json", label: "JSON Feed", href: "/feed.json" },
+];
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": schemaType,
@@ -97,8 +125,8 @@ const jsonLd = {
   ...(type === "article" && {
     headline: ogTitle,
     mainEntityOfPage: canonical,
-    author: { "@type": "Person", name: SITE_AUTHOR },
-    publisher: { "@type": "Person", name: SITE_AUTHOR },
+    author: person,
+    publisher: person,
     ...(datePublished && { datePublished: datePublished.toISOString() }),
     ...(dateModified && { dateModified: dateModified.toISOString() }),
   }),
@@ -124,6 +152,7 @@ const jsonLd = {
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={robots} />
+    <meta name="author" content={SITE_AUTHOR} />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#17141f" media="(prefers-color-scheme: dark)" />
@@ -147,6 +176,9 @@ const jsonLd = {
       href="/apple-touch-icon.png?v=7"
     />
     <link rel="manifest" href="/site.webmanifest" />
+    {FEEDS.map(({ type, label, href }) => (
+      <link rel="alternate" type={type} title={`${SITE_TITLE}: ${label}`} href={href} />
+    ))}
     <meta name="generator" content={Astro.generator} />
     <meta property="og:title" content={ogTitle} />
     {description && <meta property="og:description" content={description} />}
@@ -154,6 +186,17 @@ const jsonLd = {
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={SITE_TITLE} />
     <meta property="og:locale" content="en_ZA" />
+    {type === "article" && (
+      <>
+        {datePublished && (
+          <meta property="article:published_time" content={datePublished.toISOString()} />
+        )}
+        {dateModified && (
+          <meta property="article:modified_time" content={dateModified.toISOString()} />
+        )}
+        {tags.map((tag) => <meta property="article:tag" content={tag} />)}
+      </>
+    )}
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -168,6 +211,13 @@ const jsonLd = {
       type="application/ld+json"
       set:html={JSON.stringify(jsonLd)}
     />
+    {breadcrumbs && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(breadcrumbs)}
+      />
+    )}
   </head>
   <body>
     <a href="#main-content" class="skip-link visually-hidden no-print">
