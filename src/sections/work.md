@@ -30,7 +30,8 @@ A software consultancy. I'm on contract with a property data and analytics compa
 
 ## Skills
 
-- Day to day: TypeScript, C#, SQL, .NET, React, Cloudflare.
+- At work: JavaScript, C#, .NET, SQL Server.
+- Outside work: TypeScript, React, Astro, Cloudflare.
 - Mapping: MapLibre GL JS, GeoJSON, Lit.
 - Also shipped with: Node.js, Express, Angular, Vue, Astro, SQL Server, PostgreSQL, Azure, Bicep, Terraform.
 - Delivery: Git, Vite, GitHub Actions, Azure DevOps, GitLab CI/CD.
