@@ -1,4 +1,4 @@
-I'm a full-stack developer in Pretoria. By day I build valuation, credit-risk and reporting software in .NET and TypeScript for banks, lenders and insurers. Maps are where I'd like to take that: outside work I build open-source mapping tools, and I'd welcome the chance to focus on them full time. I work remotely from South Africa and I'm open to conversations with web mapping and geospatial software teams.
+I'm a full-stack developer in Pretoria. By day I build GIS and reporting software for retail analytics in .NET, JavaScript and Microsoft SQL Server. Before that I built valuation and credit-risk software for banks, lenders and insurers. Maps are where I'd like to take it next: outside work I build open-source mapping tools, and I'd welcome the chance to focus on them full time. I work remotely from South Africa and I'm open to conversations with web mapping and geospatial software teams.
 
 ## Open source
 
@@ -11,12 +11,12 @@ I'm looking for GIS and mapping projects to contribute to. If you maintain one a
 
 ### [AgileBridge](https://www2.agilebridge.co.za)
 
-A software consultancy. I'm on contract with a property data and analytics company, working in its property and retail teams.
+A software consultancy. I'm on contract with a property data and analytics company, currently on a GIS project in its retail analytics space.
 
 **Intermediate Software Engineer · November 2024 to present**
 
-- Property valuation platform: onboarded a major South African retail bank onto the multi-tenant valuation system and built new-developments functionality for a home-loans lender.
 - Retail data platform: on a legacy ASP.NET MVC 5 and WebForms stack, upgraded .NET Framework, added Excel and PDF reporting, redesigned the maps and replaced manual file-copy deployments with CI/CD.
+- Property valuation platform (earlier in the contract): onboarded a major South African retail bank onto the multi-tenant valuation system and built new-developments functionality for a home-loans lender.
 
 ### [Entelect Software](https://entelect.com/)
 
