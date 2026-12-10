@@ -1,10 +1,10 @@
 ---
-lastUpdated: "2026-12-08"
+lastUpdated: "2026-12-10"
 ---
 
 ## What I'm doing
 
-By day, property valuation software in .NET and TypeScript. The rest of my time goes into [MapCairn](/projects/mapcairn) and [geolint](/projects/geolint), and into finding a mapping project to contribute to.
+By day, GIS software for retail analytics in .NET and TypeScript. The rest of my time goes into [MapCairn](/projects/mapcairn) and [geolint](/projects/geolint), and into finding a mapping project to contribute to.
 
 ## What I'm reading
 
