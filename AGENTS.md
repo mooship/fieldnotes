@@ -60,8 +60,6 @@ Use [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
 
 ### Dependencies and lockfiles
 
-- **Never install or upgrade to a package version published less than 3 days ago.** `pnpm-workspace.yaml` sets `minimumReleaseAge: 4320` (minutes) and Dependabot has a 3-day cooldown; do not work around either. A fix that exists only in a newer release goes to the owner first.
-- A release under 3 days old (an urgent security fix, say) needs the owner's approval in the conversation first; an agent never decides this alone. With approval, install it with `pnpm add <package>@<version> --config.minimumReleaseAge=0`, or exempt one version with `minimumReleaseAgeExclude` in `pnpm-workspace.yaml`, and leave `minimumReleaseAge` alone.
 - **Use pnpm throughout.** The Node and pnpm minimums are `engines` in `package.json`, and `packageManager` pins the pnpm version that Corepack, Cloudflare Workers Builds and CI's `pnpm/action-setup` all read. Install-script permissions (`allowBuilds`) and overrides live in `pnpm-workspace.yaml`.
 - **Run a real `pnpm install` after a `package.json` or `pnpm-workspace.yaml` change**, commit `pnpm-lock.yaml` with it, never edit lockfile versions by hand, and check with a real `pnpm install --frozen-lockfile` in a clean clone, not a dry run.
 - **Prerelease pins are exact** (`typescript` and the Cloudflare adapter today). A caret range on a prerelease resolves to nightly builds, and a prerelease does not satisfy a plain peer range such as `>=2.9`, so a plugin with such a peer range will not install.
