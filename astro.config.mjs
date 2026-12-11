@@ -6,6 +6,7 @@ import { defineConfig, fontProviders } from "astro/config";
 import pagefind from "astro-pagefind";
 import rehypeExternalLinks from "rehype-external-links";
 import remarkSmartypants from "remark-smartypants";
+import { markdownPages } from "./src/integrations/markdown-pages.ts";
 import { codeTheme } from "./src/lib/code-theme.ts";
 import {
   EXTERNAL_LINKS_OPTIONS,
@@ -103,5 +104,6 @@ export default defineConfig({
   integrations: [
     sitemap({ serialize: (item) => withLastmod(item, lastmods) }),
     pagefind(),
+    markdownPages(),
   ],
 });

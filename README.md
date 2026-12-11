@@ -36,6 +36,8 @@ The dev server runs at http://localhost:4321.
 
 ```text
 src/
+  worker.ts         Worker entry: Markdown for Accept: text/markdown
+  integrations/     Build step that writes a Markdown copy of every page
   pages/            Routes: home, /work, /projects, /now, /uses, /colophon,
                     /malak, 404, feeds, robots.txt, llms.txt, llms-full.txt,
                     the blog (posts also as .md) and tags, OG images, /health

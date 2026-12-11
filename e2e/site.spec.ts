@@ -500,6 +500,30 @@ test.describe("agent-readable copies", () => {
     await expect(page.locator('footer a[href="/llms.txt"]')).toBeVisible();
   });
 
+  test("a page answers Accept: text/markdown with its Markdown copy", async ({
+    request,
+  }) => {
+    for (const path of ["/", "/now", "/blog", "/blog/age-of-empires-ii"]) {
+      const response = await request.get(path, {
+        headers: { Accept: "text/markdown" },
+      });
+      expect(response.status(), path).toBe(200);
+      expect(response.headers()["content-type"], path).toContain(
+        "text/markdown"
+      );
+      expect(response.headers().vary, path).toContain("Accept");
+      expect(await response.text(), path).toMatch(/^# /);
+    }
+  });
+
+  test("the same URL still serves HTML to a browser", async ({ request }) => {
+    const response = await request.get("/now", {
+      headers: { Accept: "text/html,application/xhtml+xml" },
+    });
+    expect(response.headers()["content-type"]).toContain("text/html");
+    expect(response.headers().vary).toContain("Accept");
+  });
+
   test("llms.txt links the copies and llms-full.txt holds the posts", async ({
     request,
   }) => {

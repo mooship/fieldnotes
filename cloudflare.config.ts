@@ -13,7 +13,7 @@ export default defineConfig({
     name: "timothybrits",
     compatibilityDate: "2026-09-24",
     compatibilityFlags: ["nodejs_compat", "global_fetch_strictly_public"],
-    entrypoint: "@astrojs/cloudflare/entrypoints/server",
+    entrypoint: "./src/worker.ts",
     workersDev: false,
     previewUrls: true,
     placement: { mode: "smart" },
@@ -39,6 +39,7 @@ export default defineConfig({
     assets: {
       htmlHandling: "drop-trailing-slash",
       notFoundHandling: "404-page",
+      runWorkerFirst: ["/*", "!/_astro/*", "!/og/*", "!/img/*", "!/pagefind/*"],
     },
     env: {
       ASSETS: bindings.assets(),

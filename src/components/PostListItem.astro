@@ -23,7 +23,7 @@ const slug = getPostSlug(post.id);
   <div class="post-meta">
     <time class="meta-label" datetime={post.data.pubDate.toISOString()}>
       {formatDate(post.data.pubDate)}
-    </time>
+    </time>{" "}
     {readingTime && <span class="meta-label">{readingTime}</span>}
   </div>
   <div class="post-content">
