@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  isCopiedPage,
+  markdownCopyFor,
   markdownFileForHtml,
   markdownPathFor,
   prefersMarkdown,
@@ -55,5 +57,31 @@ describe("markdownFileForHtml", () => {
     ["404.html", "404.md"],
   ])("%s -> %s", (file, expected) => {
     expect(markdownFileForHtml(file)).toBe(expected);
+  });
+});
+
+describe("markdownCopyFor", () => {
+  it("returns the copy for a GET or HEAD that asks for Markdown", () => {
+    expect(markdownCopyFor("GET", "text/markdown", "/now")).toBe("/now.md");
+    expect(markdownCopyFor("HEAD", "text/markdown", "/")).toBe("/index.md");
+  });
+
+  it("returns nothing for other methods, browsers and files", () => {
+    expect(markdownCopyFor("POST", "text/markdown", "/now")).toBeUndefined();
+    expect(markdownCopyFor("GET", "text/html", "/now")).toBeUndefined();
+    expect(markdownCopyFor("GET", null, "/now")).toBeUndefined();
+    expect(markdownCopyFor("GET", "text/markdown", "/a.png")).toBeUndefined();
+  });
+});
+
+describe("isCopiedPage", () => {
+  it.each([
+    ["index.html", true],
+    ["blog/tags/gis/index.html", true],
+    ["404.html", false],
+    ["pagefind/fragment/en_x.html", false],
+    ["feed.json", false],
+  ])("%s -> %s", (file, expected) => {
+    expect(isCopiedPage(file)).toBe(expected);
   });
 });

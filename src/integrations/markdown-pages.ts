@@ -2,10 +2,8 @@ import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
-import { markdownFileForHtml } from "../lib/negotiate.ts";
+import { isCopiedPage, markdownFileForHtml } from "../lib/negotiate.ts";
 import { htmlToMarkdown } from "../lib/page-markdown.ts";
-
-const SKIPPED = new Set(["404.html"]);
 
 /**
 Writes a Markdown copy beside every built page (`now/index.html` gets
@@ -24,12 +22,7 @@ export function markdownPages(): AstroIntegration {
       "astro:build:done": async ({ dir, logger }) => {
         const root = fileURLToPath(dir);
         const files = await readdir(root, { recursive: true });
-        const pages = files.filter(
-          (file) =>
-            file.endsWith(".html") &&
-            !file.startsWith("pagefind/") &&
-            !SKIPPED.has(file)
-        );
+        const pages = files.filter(isCopiedPage);
         let written = 0;
         for (const page of pages) {
           const target = `${root}/${markdownFileForHtml(page)}`;

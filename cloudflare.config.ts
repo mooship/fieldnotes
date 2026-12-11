@@ -39,7 +39,17 @@ export default defineConfig({
     assets: {
       htmlHandling: "drop-trailing-slash",
       notFoundHandling: "404-page",
-      runWorkerFirst: ["/*", "!/_astro/*", "!/og/*", "!/img/*", "!/pagefind/*"],
+      runWorkerFirst: [
+        "/*",
+        "!/_astro/*",
+        "!/og/*",
+        "!/img/*",
+        "!/pagefind/*",
+        "!/favicon*",
+        "!/android-chrome-*",
+        "!/apple-touch-icon.png",
+        "!/site.webmanifest",
+      ],
     },
     env: {
       ASSETS: bindings.assets(),

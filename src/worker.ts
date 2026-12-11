@@ -1,30 +1,35 @@
 import astro from "@astrojs/cloudflare/entrypoints/server";
-import { markdownPathFor, prefersMarkdown } from "./lib/negotiate";
+import { markdownCopyFor } from "./lib/negotiate";
 
 type Args = Parameters<typeof astro.fetch>;
 
 /**
-The Worker entry. A client that asks for `text/markdown` gets the Markdown
-copy that the build wrote beside the page; everything else goes to the Astro
-handler, which serves the static asset or the on-demand route. `Vary: Accept`
-tells caches that one URL has two answers.
+The Worker entry. It asks the assets binding first, with the client's own
+request so redirects from `public/_redirects` come back as redirects instead
+of being followed. A client that sends `Accept: text/markdown` gets the
+page's Markdown copy, which the build wrote beside it. Anything the assets
+do not have (`/health`, unknown paths) goes to the Astro handler. `Vary:
+Accept` tells caches that one URL has two answers.
 */
 export default {
   async fetch(...[request, env, context]: Args) {
-    const url = new URL(request.url);
-    const method = request.method;
-    const wantsMarkdown =
-      (method === "GET" || method === "HEAD") &&
-      prefersMarkdown(request.headers.get("Accept"));
-    const markdownPath = wantsMarkdown
-      ? markdownPathFor(url.pathname)
-      : undefined;
-
-    if (markdownPath) {
-      const copy = await env.ASSETS.fetch(
-        new Request(new URL(markdownPath, url), { method })
+    if (request.method === "GET" || request.method === "HEAD") {
+      const url = new URL(request.url);
+      const markdownPath = markdownCopyFor(
+        request.method,
+        request.headers.get("Accept"),
+        url.pathname
       );
-      if (copy.ok) return withVary(copy);
+
+      if (markdownPath) {
+        const copy = await env.ASSETS.fetch(
+          new Request(new URL(markdownPath, url), request)
+        );
+        if (copy.ok) return withVary(copy);
+      }
+
+      const asset = await env.ASSETS.fetch(request);
+      if (asset.status !== 404) return withVary(asset);
     }
 
     return withVary(await astro.fetch(request, env, context));

@@ -50,3 +50,29 @@ This is the inverse of `markdownPathFor`.
 export function markdownFileForHtml(htmlFile: string): string {
   return htmlFile.replace(/\/index\.html$/, ".md").replace(/\.html$/, ".md");
 }
+
+/**
+The Markdown copy to try for a request, or `undefined` when the request
+should get the page itself: only GET and HEAD, only for a client that asks
+for Markdown, and only for a path that is a page.
+*/
+export function markdownCopyFor(
+  method: string,
+  accept: string | null,
+  pathname: string
+): string | undefined {
+  if (method !== "GET" && method !== "HEAD") return undefined;
+  return prefersMarkdown(accept) ? markdownPathFor(pathname) : undefined;
+}
+
+/**
+True for a built HTML file that gets a Markdown copy: every page except
+the 404 page and the search index's own files.
+*/
+export function isCopiedPage(htmlFile: string): boolean {
+  return (
+    htmlFile.endsWith(".html") &&
+    !htmlFile.startsWith("pagefind/") &&
+    htmlFile !== "404.html"
+  );
+}

@@ -516,6 +516,25 @@ test.describe("agent-readable copies", () => {
     }
   });
 
+  test("redirects and trailing slashes still redirect", async ({ request }) => {
+    for (const [from, to] of [
+      ["/1999", "/"],
+      ["/blog/local-elections-4-november", "/blog"],
+      ["/now/", "/now"],
+    ]) {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect([301, 302, 307, 308], from).toContain(response.status());
+      expect(response.headers().location, from).toBe(to);
+    }
+  });
+
+  test("the health check and unknown paths still answer", async ({
+    request,
+  }) => {
+    expect((await request.get("/health")).status()).toBe(200);
+    expect((await request.get("/no-such-page")).status()).toBe(404);
+  });
+
   test("the same URL still serves HTML to a browser", async ({ request }) => {
     const response = await request.get("/now", {
       headers: { Accept: "text/html,application/xhtml+xml" },
