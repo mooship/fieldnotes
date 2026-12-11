@@ -22,7 +22,7 @@ const NAV = [
 
 /**
 Props for the site-wide layout: page `<title>`, meta tags, and JSON-LD.
-`image` defaults to the site-wide card at `/og/default.png`, `ogTitle` defaults to `title` and `canonical` defaults to the current URL
+`image` defaults to the site-wide card at `/og/default.png`, `ogTitle` defaults to `title`
 when omitted. `type: "article"` adds article-specific JSON-LD fields
 (headline, author, publisher, dates) alongside the base WebSite/Article
 schema.
@@ -33,7 +33,6 @@ export interface Props {
   description?: string;
   image?: string;
   imageAlt?: string;
-  canonical?: string;
   robots?: string;
   type?: "website" | "article";
   datePublished?: Date;
@@ -54,7 +53,6 @@ const {
   description,
   image: imageProperty,
   imageAlt: imageAltProperty,
-  canonical: canonicalProperty,
   robots = "index,follow",
   type = "website",
   datePublished,
@@ -73,7 +71,7 @@ const imageAlt =
 
 const url = Astro.url;
 const pathname = url.pathname;
-const canonical = canonicalProperty ?? url.origin + url.pathname;
+const canonical = url.origin + url.pathname;
 const isCurrent = (href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 const schemaType =
@@ -109,9 +107,7 @@ const jsonLd = {
   ...(image && { image }),
   ...(schemaType === "ProfilePage" && {
     mainEntity: {
-      "@type": "Person",
-      name: SITE_AUTHOR,
-      url: Astro.site?.href,
+      ...person,
       jobTitle: "Software developer",
       address: {
         "@type": "PostalAddress",
@@ -261,9 +257,9 @@ const jsonLd = {
         <div class="elsewhere"><PersonalContent /></div>
         <nav aria-label="More">
           <ul>
-            <li><a href="/atom.xml">Atom</a></li>
-            <li><a href="/rss.xml">RSS</a></li>
-            <li><a href="/feed.json">JSON Feed</a></li>
+            {FEEDS.map(({ label, href }) => (
+              <li><a href={href}>{label}</a></li>
+            ))}
           </ul>
         </nav>
       </div>

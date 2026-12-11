@@ -1,15 +1,20 @@
 ---
-import { formatDate, type getBlogPosts, getPostSlug } from "../lib/blog";
+import {
+  computeReadingTime,
+  formatDate,
+  type getBlogPosts,
+  getPostSlug,
+} from "../lib/blog";
 import TagList from "./TagList.astro";
 
 interface Props {
   post: Awaited<ReturnType<typeof getBlogPosts>>[number];
-  readingTime?: string;
   /** Heading level of the title: 3 under a section heading, 2 on a page of its own. */
   level?: 2 | 3;
 }
 
-const { post, readingTime, level = 3 } = Astro.props;
+const { post, level = 3 } = Astro.props;
+const readingTime = computeReadingTime(post.body);
 const Heading = `h${level}` as const;
 const slug = getPostSlug(post.id);
 ---

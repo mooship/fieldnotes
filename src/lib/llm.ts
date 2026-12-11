@@ -1,3 +1,5 @@
+import { getPostUrl } from "./blog";
+
 /**
 The post fields the Markdown exports read, so tests can pass a plain fake.
 */
@@ -50,9 +52,8 @@ export function postToMarkdown(
   heading = "#"
 ): string {
   const { title, description, pubDate, updatedDate, tags } = post.data;
-  const slug = post.id.replace(/\.md$/, "");
   const details = [
-    `- URL: ${siteUrl}/blog/${slug}`,
+    `- URL: ${getPostUrl(siteUrl, post.id)}`,
     `- Published: ${day(pubDate)}`,
     ...(updatedDate ? [`- Updated: ${day(updatedDate)}`] : []),
     ...(tags.length > 0 ? [`- Tags: ${tags.join(", ")}`] : []),
