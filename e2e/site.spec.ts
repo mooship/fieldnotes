@@ -474,6 +474,34 @@ test.describe("link previews", () => {
   }
 });
 
+test.describe("agent-readable copies", () => {
+  test("a post links its Markdown copy, which resolves", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/blog/age-of-empires-ii");
+    const href = await page
+      .locator('link[rel="alternate"][type="text/markdown"]')
+      .getAttribute("href");
+    expect(href).toBe("/blog/age-of-empires-ii.md");
+    const response = await request.get(href ?? "");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("text/markdown");
+    expect(await response.text()).toMatch(/^# .+\n\n> /);
+  });
+
+  test("llms.txt links the copies and llms-full.txt holds the posts", async ({
+    request,
+  }) => {
+    const index = await (await request.get("/llms.txt")).text();
+    expect(index).toContain("/blog/age-of-empires-ii.md)");
+    expect(index).toContain("/llms-full.txt)");
+    const full = await request.get("/llms-full.txt");
+    expect(full.status()).toBe(200);
+    expect(await full.text()).toContain("## ");
+  });
+});
+
 test.describe("accessibility scans", () => {
   for (const colorScheme of ["light", "dark"] as const) {
     for (const width of [320, 1280]) {
