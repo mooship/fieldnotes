@@ -481,13 +481,23 @@ test.describe("agent-readable copies", () => {
   }) => {
     await page.goto("/blog/age-of-empires-ii");
     const href = await page
-      .locator('link[rel="alternate"][type="text/markdown"]')
+      .locator('link[rel="alternate"][type="text/markdown"][href$=".md"]')
       .getAttribute("href");
     expect(href).toBe("/blog/age-of-empires-ii.md");
     const response = await request.get(href ?? "");
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("text/markdown");
     expect(await response.text()).toMatch(/^# .+\n\n> /);
+  });
+
+  test("every page points to llms.txt from its head and footer", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.locator('head link[rel="alternate"][href="/llms.txt"]')
+    ).toHaveAttribute("type", "text/markdown");
+    await expect(page.locator('footer a[href="/llms.txt"]')).toBeVisible();
   });
 
   test("llms.txt links the copies and llms-full.txt holds the posts", async ({

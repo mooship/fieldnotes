@@ -7,6 +7,7 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
   Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: ; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; frame-src; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Link: </llms.txt>; rel="alternate"; type="text/markdown"
   Cache-Control: public, max-age=0, must-revalidate
 
 /_astro/*

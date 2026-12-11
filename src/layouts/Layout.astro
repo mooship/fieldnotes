@@ -178,6 +178,7 @@ const jsonLd = {
     {FEEDS.map(({ type, label, href }) => (
       <link rel="alternate" type={type} title={`${SITE_TITLE}: ${label}`} href={href} />
     ))}
+    <link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt" />
     {markdownHref && (
       <link rel="alternate" type="text/markdown" href={markdownHref} />
     )}
@@ -260,6 +261,7 @@ const jsonLd = {
             {FEEDS.map(({ label, href }) => (
               <li><a href={href}>{label}</a></li>
             ))}
+            <li><a href="/llms.txt">llms.txt</a></li>
           </ul>
         </nav>
       </div>
