@@ -43,6 +43,7 @@ const tocHeadings = getTocHeadings(headings);
   type="article"
   parent={{ name: "Writing", href: "/blog" }}
   tags={post.data.tags}
+  markdownHref={`/blog/${slug}.md`}
   datePublished={post.data.pubDate}
   dateModified={post.data.updatedDate ?? post.data.pubDate}
 >
