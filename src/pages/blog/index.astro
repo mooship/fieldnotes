@@ -5,7 +5,6 @@ import PostListItem from "../../components/PostListItem.astro";
 import Layout from "../../layouts/Layout.astro";
 import {
   BLOG_DESCRIPTION,
-  computeReadingTime,
   getBlogPosts,
   getFeaturedPosts,
   getUnfeaturedPosts,
@@ -13,13 +12,9 @@ import {
 } from "../../lib/blog";
 
 const posts = await getBlogPosts();
-const withMeta = (post: (typeof posts)[number]) => ({
-  post,
-  readingTime: computeReadingTime(post.body),
-});
-const featuredWithMeta = getFeaturedPosts(posts).map(withMeta);
-const rest = getUnfeaturedPosts(posts).map(withMeta);
-const hasFeatured = featuredWithMeta.length > 0;
+const featured = getFeaturedPosts(posts);
+const rest = getUnfeaturedPosts(posts);
+const hasFeatured = featured.length > 0;
 ---
 
 <Layout
@@ -43,8 +38,8 @@ const hasFeatured = featuredWithMeta.length > 0;
       <>
         <h2 id="h-start">Start here</h2>
         <ul class="wide post-list" aria-labelledby="h-start">
-          {featuredWithMeta.map(({ post, readingTime }) => (
-            <PostListItem post={post} readingTime={readingTime} />
+          {featured.map((post) => (
+            <PostListItem post={post} />
           ))}
         </ul>
       </>
@@ -53,8 +48,8 @@ const hasFeatured = featuredWithMeta.length > 0;
       <>
         <h2 id="h-all">{hasFeatured ? "More posts" : "All posts"}</h2>
         <ul class="wide post-list" aria-labelledby="h-all">
-          {rest.map(({ post, readingTime }) => (
-            <PostListItem post={post} readingTime={readingTime} />
+          {rest.map((post) => (
+            <PostListItem post={post} />
           ))}
         </ul>
       </>

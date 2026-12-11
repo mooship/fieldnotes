@@ -3,7 +3,6 @@ import Contour from "../components/Contour.astro";
 import PostListItem from "../components/PostListItem.astro";
 import Layout from "../layouts/Layout.astro";
 import {
-  computeReadingTime,
   formatMonthYear,
   getBlogPosts,
   SITE_TITLE,
@@ -61,7 +60,7 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
     <div class="sheet-body">
       <ul class="post-list">
         {latest.map((post) => (
-          <PostListItem post={post} readingTime={computeReadingTime(post.body)} />
+          <PostListItem post={post} />
         ))}
       </ul>
       <p class="more">

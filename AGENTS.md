@@ -176,7 +176,7 @@ Workers static assets reads `public/_headers` and `public/_redirects` natively. 
 
 **Components:** `Contour.astro` (the decorative hill), `Tatreez.astro` (the stitched star on `/malak` and its share card, drawn from `src/lib/tatreez.ts`), `PostListItem.astro` and `TagList.astro`.
 
-**SEO:** `Layout.astro` accepts `title`, `description`, `image`, `canonical`, `robots` and `type` props, and generates Open Graph tags, Twitter card tags and hand-built JSON-LD.
+**SEO:** `Layout.astro` accepts `title`, `description`, `image`, `robots` and `type` props, and generates Open Graph tags, Twitter card tags and hand-built JSON-LD.
 
 ## Known Astro quirks
 

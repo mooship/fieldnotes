@@ -20,7 +20,7 @@ export async function GET(context: APIContext) {
   const updated =
     items.length > 0
       ? new Date(
-          Math.max(...items.map((index) => index.updatedDate.getTime()))
+          Math.max(...items.map((item) => item.updatedDate.getTime()))
         ).toISOString()
       : new Date().toISOString();
 
