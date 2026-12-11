@@ -32,8 +32,9 @@ export const AI_USER_AGENTS = [
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
 /**
-Turns site-relative Markdown links into absolute ones, because a
-standalone `.md` file has no page to resolve them against.
+Turns site-relative inline Markdown links into absolute ones, because a
+standalone `.md` file has no page to resolve them against. Reference-style
+links are not handled, and no post uses them.
 */
 function absoluteLinks(markdown: string, siteUrl: string): string {
   return markdown.replaceAll(/\]\(\/(?!\/)/g, `](${siteUrl}/`);
@@ -71,7 +72,8 @@ export function postToMarkdown(
 /**
 Builds `llms-full.txt`: the site title and description, then every post in
 full under its own `##` heading. Body headings stay as written, so the file
-is a plain concatenation rather than a re-levelled document.
+is a plain concatenation rather than a re-levelled document, with a rule
+between posts so each one starts clearly.
 */
 export function postsToFullText(
   posts: MarkdownPost[],
@@ -84,7 +86,11 @@ export function postsToFullText(
     "",
     `> ${description}`,
     "",
-    ...posts.map((post) => postToMarkdown(post, siteUrl, "##")),
+    ...posts.flatMap((post) => [
+      "---",
+      "",
+      postToMarkdown(post, siteUrl, "##"),
+    ]),
   ].join("\n");
 }
 

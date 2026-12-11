@@ -37,8 +37,8 @@ The dev server runs at http://localhost:4321.
 ```text
 src/
   pages/            Routes: home, /work, /projects, /now, /uses, /colophon,
-                    /malak, 404, feeds, robots.txt, llms.txt, llms-full.txt, the blog and
-                    tags, OG images, /health
+                    /malak, 404, feeds, robots.txt, llms.txt, llms-full.txt,
+                    the blog (posts also as .md) and tags, OG images, /health
   sections/         Markdown for the home sheets and the standalone pages
   content/blog/     Blog posts
   components/       Contour, PostListItem, TagList

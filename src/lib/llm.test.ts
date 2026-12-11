@@ -91,6 +91,7 @@ describe("postsToFullText", () => {
     expect(text).toContain("## A post");
     expect(text).toContain("## Second");
     expect(text.indexOf("## A post")).toBeLessThan(text.indexOf("## Second"));
+    expect(text.match(/^---$/gm)).toHaveLength(2);
   });
 });
 
