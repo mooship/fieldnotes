@@ -36,9 +36,11 @@ export async function GET(context: APIContext) {
     "",
     "## Posts",
     "",
+    `Each post links to its Markdown copy. [All posts in one file](${site}/llms-full.txt).`,
+    "",
     ...posts.map(
       (post) =>
-        `- [${post.data.title}](${getPostUrl(site, post.id)}): ${post.data.description}`
+        `- [${post.data.title}](${getPostUrl(site, post.id)}.md): ${post.data.description}`
     ),
     "",
   ];
