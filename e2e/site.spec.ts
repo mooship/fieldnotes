@@ -320,7 +320,9 @@ test.describe("home page", () => {
 });
 
 test.describe("tags", () => {
-  test("a tag on one post is plain text and has no page", async ({ page }) => {
+  test("a tag on one post is plain text and its old page redirects", async ({
+    page,
+  }) => {
     await page.goto("/blog/hello-world");
     const tags = page.locator(".post-tags").first();
     await expect(tags.getByRole("link", { name: "personal" })).toHaveAttribute(
@@ -329,7 +331,9 @@ test.describe("tags", () => {
     );
     await expect(tags.getByRole("link", { name: "meta" })).toHaveCount(0);
     await expect(tags).toContainText("meta");
-    expect((await page.request.get("/blog/tags/meta")).status()).toBe(404);
+    const old = await page.request.get("/blog/tags/meta", { maxRedirects: 0 });
+    expect(old.status()).toBe(301);
+    expect(old.headers().location).toMatch(/\/blog\/tags$/);
     expect((await page.request.get("/blog/tags/personal")).status()).toBe(200);
   });
 });
