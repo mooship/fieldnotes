@@ -19,7 +19,7 @@ export const FIELD_NOTES: readonly string[] = [
   "On a Mercator map, Greenland rivals Africa. It does not.",
   "Here be dragons was the original risk register.",
   "A map with no scale bar is just a drawing with confidence.",
-  "Generalisation is cartography for leaving things out.",
+  "Generalisation: the cartographer's word for leaving things out.",
   "The shortest route between two points is rarely the road.",
   "Contour lines never cross. Polygons could learn from them.",
   "North is only up by habit. Medieval maps put east on top.",

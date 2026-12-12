@@ -13,7 +13,9 @@
 
 ## Languages and frameworks
 
-- TypeScript with React or [Astro](https://astro.build) for anything on the web.
+- TypeScript is what I reach for first, for almost anything. With [Hono](https://hono.dev) and one of the serverless databases below, it covers most of what I build.
+- React or [Astro](https://astro.build) for anything on the web.
+- Node and pnpm as standard, and lately I've been trying out [Bun](https://bun.sh).
 - .NET and C# at work.
 
 ## Infrastructure
@@ -25,4 +27,4 @@
 
 ## AI
 
-- [Claude Code](https://claude.ai/code) writes much of the code on this site, held to a test-first rule and a full set of checks before anything merges.
+- [Claude Code](https://claude.ai/code) writes much of the code on this site. It has to write the tests first, and every change passes the full set of checks before it merges.
