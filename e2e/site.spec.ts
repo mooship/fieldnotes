@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { BELLA_LINE, KONAMI } from "../src/lib/easter-eggs";
 import { FIELD_NOTES } from "../src/lib/field-notes";
+import { LANDMARKS } from "../src/lib/island";
 
 const PAGES = [
   "/",
@@ -525,6 +527,89 @@ test.describe("easter eggs", () => {
       "none"
     );
     await context.close();
+  });
+
+  test("typing 1989 shows grandpa's globe for a while, and no taunt", async ({
+    page,
+  }) => {
+    await page.goto("/now");
+    await page.keyboard.type("1989");
+    const globe = page.locator(".old-globe");
+    await expect(globe).toBeVisible();
+    await expect(globe).toHaveAttribute("aria-hidden", "true");
+    await expect(globe).toContainText("Grandpa's globe, 1989");
+    for (const name of ["USSR", "Yugoslavia", "South West Africa"]) {
+      await expect(globe).toContainText(name);
+    }
+    await expect(page.locator("[data-copy-status]")).toHaveText(
+      "The world in 1989"
+    );
+    expect(await scan(page)).toEqual([]);
+    // The taunt number would have shown 700ms after the last digit.
+    await page.waitForTimeout(1000);
+    await expect(page.locator(".egg-toast")).toContainText("The world in 1989");
+    await expect(page.locator(".egg-toast")).not.toContainText("Taunt");
+    await expect(globe).toHaveCount(0, { timeout: 8000 });
+    await page.keyboard.type("1989");
+    await expect(globe).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(globe).toHaveCount(0);
+  });
+
+  test("the Konami code opens a star map whose planets link to the island's pages", async ({
+    page,
+  }) => {
+    await page.goto("/now");
+    const enter = async () => {
+      for (const key of KONAMI) {
+        await page.keyboard.press(
+          key.replace(/^arrow(\w)/, (_, c: string) => `Arrow${c.toUpperCase()}`)
+        );
+      }
+    };
+    await enter();
+    const map = page.getByRole("dialog", { name: "Star map" });
+    await expect(map).toBeVisible();
+    await expect(map.getByRole("button", { name: "Close" })).toBeFocused();
+    const links = map
+      .getByRole("navigation", { name: "Planets" })
+      .getByRole("link");
+    await expect(links).toHaveCount(LANDMARKS.length);
+    expect(await scan(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(map).toHaveCount(0);
+    await enter();
+    await map.getByRole("link", { name: "Writing", exact: true }).click();
+    await expect(page).toHaveURL(/\/blog$/);
+  });
+
+  test("now and then the 404 page says Bella Goth isn't here either", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Math.random = () => 0;
+    });
+    await page.goto("/this-page-does-not-exist");
+    await expect(page.locator('[data-role="404-message"]')).toHaveText(
+      BELLA_LINE
+    );
+  });
+
+  test("typing voxel rebuilds the raised island from cubes, and back", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const raise = page.locator("[data-island-raise]");
+    test.skip(!(await raise.isVisible()), "WebGL is not available");
+    const stage = page.locator("[data-island-stage]");
+    await page.keyboard.type("voxel");
+    await expect(stage).toHaveAttribute("data-raised");
+    await expect(stage).toHaveAttribute("data-view", "voxel");
+    await expect(raise).toHaveText("Flatten it");
+    await page.keyboard.type("voxel");
+    await expect(stage).not.toHaveAttribute("data-view");
+    await raise.click();
+    await expect(stage).not.toHaveAttribute("data-raised");
   });
 
   test("a printed page ends with the sheet title block", async ({ page }) => {

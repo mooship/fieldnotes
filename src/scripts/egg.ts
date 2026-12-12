@@ -5,6 +5,7 @@ import {
   hkLine,
   isJacarandaSeason,
   isTypingTarget,
+  KONAMI,
   petal,
 } from "../lib/easter-eggs";
 import { nextFieldNote } from "../lib/field-notes";
@@ -54,6 +55,28 @@ const WORDS: Record<string, () => void> = {
     void import("./toast").then(({ say }) => say(line, "HK-47"));
     play("droid");
   },
+  1989() {
+    void import("./globe").then(({ showGlobe }) => showGlobe(still));
+    void import("./toast").then(({ say }) => say("The world in 1989"));
+  },
+  voxel() {
+    const stage = document.querySelector<HTMLElement>("[data-island-stage]");
+    const raise = document.querySelector<HTMLElement>("[data-island-raise]");
+    if (!stage || !raise || raise.hidden) return;
+    const flip = () => {
+      stage.dispatchEvent(new Event("island-voxel"));
+    };
+    if (stage.hasAttribute("data-raised")) {
+      flip();
+      return;
+    }
+    new MutationObserver((_, watch) => {
+      if (!stage.hasAttribute("data-raised")) return;
+      watch.disconnect();
+      flip();
+    }).observe(stage, { attributeFilter: ["data-raised"] });
+    raise.click();
+  },
 };
 for (const [word, amount] of Object.entries(CHEATS)) {
   WORDS[word] = () => {
@@ -64,7 +87,18 @@ for (const [word, amount] of Object.entries(CHEATS)) {
   };
 }
 
-const progress = new Map(Object.keys(WORDS).map((word) => [word, 0]));
+const sequences: [readonly string[], () => void][] = [
+  ...Object.entries(WORDS).map(([word, run]): [string[], () => void] => [
+    [...word],
+    run,
+  ]),
+  [
+    KONAMI,
+    () =>
+      void import("./star-map").then(({ openStarMap }) => openStarMap(still)),
+  ],
+];
+const progress = sequences.map(() => 0);
 let digits = "";
 let digitTimer: number | undefined;
 
@@ -78,15 +112,19 @@ document.addEventListener("keydown", (event) => {
   ) {
     return;
   }
-  for (const [word, done] of progress) {
-    const letters = [...word];
-    const next = advanceSequence(done, event.key, letters);
-    if (next < letters.length) {
-      progress.set(word, next);
-      continue;
-    }
-    progress.set(word, 0);
-    WORDS[word]?.();
+  let finished = false;
+  sequences.forEach(([keys, run], index) => {
+    const next = advanceSequence(progress[index] ?? 0, event.key, keys);
+    progress[index] = next < keys.length ? next : 0;
+    if (next < keys.length) return;
+    finished = true;
+    run();
+  });
+  if (finished) {
+    // A word with digits in it, such as 1989, is not also a taunt number.
+    digits = "";
+    clearTimeout(digitTimer);
+    return;
   }
   if (event.key === "Shift") return;
   digits = stepDigits(digits, event.key);

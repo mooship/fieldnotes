@@ -97,3 +97,14 @@ describe("the code block surface", () => {
     ).toBeGreaterThanOrEqual(7);
   });
 });
+
+describe("the star map sky", () => {
+  it("is the same dark sky in both schemes, with readable planet names", () => {
+    const light = scheme(false);
+    const dark = scheme(true);
+    expect(dark["star-sky"]).toBe(light["star-sky"]);
+    expect(
+      contrastRatio(light["star-label"] as string, light["star-sky"] as string)
+    ).toBeGreaterThanOrEqual(7);
+  });
+});

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   advanceSequence,
+  BELLA_LINE,
   CHEATS,
   chickenWalks,
   countUp,
@@ -11,8 +12,10 @@ import {
   incrementSessionCount,
   isJacarandaSeason,
   isTypingTarget,
+  KONAMI,
   petal,
   pickMessage,
+  rareMissingLine,
 } from "./easter-eggs";
 
 beforeEach(() => {
@@ -81,6 +84,38 @@ describe("advanceSequence", () => {
 
   it("leaves progress alone for a bare Shift", () => {
     expect(advanceSequence(2, "Shift", target)).toBe(2);
+  });
+
+  it("keeps the part of a broken run that can still start the target", () => {
+    const repeat = ["a", "a", "b"];
+    expect(advanceSequence(2, "a", repeat)).toBe(2);
+    expect(advanceSequence(2, "b", repeat)).toBe(3);
+  });
+
+  it("finishes the Konami code after an extra press of up", () => {
+    let progress = 0;
+    for (const key of ["ArrowUp", ...KONAMI.map((k) => k)]) {
+      progress = advanceSequence(progress, key, KONAMI);
+    }
+    expect(progress).toBe(KONAMI.length);
+  });
+
+  it("matches the arrow keys of the Konami code whatever their case", () => {
+    expect(advanceSequence(0, "ArrowUp", KONAMI)).toBe(1);
+    expect(KONAMI).toHaveLength(10);
+  });
+});
+
+describe("rareMissingLine", () => {
+  it("turns up for about one missing page in twenty", () => {
+    expect(rareMissingLine(() => 0)).toBe(BELLA_LINE);
+    expect(rareMissingLine(() => 0.049)).toBe(BELLA_LINE);
+    expect(rareMissingLine(() => 0.05)).toBeUndefined();
+    expect(rareMissingLine(() => 0.99)).toBeUndefined();
+  });
+
+  it("is the Bella Goth line", () => {
+    expect(BELLA_LINE).toBe("Bella Goth isn't here either.");
   });
 });
 
