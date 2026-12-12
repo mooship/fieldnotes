@@ -14,7 +14,11 @@ I got to the sequel, *Star Wars Knights of the Old Republic II: The Sith Lords*,
 
 <h2 id="the-sims">The Sims</h2>
 
-I play *The Sims* for the fun of it, plain and simple, and it's very easy to lose hours to. *The Sims 4* is the one I'm playing at the moment.
+*The Sims* is one of my strongest childhood memories. I was eight in 2006 when we got the demo in a copy of *Huisgenoot*, and I played that demo for about a year. I cried when my hard drive died that year and took my Bella Goth, and all her progress, with it. In 2007 I finally got the full game and every expansion pack.
+
+*The Sims 2* is the one I played most. *The Sims 3* was amazing too, and the open world was lovely, but it felt rougher around the edges than *The Sims 2*.
+
+These days I play *The Sims 4*. It's a lot of fun, and in some ways it's closer to *The Sims 2*. Oasis Springs is home.
 
 <h2 id="strategy">Strategy games</h2>
 
