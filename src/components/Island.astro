@@ -136,6 +136,18 @@ const places = LANDMARKS.map((landmark) => {
             {LANDMARK_ICONS[place.icon].map((d) => (
               <path d={d} />
             ))}
+            {place.id === "house" && (
+              // biome-ignore lint/a11y/noAriaHiddenOnFocusable: an SVG group never takes focus; this keeps the drawing out of the accessibility tree even if the map's own aria-hidden goes
+              <g class="plumbob no-print" aria-hidden="true" data-plumbob>
+                <g class="plumbob-bob">
+                  <g class="plumbob-spin">
+                    <path d="M0-26L-4.5-18L0-12Z" />
+                    <path d="M0-26L4.5-18L0-12Z" />
+                    <path class="plumbob-shade" d="M0-26L4.5-18L0-12Z" />
+                  </g>
+                </g>
+              </g>
+            )}
           </g>
         ))}
         {places.map((place) => (
@@ -390,6 +402,65 @@ const places = LANDMARKS.map((landmark) => {
     stroke-width: 1.1;
     stroke-linejoin: round;
     stroke-linecap: round;
+  }
+
+  /*
+  A plumbob over the house, like the one over a Sim's head. The spin is faked
+  by flipping it across its own width; it glows while the house's plate or
+  list link is pointed at or focused.
+  */
+  .landmark .plumbob path {
+    fill: var(--plumbob);
+    stroke: var(--ink);
+    stroke-width: 0.8;
+  }
+
+  .landmark .plumbob .plumbob-shade {
+    fill: var(--ink);
+    stroke: none;
+    opacity: 0.22;
+  }
+
+  .plumbob {
+    transition: filter 0.2s ease;
+  }
+
+  .plumbob-bob,
+  .plumbob-spin {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .island:has([data-place="house"] a:hover) .plumbob,
+  .island:has([data-place="house"] a:focus-visible) .plumbob {
+    filter: drop-shadow(0 0 2px var(--plumbob)) drop-shadow(0 0 5px var(--plumbob));
+  }
+
+  .island:has([data-place="house"] a:hover) .landmark .plumbob path,
+  .island:has([data-place="house"] a:focus-visible) .landmark .plumbob path {
+    stroke-width: 1.3;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .plumbob-spin {
+      animation: plumbob-spin 5s ease-in-out infinite;
+    }
+
+    .plumbob-bob {
+      animation: plumbob-bob 2.5s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes plumbob-spin {
+    50% {
+      transform: scaleX(-1);
+    }
+  }
+
+  @keyframes plumbob-bob {
+    to {
+      transform: translateY(-1.5px);
+    }
   }
 
   .landmark-shadow {

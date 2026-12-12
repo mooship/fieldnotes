@@ -3,6 +3,7 @@
 /* Night, on paper #17141f: ink #ece8f4, ink-soft #cfc9dc, muted #b3acc4, link #cdbcf5. Ratios are asserted in src/lib/contrast.test.ts. */
 /* Code blocks keep one light surface in both schemes (--code-bg #e9e3d7), so the syntax colours in src/lib/code-theme.ts are measured against it once: text #26231f 12.24, comment #5f584b 5.51, keyword #a3201a 5.91, string #1e6b2e 5.14, constant #1d4f91 6.37, function #6a3aa8 5.90, parameter #8a4b00 5.32. */
 /* The island map: sea, seven land tints from the coast to the summit, brown contours and jacaranda pictograms. Labels sit on paper plates, so the tints carry no text. */
+/* The three suns on the shelf (a core and its glow) and the plumbob over the island's house are decorative, but the core and the plumbob hold 3:1 against paper so they never fade out. */
 /* Spacing runs on a 4px unit. Controls are at least 44px tall. */
 :root {
   color-scheme: light dark;
@@ -32,6 +33,9 @@
   --land-6: #c0a67b;
   --land-7: #b3966f;
   --contour-ink: #7d5f43;
+  --star-core: #b4500c;
+  --star-rim: #d98a2b;
+  --plumbob: #2b8a2b;
   --code-bg: #e9e3d7;
   --code-ink: #26231f;
   --sun-core: #ffe9a8;
@@ -83,5 +87,8 @@
     --land-6: #514535;
     --land-7: #5c4c3a;
     --contour-ink: #a08a6c;
+    --star-core: #ffd27a;
+    --star-rim: #e8873a;
+    --plumbob: #62d655;
   }
 }

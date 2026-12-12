@@ -80,7 +80,8 @@ function ringLine(
 function building(
   icon: LandmarkIcon,
   paper: MeshStandardMaterial,
-  pin: MeshStandardMaterial
+  pin: MeshStandardMaterial,
+  gem: MeshStandardMaterial
 ): Group {
   const group = new Group();
   const add = (
@@ -143,18 +144,25 @@ function building(
       add(new CylinderGeometry(s * 0.8, s * 0.8, s * 6, 8), s * 2.4, s * 3);
       add(new BoxGeometry(s * 4, s * 0.8, s * 1.6), -s * 1.6, s * 5.4);
       break;
-    case "house":
+    case "house": {
       add(new BoxGeometry(s * 4.4, s * 3, s * 3.6), 0, s * 1.5);
       add(new ConeGeometry(s * 3.4, s * 2, 4).rotateY(Math.PI / 4), 0, s * 4);
-      add(new ConeGeometry(s * 0.9, s * 1.6, 4), 0, s * 7.2, 0, pin);
-      add(
-        new ConeGeometry(s * 0.9, s * 1.6, 4).rotateX(Math.PI),
-        0,
-        s * 5.6,
-        0,
-        pin
+      const plumbob = new Group();
+      plumbob.name = "plumbob";
+      plumbob.position.y = s * 6.4;
+      plumbob.add(
+        add(new ConeGeometry(s * 0.9, s * 1.6, 4), 0, s * 0.8, 0, gem),
+        add(
+          new ConeGeometry(s * 0.9, s * 1.6, 4).rotateX(Math.PI),
+          0,
+          -s * 0.8,
+          0,
+          gem
+        )
       );
+      group.add(plumbob);
       break;
+    }
     case "keep":
       add(new BoxGeometry(s * 4, s * 6, s * 4), 0, s * 3);
       for (const [x, z] of [
@@ -299,11 +307,17 @@ export function raiseIsland(
   const pin = track(
     new MeshStandardMaterial({ color: token(stage, "--pin"), roughness: 0.6 })
   );
+  const gem = track(
+    new MeshStandardMaterial({
+      color: token(stage, "--plumbob"),
+      roughness: 0.4,
+    })
+  );
   const anchors = new Map<string, Vector3>();
   const buildings = new Map<string, Object3D>();
   for (const landmark of LANDMARKS) {
     const top = terraceAt(heightAt(landmark.x, landmark.y)) * LAYER;
-    const house = building(landmark.icon, paper, pin);
+    const house = building(landmark.icon, paper, pin, gem);
     house.position.set(landmark.x, top, landmark.y);
     if (!visited.has(landmark.id)) house.scale.setScalar(0.85);
     buildings.set(landmark.id, house);
@@ -336,6 +350,7 @@ export function raiseIsland(
     li.style.getPropertyValue("--top"),
   ]);
   const projected = new Vector3();
+  const plumbob = buildings.get("house")?.getObjectByName("plumbob");
 
   function resize(): void {
     const { width, height } = stage.getBoundingClientRect();
@@ -367,6 +382,7 @@ export function raiseIsland(
       const anchor = anchors.get(id) as Vector3;
       house.position.y = anchor.y * eased;
     }
+    if (plumbob && !reduceMotion) plumbob.rotation.y = now * 0.0012;
     controls.update();
     renderer.render(scene, camera);
 

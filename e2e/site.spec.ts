@@ -313,6 +313,14 @@ test.describe("without JavaScript", () => {
     ).toBeVisible();
     await expect(page.locator("[data-sound]")).toBeHidden();
   });
+
+  test("the observatory shows its sketch of three orbits and no button", async ({
+    page,
+  }) => {
+    await page.goto("/shelf");
+    await expect(page.locator(".three-body-sketch")).toBeVisible();
+    await expect(page.locator("[data-three-body-toggle]")).toBeHidden();
+  });
 });
 
 test.describe("easter eggs", () => {
@@ -442,6 +450,81 @@ test.describe("easter eggs", () => {
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
     const box = await toggle.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  });
+
+  test("the observatory loads its three suns on a press and removes them on the next", async ({
+    page,
+  }) => {
+    await page.goto("/shelf");
+    const webgl = await page.evaluate(
+      () => document.createElement("canvas").getContext("webgl2") !== null
+    );
+    test.skip(
+      !webgl,
+      "this browser has no WebGL 2, so the button stays hidden"
+    );
+    const stage = page.locator("[data-three-body-stage]");
+    const before = await stage.boundingBox();
+    await expect(stage.locator("canvas")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Watch three suns" }).click();
+    const stop = page.getByRole("button", { name: "Stop the suns" });
+    await expect(stop).toBeVisible();
+    await expect(stop).toBeFocused();
+    await expect(stage.locator("canvas")).toHaveCount(1);
+    await expect(stage.locator("canvas")).toHaveAttribute(
+      "aria-hidden",
+      "true"
+    );
+    await expect(page.locator(".three-body-sketch")).toBeHidden();
+    const after = await stage.boundingBox();
+    expect(after?.width).toBe(before?.width);
+    expect(after?.height).toBe(before?.height);
+    expect(await scan(page)).toEqual([]);
+
+    await stop.click();
+    await expect(stage.locator("canvas")).toHaveCount(0);
+    await expect(page.locator(".three-body-sketch")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Watch three suns" })
+    ).toBeFocused();
+  });
+
+  test("a plumbob hovers over the island's house and glows when the house is pointed at", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const house = page.locator('[data-landmark="house"]');
+    const plumbob = house.locator("[data-plumbob]");
+    await expect(plumbob).toHaveCount(1);
+    await expect(plumbob).toHaveAttribute("aria-hidden", "true");
+    await expect(plumbob).toHaveClass(/no-print/);
+
+    const walls = await house.locator(":scope > path").first().boundingBox();
+    const gem = await plumbob.boundingBox();
+    expect(walls).not.toBeNull();
+    expect(gem).not.toBeNull();
+    if (walls && gem) {
+      expect(gem.y + gem.height).toBeLessThan(walls.y);
+      expect(
+        Math.abs(gem.x + gem.width / 2 - (walls.x + walls.width / 2))
+      ).toBeLessThan(3);
+    }
+
+    await expect(plumbob).toHaveCSS("filter", "none");
+    await page.locator('.island-list [data-place="house"] a').hover();
+    await expect(plumbob).toHaveCSS("filter", /drop-shadow/);
+  });
+
+  test("the plumbob holds still with reduced motion", async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(page.locator(".plumbob-spin")).toHaveCSS(
+      "animation-name",
+      "none"
+    );
+    await context.close();
   });
 
   test("a printed page ends with the sheet title block", async ({ page }) => {
