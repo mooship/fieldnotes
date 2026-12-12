@@ -10,11 +10,15 @@ Beside it on the shelf sit *The Expanse*, with people spread across the solar sy
 
 *Star Wars: Knights of the Old Republic* is my favourite game of all time. I played it as a kid through the early and mid 2000s, before I'd even seen all six films, so it's the Star Wars I grew up with. Taris will always feel like my childhood, and Bastila Shan was my first crush.
 
-I got to the sequel, *Star Wars Knights of the Old Republic II: The Sith Lords*, in my late teens, around the time it was "remastered", and I'm playing it again now. A remake of KOTOR is on the way, and I can hardly wait.
+I got to the sequel, *Star Wars Knights of the Old Republic II: The Sith Lords*, years later, around the time it was "remastered", and I'm playing it again now. A remake of KOTOR is on the way, and I can hardly wait.
 
 <h2 id="the-sims">The Sims</h2>
 
-I play *The Sims* for the fun of it, plain and simple, and it's very easy to lose hours to. *The Sims 4* is the one I'm playing at the moment.
+*The Sims* is one of my strongest childhood memories. In 2006 we got the demo in a copy of *Huisgenoot*, and I played that demo for about a year. I cried when my hard drive died that year and took my Bella Goth, and all her progress, with it. In 2007 I finally got the full game and every expansion pack.
+
+*The Sims 2* is the one I played most. *The Sims 3* was amazing too, and the open world was lovely, but it felt rougher around the edges than *The Sims 2*.
+
+These days I play *The Sims 4*. It's a lot of fun, and in some ways it's closer to *The Sims 2*. Oasis Springs is home.
 
 <h2 id="strategy">Strategy games</h2>
 
@@ -30,9 +34,9 @@ I play *The Sims* for the fun of it, plain and simple, and it's very easy to los
 
 <h2 id="where-it-started">Where it started</h2>
 
-I started playing PC games when I was four. My first PC ran Windows 95, and my first console was the original PlayStation, with the first controller: a D-pad and no joysticks at all.
+I've played PC games for as long as I can remember. My first PC ran Windows 95, and my first console was the original PlayStation, with the first controller: a D-pad and no joysticks at all.
 
-We didn't have reliable internet until we got ADSL when I was 14, so most of my childhood gaming was offline or over LAN. I loved NovaLogic's games: I played every *Delta Force* game, and *Comanche 4*, the helicopter one, is a strong memory. So is *Operation Flashpoint: Cold War Crisis*, which was remarkably immersive for its day.
+We didn't have reliable internet until we finally got ADSL, so most of my childhood gaming was offline or over LAN. I loved NovaLogic's games: I played every *Delta Force* game, and *Comanche 4*, the helicopter one, is a strong memory. So is *Operation Flashpoint: Cold War Crisis*, which was remarkably immersive for its day.
 
 The original *Warcraft III*, before the remaster, had great campaigns. I played it over LAN plenty, but mostly I took on the AI in single-player skirmishes.
 

@@ -352,7 +352,7 @@ export const LANDMARKS: readonly Landmark[] = [
     id: "house",
     name: "The house",
     label: "The Sims",
-    blurb: "The Sims, played purely for the fun of it.",
+    blurb: "The Sims, from a Huisgenoot demo in 2006 to Oasis Springs today.",
     short: "The Sims",
     href: "/shelf#the-sims",
     icon: "house",
