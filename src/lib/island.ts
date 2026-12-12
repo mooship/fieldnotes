@@ -214,12 +214,14 @@ export function traceContours(level: number, columns = 80): Point[][] {
 }
 
 /**
-A smooth closed SVG path through the ring, in map pixels rounded to 0.1. Each
-point becomes the control of a quadratic curve between the midpoints on either
-side of it, which rounds off the grid's corners the way a hand would.
+A smooth closed SVG path through the ring, in whole map pixels: the map is
+never drawn much wider than its 800 pixels, so finer coordinates only make the
+page heavier. Each point becomes the control of a quadratic curve between the
+midpoints on either side of it, which rounds off the grid's corners the way a
+hand would.
 */
 export function ringPath(ring: readonly Point[]): string {
-  const round = (n: number) => Math.round(n * 10) / 10;
+  const { round } = Math;
   const pixels = ring.map(toMap);
   const mid = (a: Point, b: Point) =>
     `${round((a[0] + b[0]) / 2)} ${round((a[1] + b[1]) / 2)}`;
@@ -335,13 +337,13 @@ export const LANDMARKS: readonly Landmark[] = [
     href: "/projects",
     icon: "workshop",
     x: -0.02,
-    y: -0.04,
+    y: -0.025,
     side: "above",
   },
   {
     id: "observatory",
     name: "The observatory",
-    label: "Science fiction",
+    label: "Sci-fi",
     blurb:
       "Three-Body, which I think about every day, plus The Expanse and Altered Carbon.",
     short: "Sci-fi",
@@ -359,8 +361,8 @@ export const LANDMARKS: readonly Landmark[] = [
     short: "Now",
     href: "/now",
     icon: "camp",
-    x: 0.28,
-    y: -0.2,
+    x: 0.3,
+    y: -0.185,
     side: "above",
   },
   {
@@ -398,7 +400,7 @@ export const LANDMARKS: readonly Landmark[] = [
     href: "/shelf#strategy",
     icon: "keep",
     x: 0.74,
-    y: 0.12,
+    y: 0.125,
     side: "left",
   },
   {
@@ -410,7 +412,7 @@ export const LANDMARKS: readonly Landmark[] = [
     href: "/shelf#gardening",
     icon: "greenhouse",
     x: -0.24,
-    y: 0.14,
+    y: 0.15,
     side: "right",
   },
 ];
@@ -422,7 +424,10 @@ once the map is at least FULL_PLATE_WIDTH pixels wide, the short one below that.
 export type PlateLayout = "compact" | "full";
 
 export const FULL_PLATE_WIDTH = 720;
-/** The narrowest map each layout is drawn at, in CSS pixels. */
+/**
+The narrowest map each layout is drawn at, in CSS pixels. Below the compact
+width, Island.astro hides the plates and the list under the map does the linking.
+*/
 const NARROWEST: Record<PlateLayout, number> = {
   compact: 310,
   full: FULL_PLATE_WIDTH,
@@ -431,6 +436,21 @@ const NARROWEST: Record<PlateLayout, number> = {
 export const MARK_RADIUS = 0.045;
 /** Gap between a pictogram's edge and its plate, in CSS pixels. */
 export const PLATE_GAP = 4;
+
+/** The shortest a plate may be on a phone, so it is a big enough target (WCAG 2.5.8). */
+export const MIN_PLATE_HEIGHT = 24;
+
+/**
+What a plate's link is called on a wide map: the place and what it opens, such
+as "The harbour, Work". On a phone the plate shows only its short word, and
+that word is its name, so speech input matches what is on screen (WCAG 2.5.3).
+*/
+export function plateName({
+  name,
+  label,
+}: Pick<Landmark, "name" | "label">): string {
+  return `${name}, ${label}`;
+}
 
 /** A rough size for a name plate in CSS pixels, from its text. */
 export function plateSize(
@@ -442,7 +462,7 @@ export function plateSize(
         width: Math.max(name.length * 7.6, label.length * 7.4) + 20,
         height: 38,
       }
-    : { width: short.length * 7.4 + 12, height: 22 };
+    : { width: short.length * 7.4 + 12, height: MIN_PLATE_HEIGHT };
 }
 
 export interface Box {
@@ -526,8 +546,8 @@ export function boxesOverlap(a: Box, b: Box): boolean {
 }
 
 /**
-The landmark a page belongs to, for the fog of war: a visit to any page under
-a landmark's address clears its fog. `/shelf` pages match on the hash, which
+The landmark a page belongs to, for the explored count: a visit to any page
+under a landmark's address marks it visited. `/shelf` pages match on the hash, which
 the server never sees, so the caller passes `location.hash` too.
 */
 export function landmarkForPath(
@@ -571,15 +591,4 @@ export function pageLandmarks(pathname: string): Landmark[] {
     const base = href.split("#")[0];
     return path === base || path.startsWith(`${base}/`);
   });
-}
-
-const COLUMNS = "ABCDEFGH";
-const ROWS = 6;
-
-/** The map square a landmark sits in, as the letters and numbers round the map edge name it. */
-export function gridRef({ x, y }: Pick<Landmark, "x" | "y">): string {
-  const [mx, my] = toMap([x, y]);
-  const column = Math.min(Math.floor(mx / 100), COLUMNS.length - 1);
-  const row = Math.min(Math.floor(my / (MAP_HEIGHT / ROWS)), ROWS - 1);
-  return `${COLUMNS[column]}${row + 1}`;
 }

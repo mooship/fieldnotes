@@ -41,7 +41,7 @@
   padding-top: var(--s12);
 }
 
-/* The top of a standalone page, from PageHead.astro: kicker, title and a small locator map */
+/* The top of a standalone page, from PageHead.astro: title and a small locator map */
 .page-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -57,29 +57,9 @@
   margin: 0;
 }
 
-.page-kicker {
-  grid-column: 1;
-  display: flex;
-  align-items: center;
-  gap: var(--s2);
-  margin: 0 0 var(--s2) 0;
-  color: var(--muted);
-}
-
-.page-kicker-icon {
-  width: 18px;
-  height: 22px;
-  flex: none;
-  fill: var(--paper);
-  stroke: var(--ink-soft);
-  stroke-width: 1.4;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
 .locator {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   align-self: center;
   display: block;
   width: clamp(88px, 24vw, 176px);

@@ -13,9 +13,13 @@ import {
   isJacarandaSeason,
   isTypingTarget,
   KONAMI,
+  PETAL_PASS_SECONDS,
+  POKE_WINDOW_MS,
+  POKES_TO_GRUMBLE,
   petal,
   pickMessage,
   rareMissingLine,
+  recordPoke,
 } from "./easter-eggs";
 
 beforeEach(() => {
@@ -157,16 +161,22 @@ describe("petal", () => {
     expect(petal(3, 4).left).toBe(87.5);
   });
 
-  it("keeps drift, delay, duration and size in range", () => {
+  it("keeps drift and size in range", () => {
     for (let i = 0; i < 40; i++) {
       const p = petal(i, 40);
       expect(Math.abs(p.drift)).toBeLessThanOrEqual(5);
-      expect(p.delay).toBeGreaterThanOrEqual(0);
-      expect(p.delay).toBeLessThan(9);
-      expect(p.duration).toBeGreaterThanOrEqual(11);
-      expect(p.duration).toBeLessThanOrEqual(17);
       expect(p.size).toBeGreaterThanOrEqual(9);
       expect(p.size).toBeLessThanOrEqual(14);
+    }
+  });
+
+  it("lands every petal within one short pass (WCAG 2.2.2)", () => {
+    expect(PETAL_PASS_SECONDS).toBeLessThanOrEqual(5);
+    for (let i = 0; i < 40; i++) {
+      const p = petal(i, 40);
+      expect(p.delay).toBeGreaterThanOrEqual(0);
+      expect(p.duration).toBeGreaterThan(2);
+      expect(p.delay + p.duration).toBeLessThanOrEqual(PETAL_PASS_SECONDS);
     }
   });
 
@@ -227,16 +237,41 @@ describe("countUp", () => {
 });
 
 describe("grumpyLine", () => {
-  it("says nothing for the first two visits", () => {
-    expect(grumpyLine("The keep", 1)).toBeUndefined();
-    expect(grumpyLine("The keep", 2)).toBeUndefined();
+  it("says nothing until a landmark has been poked five times", () => {
+    expect(POKES_TO_GRUMBLE).toBe(5);
+    for (let pokes = 0; pokes < POKES_TO_GRUMBLE; pokes++) {
+      expect(grumpyLine("The keep", pokes)).toBeUndefined();
+    }
   });
 
   it("gets testier, then settles on the last line", () => {
-    const lines = [3, 4, 5, 6].map((n) => grumpyLine("The keep", n));
+    const lines = [5, 6, 7, 8].map((n) => grumpyLine("The keep", n));
     expect(new Set(lines).size).toBe(4);
     expect(grumpyLine("The keep", 20)).toBe(lines[3]);
     for (const line of lines) expect(line).toMatch(/^The keep /);
+  });
+});
+
+describe("recordPoke", () => {
+  it("adds this poke to the ones still inside the window", () => {
+    expect(recordPoke([], 1000)).toEqual([1000]);
+    expect(recordPoke([1000, 2000], 3000)).toEqual([1000, 2000, 3000]);
+  });
+
+  it("forgets pokes older than the window, so slow clicking never counts", () => {
+    const start = 10_000;
+    expect(recordPoke([start], start + POKE_WINDOW_MS + 1)).toEqual([
+      start + POKE_WINDOW_MS + 1,
+    ]);
+    let pokes: number[] = [];
+    for (let i = 0; i < 10; i++) pokes = recordPoke(pokes, i * POKE_WINDOW_MS);
+    expect(pokes).toHaveLength(1);
+  });
+
+  it("reaches five when someone clicks fast", () => {
+    let pokes: number[] = [];
+    for (let i = 0; i < 5; i++) pokes = recordPoke(pokes, i * 300);
+    expect(pokes).toHaveLength(POKES_TO_GRUMBLE);
   });
 });
 

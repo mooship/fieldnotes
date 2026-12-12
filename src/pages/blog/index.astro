@@ -1,6 +1,5 @@
 ---
 import BackLink from "../../components/BackLink.astro";
-import Search from "astro-pagefind/components/Search.astro";
 import PostListItem from "../../components/PostListItem.astro";
 import Layout from "../../layouts/Layout.astro";
 import PageHead from "../../components/PageHead.astro";
@@ -26,11 +25,20 @@ const hasFeatured = featured.length > 0;
 >
   <div class="page">
     <PageHead title="Writing" />
-    <div class="search-wrapper">
-      <Search
-        className="pagefind-ui"
-        searchboxOptions={{ "hide-shortcut": "true" }}
-      />
+    <div class="search-wrapper no-print" data-search>
+      <div class="search-stand" data-search-stand hidden>
+        <svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <circle cx="6.5" cy="6.5" r="5" />
+          <path d="M10.5 10.5L15 15" />
+        </svg>
+        <input
+          type="search"
+          class="search-start"
+          aria-label="Search posts"
+          placeholder="Search posts"
+          autocomplete="off"
+        />
+      </div>
     </div>
     <a href="/blog/tags" class="tags-link">
       Browse by tag
@@ -63,15 +71,61 @@ const hasFeatured = featured.length > 0;
 </Layout>
 
 <script>
-  import "../../scripts/search-a11y";
+  import "../../scripts/search";
 </script>
 
 <style>
 
 
+  /*
+  Search needs scripts, so the box stays hidden without them; the wrapper
+  keeps its height either way so nothing moves when it appears. The box is a
+  stand-in drawn like Pagefind's own, which src/scripts/search.ts swaps in on
+  first focus.
+  */
   .search-wrapper {
     min-height: 36px;
     margin-bottom: var(--s6);
+  }
+
+  .search-start {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 36px;
+    padding: 0 12px 0 32px;
+    font: 16px var(--font-serif);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--ink-soft);
+    border-radius: var(--radius);
+    appearance: none;
+  }
+
+  .search-stand {
+    position: relative;
+  }
+
+  .search-stand[hidden] {
+    display: none;
+  }
+
+  .search-icon {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    width: 14px;
+    height: 14px;
+    transform: translateY(-50%);
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+
+  .search-start::placeholder {
+    color: var(--ink);
   }
 
   .tags-link {
@@ -111,6 +165,10 @@ const hasFeatured = featured.length > 0;
 
     .search-wrapper :global(.pagefind-ui) {
       --pf-input-height: 44px;
+    }
+
+    .search-start {
+      height: 44px;
     }
   }
 </style>

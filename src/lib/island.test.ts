@@ -5,7 +5,6 @@ import {
   contourPaths,
   DEPTHS,
   exploredLabel,
-  gridRef,
   heightAt,
   ISLAND_DEPTH,
   LANDMARK_ICONS,
@@ -16,12 +15,15 @@ import {
   landShare,
   MAP_HEIGHT,
   MAP_WIDTH,
+  MIN_PLATE_HEIGHT,
   MINOR_LEVELS,
   markBox,
   type PlateLayout,
   pageLandmarks,
   parseVisited,
   plateBox,
+  plateName,
+  plateSize,
   recordVisit,
   ringPath,
   saddlePairs,
@@ -120,7 +122,14 @@ describe("contours", () => {
     for (const { d } of paths) expect(d).toMatch(/^M.*Z$/);
   });
 
-  it("writes a ring as map pixels to one decimal place", () => {
+  it("writes a ring in whole map pixels", () => {
+    expect(
+      ringPath([
+        [-0.50013, -0.30021],
+        [0.10049, 0.2],
+        [0.30001, 0.10024],
+      ])
+    ).not.toMatch(/\./);
     expect(
       ringPath([
         [-1, -ISLAND_DEPTH],
@@ -198,6 +207,17 @@ describe("landmarks on the map", () => {
     }
   });
 
+  it("name a wide map's plate by its place and page", () => {
+    expect(plateName(LANDMARKS[0] as Landmark)).toBe("The harbour, Work");
+  });
+
+  it("keep a phone's plate tall enough to tap", () => {
+    for (const landmark of LANDMARKS) {
+      expect(plateSize(landmark, "compact").height).toBe(MIN_PLATE_HEIGHT);
+      expect(plateSize(landmark, "full").height).toBeGreaterThanOrEqual(24);
+    }
+  });
+
   it("place a plate on whichever side it is given", () => {
     const base = LANDMARKS[0] as Landmark;
     const at = (side: Landmark["side"]) =>
@@ -210,7 +230,7 @@ describe("landmarks on the map", () => {
   });
 });
 
-describe("fog of war", () => {
+describe("visits", () => {
   it("reads only known landmarks from storage", () => {
     expect(parseVisited(null).size).toBe(0);
     expect(parseVisited("")).toEqual(new Set());
@@ -256,19 +276,6 @@ describe("pageLandmarks", () => {
   it("finds nothing for a page off the map", () => {
     expect(pageLandmarks("/uses")).toEqual([]);
     expect(pageLandmarks("/")).toEqual([]);
-  });
-});
-
-describe("gridRef", () => {
-  it("names a landmark's square on the map grid", () => {
-    for (const landmark of LANDMARKS) {
-      expect(gridRef(landmark)).toMatch(/^[A-H][1-6]$/);
-    }
-  });
-
-  it("matches the column letters and row numbers drawn on the map", () => {
-    expect(gridRef({ x: -0.99, y: -0.69 })).toBe("A1");
-    expect(gridRef({ x: 0.99, y: 0.69 })).toBe("H6");
   });
 });
 

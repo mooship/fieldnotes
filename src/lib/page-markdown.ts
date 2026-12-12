@@ -24,14 +24,17 @@ const URL_PROPERTIES = ["href", "src"];
 
 /**
 Chrome that means nothing in text: scripts, buttons, decorative drawings
-(`aria-hidden`) and anything hidden from print, such as the share controls,
-reading progress bar and contents list.
+(`aria-hidden`), anything hidden from print, such as the share controls,
+reading progress bar and contents list, and anything marked
+`data-markdown="skip"` because it repeats something else on the page, such as
+the island's map labels.
 */
 function isChrome(node: HastNode): boolean {
   if (node.tagName && DROPPED_TAGS.has(node.tagName)) return true;
-  const { ariaHidden, className } = node.properties ?? {};
+  const { ariaHidden, className, dataMarkdown } = node.properties ?? {};
   return (
     ariaHidden === "true" ||
+    dataMarkdown === "skip" ||
     (Array.isArray(className) && className.includes("no-print"))
   );
 }

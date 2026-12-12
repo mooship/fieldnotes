@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { BELLA_LINE, KONAMI } from "../src/lib/easter-eggs";
 import { FIELD_NOTES } from "../src/lib/field-notes";
-import { LANDMARKS } from "../src/lib/island";
+import { LANDMARKS, plateName } from "../src/lib/island";
 
 const PAGES = [
   "/",
@@ -406,6 +406,22 @@ test.describe("easter eggs", () => {
     expect((await visit("2026-10-20T10:00:00", "reduce")).count).toBe(0);
   });
 
+  test("the petals make one short pass a session, then are gone", async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date("2026-10-20T10:00:00") });
+    await page.goto("/");
+    await expect(page.locator(".petals span")).toHaveCount(14);
+    await expect(page.locator(".petals span").first()).toHaveCSS(
+      "animation-iteration-count",
+      "1"
+    );
+    await page.clock.runFor(5000);
+    await expect(page.locator(".petals")).toHaveCount(0);
+    await page.goto("/now");
+    await expect(page.locator(".petals")).toHaveCount(0);
+  });
+
   test("typing sophon sends three suns across, but not with reduced motion", async ({
     browser,
   }) => {
@@ -450,13 +466,41 @@ test.describe("easter eggs", () => {
     expect(await scan(page)).toEqual([]);
   });
 
-  test("a landmark grumbles when it is visited again and again", async ({
+  test("visiting the same page again and again is not a poke", async ({
     page,
   }) => {
-    for (let i = 0; i < 3; i++) await page.goto("/work");
+    for (let i = 0; i < 6; i++) await page.goto("/work");
+    await page.goto("/");
+    await expect(page.locator(".egg-toast")).toHaveCount(0);
+  });
+
+  test("a landmark grumbles when its pictogram is poked five times quickly", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const harbour = page.locator('[data-landmark="harbour"] .landmark-body');
+    for (let i = 0; i < 4; i++) await harbour.click();
+    await expect(page.locator(".egg-toast")).toHaveCount(0);
+    await harbour.click();
     await expect(page.locator(".egg-toast")).toContainText(
       "The harbour again?"
     );
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("Space on a landmark's link pokes it, and Enter still follows it", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const link = page.getByRole("link", { name: "The keep, Strategy games" });
+    await link.first().focus();
+    for (let i = 0; i < 5; i++) await page.keyboard.press("Space");
+    await expect(page.locator("[data-copy-status]")).toContainText(
+      "The keep again?"
+    );
+    await expect(page).toHaveURL(/\/$/);
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/shelf#strategy$/);
   });
 
   test("the footer creature evolves as more pages are read", async ({
@@ -541,7 +585,10 @@ test.describe("easter eggs", () => {
     await expect(plumbob).toHaveAttribute("aria-hidden", "true");
     await expect(plumbob).toHaveClass(/no-print/);
 
-    const walls = await house.locator(":scope > path").first().boundingBox();
+    const walls = await house
+      .locator(".landmark-body path")
+      .first()
+      .boundingBox();
     const gem = await plumbob.boundingBox();
     expect(walls).not.toBeNull();
     expect(gem).not.toBeNull();
@@ -555,6 +602,20 @@ test.describe("easter eggs", () => {
     await expect(plumbob).toHaveCSS("filter", "none");
     await page.locator('.island-list [data-place="house"] a').hover();
     await expect(plumbob).toHaveCSS("filter", /drop-shadow/);
+  });
+
+  test("the plumbob turns a couple of times and then rests", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator(".plumbob-spin")).toHaveCSS(
+      "animation-iteration-count",
+      "2"
+    );
+    await expect(page.locator(".plumbob-bob")).toHaveCSS(
+      "animation-iteration-count",
+      "4"
+    );
   });
 
   test("the plumbob holds still with reduced motion", async ({ browser }) => {
@@ -649,7 +710,10 @@ test.describe("easter eggs", () => {
   }) => {
     await page.goto("/");
     const raise = page.locator("[data-island-raise]");
-    test.skip(!(await raise.isVisible()), "WebGL is not available");
+    const webgl = await page.evaluate(
+      () => document.createElement("canvas").getContext("webgl2") !== null
+    );
+    test.skip(!webgl, "WebGL is not available");
     const stage = page.locator("[data-island-stage]");
     await page.keyboard.type("voxel");
     await expect(stage).toHaveAttribute("data-raised");
@@ -672,6 +736,124 @@ test.describe("easter eggs", () => {
   });
 });
 
+test.describe("the island", () => {
+  test("every plate is a named link a keyboard can reach, tall enough to tap", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("/");
+    const plates = page
+      .getByRole("list", { name: "Places on the map" })
+      .getByRole("link");
+    await expect(plates).toHaveCount(LANDMARKS.length);
+    for (const [index, landmark] of LANDMARKS.entries()) {
+      const plate = plates.nth(index);
+      await expect(plate).toHaveAccessibleName(landmark.short);
+      await expect(plate).not.toHaveAttribute("tabindex", "-1");
+      const box = await plate.boundingBox();
+      expect(box?.height ?? 0, landmark.id).toBeGreaterThanOrEqual(24);
+    }
+    await plates.first().focus();
+    await expect(plates.first()).toBeFocused();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    for (const [index, landmark] of LANDMARKS.entries()) {
+      await expect(plates.nth(index)).toHaveAccessibleName(plateName(landmark));
+    }
+  });
+
+  test("on the narrowest phone the list links every place instead of the plates", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto("/");
+    await expect(
+      page.getByRole("list", { name: "Places on the map" })
+    ).toBeHidden();
+    await expect(
+      page
+        .getByRole("list", { name: "Every place, with what is there" })
+        .getByRole("link")
+    ).toHaveCount(LANDMARKS.length);
+  });
+
+  test("the list names each place and its page with a pause between", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const list = page.getByRole("list", {
+      name: "Every place, with what is there",
+    });
+    await expect(list.getByRole("link")).toHaveCount(LANDMARKS.length);
+    await expect(list.getByRole("link").first()).toHaveAccessibleName(
+      "The harbour, Work"
+    );
+  });
+
+  test("visited places get a tick and nothing is greyed out", async ({
+    page,
+  }) => {
+    await page.goto("/work");
+    await page.goto("/");
+    await expect(page.locator("[data-explored]")).toHaveText(
+      `Explored 1 of ${LANDMARKS.length}`
+    );
+    const harbour = page.locator('.island-list [data-place="harbour"]');
+    await expect(harbour).toHaveClass(/visited/);
+    await expect(harbour.locator(".tick")).toBeVisible();
+    await expect(
+      page.locator('.island-list [data-place="library"] .tick')
+    ).toBeHidden();
+    await expect(page.locator("[data-fog]")).toHaveCount(0);
+    for (const plate of await page.locator(".plate").all()) {
+      await expect(plate).toHaveCSS("opacity", "1");
+      await expect(plate).toHaveCSS("border-top-style", "solid");
+    }
+  });
+
+  test("raising the island keeps focus on its button", async ({ page }) => {
+    await page.goto("/");
+    const webgl = await page.evaluate(
+      () => document.createElement("canvas").getContext("webgl2") !== null
+    );
+    test.skip(!webgl, "WebGL is not available");
+    await page.getByRole("button", { name: "Raise the island" }).click();
+    const flatten = page.getByRole("button", { name: "Flatten it" });
+    await expect(flatten).toBeFocused();
+    await expect(page.locator("[data-island-stage]")).toHaveAttribute(
+      "data-raised"
+    );
+    await flatten.click();
+    await expect(
+      page.getByRole("button", { name: "Raise the island" })
+    ).toBeFocused();
+  });
+
+  test("without a WebGL context the button explains and hands focus on", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+        value(this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+          return type === "webgl2"
+            ? null
+            : Reflect.apply(original, this, [type, ...rest]);
+        },
+      });
+    });
+    await page.goto("/");
+    const raise = page.getByRole("button", { name: "Raise the island" });
+    await raise.focus();
+    await page.keyboard.press("Enter");
+    await expect(raise).toBeHidden();
+    await expect(page.locator("#h-island")).toBeFocused();
+    await expect(page.locator("[data-copy-status]")).toContainText(
+      "can't draw the island in 3D"
+    );
+  });
+});
+
 test.describe("field note", () => {
   const fixRandom = (page: Page, value: number) =>
     page.addInitScript((r) => {
@@ -690,9 +872,20 @@ test.describe("field note", () => {
     await expect(page.locator("footer [data-field-note]")).toHaveCount(0);
   });
 
-  test("other pages have no note", async ({ page }) => {
+  test("other pages have no note, and do not download the notes", async ({
+    page,
+  }) => {
+    const scripts: Promise<string>[] = [];
+    page.on("response", (response) => {
+      if (response.url().endsWith(".js")) scripts.push(response.text());
+    });
     await page.goto("/now");
+    await page.waitForLoadState("networkidle");
     await expect(page.locator("[data-field-note]")).toHaveCount(0);
+    const note = FIELD_NOTES[0] as string;
+    for (const body of await Promise.all(scripts)) {
+      expect(body).not.toContain(note);
+    }
   });
 
   test("without JavaScript it stays empty and hidden", async ({ browser }) => {
@@ -756,6 +949,40 @@ test.describe("field note", () => {
 });
 
 test.describe("search", () => {
+  test("Pagefind loads only when the search box is used, and keeps what was typed", async ({
+    page,
+  }) => {
+    const requests: string[] = [];
+    page.on("request", (request) => requests.push(request.url()));
+    await page.goto("/blog");
+    await page.waitForLoadState("networkidle");
+    expect(requests.filter((url) => url.includes("/pagefind/"))).toEqual([]);
+    await expect(page.locator("pagefind-searchbox")).toHaveCount(0);
+
+    const stand = page.getByRole("searchbox", { name: "Search posts" });
+    await stand.focus();
+    await page.keyboard.type("sum");
+    const input = page.locator("input.pf-searchbox-input");
+    await expect(input).toBeFocused();
+    await page.keyboard.type("mer");
+    await expect(input).toHaveValue("summer");
+    await expect(stand).toHaveCount(0);
+    await expect(
+      page.locator(".pf-searchbox-dropdown mark").first()
+    ).toBeVisible();
+  });
+
+  test("without JavaScript the search box stays out of the way", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/blog");
+    await expect(page.locator("[data-search-stand]")).toBeHidden();
+    await expect(page.locator(".post-title").first()).toBeVisible();
+    await context.close();
+  });
+
   for (const colorScheme of ["light", "dark"] as const) {
     test(`results with highlighted matches pass axe in ${colorScheme}`, async ({
       browser,
@@ -763,6 +990,7 @@ test.describe("search", () => {
       const context = await browser.newContext({ colorScheme });
       const page = await context.newPage();
       await page.goto("/blog");
+      await page.getByRole("searchbox", { name: "Search posts" }).click();
       await page.locator("input.pf-searchbox-input").fill("summer");
       await expect(
         page.locator(".pf-searchbox-dropdown mark").first()

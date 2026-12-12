@@ -14,9 +14,16 @@ import {
 
 /**
 The island on the home page: a contour map drawn from the same height field
-as the 3D model, with every landmark a link to part of the site. The map and
-the list under it work without scripts. With scripts, places you haven't
-visited sit under fog, and a button raises the island in 3D.
+as the 3D model, with every landmark's plate a link to part of the site. The
+map and the list under it work without scripts. With scripts, places you have
+visited get a tick and a button raises the island in 3D.
+
+The plates and the list both link every place. The plates are the map's own
+labels, so a keyboard user can tour the map in its drawn order and a sighted
+reader sees the focus move across it; the list repeats each place with a line
+about it and a bigger target. Each list has its own name, so a screen reader
+can skip either one. A plate's name is the words it shows, so speech input
+matches what is on screen. On the narrowest phones only the list links.
 */
 
 // Coarser grids for the thin lines keep the page light; the eye only follows the bands.
@@ -24,7 +31,8 @@ const bands = contourPaths(LEVELS, 64);
 const minor = contourPaths(MINOR_LEVELS, 48);
 const depths = contourPaths(DEPTHS, 48);
 const coast = bands[0]?.d ?? "";
-
+// The upper bands are drawn twice, filled and as contour lines, so each path is written once.
+const upper = bands.slice(1).map(({ d }, index) => ({ d, id: `island-band-${index + 2}` }));
 
 const COLUMNS = "ABCDEFGH";
 const places = LANDMARKS.map((landmark) => {
@@ -56,12 +64,10 @@ const places = LANDMARKS.map((landmark) => {
         focusable="false"
       >
         <defs>
-          <radialGradient id="island-fog">
-            <stop offset="0" stop-color="var(--paper)" stop-opacity="0.92" />
-            <stop offset="0.6" stop-color="var(--paper)" stop-opacity="0.7" />
-            <stop offset="1" stop-color="var(--paper)" stop-opacity="0" />
-          </radialGradient>
           <path id="island-coast" d={coast} />
+          {upper.map(({ d, id }) => (
+            <path id={id} d={d} />
+          ))}
         </defs>
         <rect class="sea" width={MAP_WIDTH} height={MAP_HEIGHT} />
         <g class="graticule">
@@ -78,14 +84,14 @@ const places = LANDMARKS.map((landmark) => {
         <use class="water-line far" href="#island-coast" />
         <use class="water-line near" href="#island-coast" />
         <use class="band band-1" href="#island-coast" />
-        {bands.slice(1).map(({ d }, index) => (
-          <path class={`band band-${index + 2}`} d={d} />
+        {upper.map(({ id }, index) => (
+          <use class={`band band-${index + 2}`} href={`#${id}`} />
         ))}
         {minor.map(({ d }) => (
           <path class="contour minor" d={d} />
         ))}
-        {bands.slice(1).map(({ d }) => (
-          <path class="contour" d={d} />
+        {upper.map(({ id }) => (
+          <use class="contour" href={`#${id}`} />
         ))}
         <use class="coast" href="#island-coast" />
 
@@ -133,9 +139,11 @@ const places = LANDMARKS.map((landmark) => {
             transform={`translate(${place.mx.toFixed(1)} ${place.my.toFixed(1)}) scale(1.35)`}
           >
             <ellipse class="landmark-shadow" cx="0" cy="10" rx="11" ry="3" />
-            {LANDMARK_ICONS[place.icon].map((d) => (
-              <path d={d} />
-            ))}
+            <g class="landmark-body">
+              {LANDMARK_ICONS[place.icon].map((d) => (
+                <path d={d} />
+              ))}
+            </g>
             {place.id === "house" && (
               // biome-ignore lint/a11y/noAriaHiddenOnFocusable: an SVG group never takes focus; this keeps the drawing out of the accessibility tree even if the map's own aria-hidden goes
               <g class="plumbob no-print" aria-hidden="true" data-plumbob>
@@ -150,30 +158,16 @@ const places = LANDMARKS.map((landmark) => {
             )}
           </g>
         ))}
-        {places.map((place) => (
-          <circle
-            class="fog"
-            data-fog={place.id}
-            cx={place.mx.toFixed(1)}
-            cy={place.my.toFixed(1)}
-            r="58"
-            fill="url(#island-fog)"
-          />
-        ))}
       </svg>
 
-      <ul class="island-labels" aria-hidden="true">
+      <ul class="island-labels" aria-label="Places on the map" data-markdown="skip">
         {places.map((place) => (
           <li
             style={`--left: ${place.left}; --top: ${place.top}`}
             data-place={place.id}
             data-side={place.side}
           >
-            <a href={place.href} tabindex="-1" class="plate">
-              <span class="plate-short">{place.short}</span>
-              <span class="plate-name">{place.name}</span>
-              <span class="plate-label">{place.label}</span>
-            </a>
+            <a href={place.href} class="plate"><span class="plate-short">{place.short}</span><span class="plate-name">{place.name}<span class="name-comma">,</span></span><span class="plate-label">{place.label}</span><span class="tick plate-tick" aria-hidden="true">✓</span></a>
           </li>
         ))}
       </ul>
@@ -191,11 +185,11 @@ const places = LANDMARKS.map((landmark) => {
     </div>
   </div>
 
-  <ol class="island-list">
+  <ol class="island-list" aria-label="Every place, with what is there">
     {places.map((place) => (
       <li data-place={place.id}>
         <a href={place.href}>
-          <span class="list-name">{place.name}</span>
+          <span class="list-name">{place.name}<span class="name-comma">,</span><span class="tick" aria-hidden="true"> ✓</span></span>
           <span class="list-label">{place.label}</span>
         </a>
         <span class="list-blurb">{place.blurb}</span>
@@ -239,9 +233,10 @@ const places = LANDMARKS.map((landmark) => {
     background: var(--paper);
   }
 
+  /* A thin frame on a phone gives the map the width its plates were laid out for. */
   @media (max-width: 640px) {
     .island-plate {
-      padding: var(--s1);
+      padding: 2px;
     }
   }
 
@@ -406,8 +401,9 @@ const places = LANDMARKS.map((landmark) => {
 
   /*
   A plumbob over the house, like the one over a Sim's head. The spin is faked
-  by flipping it across its own width; it glows while the house's plate or
-  list link is pointed at or focused.
+  by flipping it across its own width. It turns twice when the page opens and
+  then rests, and turns again, glowing, while the house's plate or list link
+  is pointed at or focused.
   */
   .landmark .plumbob path {
     fill: var(--plumbob);
@@ -443,15 +439,27 @@ const places = LANDMARKS.map((landmark) => {
 
   @media (prefers-reduced-motion: no-preference) {
     .plumbob-spin {
-      animation: plumbob-spin 5s ease-in-out infinite;
+      animation: plumbob-spin 5s ease-in-out 2;
     }
 
     .plumbob-bob {
-      animation: plumbob-bob 2.5s ease-in-out infinite alternate;
+      animation: plumbob-bob 2.5s ease-in-out 4 alternate;
+    }
+
+    .island:has([data-place="house"] a:hover) .plumbob-spin,
+    .island:has([data-place="house"] a:focus-visible) .plumbob-spin {
+      animation: plumbob-turn 2.5s ease-in-out 1;
     }
   }
 
   @keyframes plumbob-spin {
+    50% {
+      transform: scaleX(-1);
+    }
+  }
+
+  /* The same turn under another name, so pointing at the house starts it afresh. */
+  @keyframes plumbob-turn {
     50% {
       transform: scaleX(-1);
     }
@@ -468,19 +476,6 @@ const places = LANDMARKS.map((landmark) => {
     opacity: 0.6;
   }
 
-  .fog {
-    display: none;
-    pointer-events: none;
-  }
-
-  :global(.island[data-fogged]) .fog {
-    display: inline;
-  }
-
-  :global(.island[data-fogged]) .fog.cleared {
-    display: none;
-  }
-
   .island-labels {
     list-style: none;
     margin: 0;
@@ -492,8 +487,17 @@ const places = LANDMARKS.map((landmark) => {
   island.test.ts checks that every plate stays on land and clear of the
   others. --clear is the pictogram's half-width (MARK_RADIUS, 2.25% of the
   map's width) plus PLATE_GAP. Below FULL_PLATE_WIDTH the plate shows one
-  short word; from there up, the name and what it opens.
+  short word at MIN_PLATE_HEIGHT, a 24px target; from there up, the name and
+  what it opens. Under 310px (a phone narrower than 360px) the plates cannot
+  all fit without covering each other, so the map is only a drawing and the
+  list under it links every place.
   */
+  @container (max-width: 309.98px) {
+    .island-labels {
+      display: none;
+    }
+  }
+
   .island-labels li {
     --clear: calc(2.25cqw + 4px);
     position: absolute;
@@ -503,10 +507,30 @@ const places = LANDMARKS.map((landmark) => {
     height: 0;
   }
 
+  /*
+  A comma that only a screen reader hears, between a place's name and its
+  page. It stays inline text: a clipped absolute span would count as a block
+  and gain a space before it in the accessible name.
+  */
+  .name-comma {
+    font-size: 0;
+  }
+
+  /*
+  .app-button sets display, which would beat the hidden attribute. Keeping the
+  space means showing the button with scripts on moves nothing below it.
+  */
+  .island-raise[hidden] {
+    visibility: hidden;
+  }
+
   .plate {
     position: absolute;
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 24px;
     padding: 2px var(--s1);
     background: var(--paper);
     border: 1px solid var(--rule);
@@ -515,13 +539,6 @@ const places = LANDMARKS.map((landmark) => {
     white-space: nowrap;
     text-decoration: none;
     color: var(--ink);
-  }
-
-  /* A finger-sized target around a small plate. */
-  .plate::before {
-    content: "";
-    position: absolute;
-    inset: -11px -2px;
   }
 
   [data-side="below"] .plate {
@@ -584,8 +601,26 @@ const places = LANDMARKS.map((landmark) => {
     background: color-mix(in srgb, var(--bloom) 25%, var(--paper));
   }
 
-  :global(.island[data-fogged]) .island-labels li:not(.visited) .plate {
-    border-style: dashed;
+  .tick {
+    display: none;
+    color: var(--muted);
+  }
+
+  .visited .tick {
+    display: inline;
+  }
+
+  /* On a plate the tick sits on the corner, so a visited plate keeps its size. */
+  .plate-tick {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    padding: 0 3px;
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 50%;
   }
 
   .island-legend {
@@ -654,11 +689,6 @@ const places = LANDMARKS.map((landmark) => {
     display: block;
     color: var(--ink-soft);
     line-height: 1.4;
-  }
-
-  :global(.island[data-fogged]) .island-list li.visited .list-name::after {
-    content: " ✓";
-    color: var(--muted);
   }
 
   @media (forced-colors: active) {

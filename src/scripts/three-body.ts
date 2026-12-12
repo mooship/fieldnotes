@@ -1,38 +1,23 @@
-import { webglAvailable } from "./webgl";
+import { bindWebglToggle } from "./webgl";
 
 const figure = document.querySelector<HTMLElement>("[data-three-body]");
-const toggle = figure?.querySelector<HTMLButtonElement>(
+const button = figure?.querySelector<HTMLButtonElement>(
   "[data-three-body-toggle]"
 );
 const stage = figure?.querySelector<HTMLElement>("[data-three-body-stage]");
+const sketch = figure?.querySelector<HTMLElement>("figure");
 
-const WATCH = "Watch three suns";
-const STOP = "Stop the suns";
-
-if (toggle && stage && webglAvailable()) {
-  toggle.hidden = false;
-  let stop: (() => void) | undefined;
-  // A flag instead of `disabled`, which would throw keyboard focus off the button.
-  let starting = false;
-  toggle.addEventListener("click", async () => {
-    if (starting) return;
-    if (stop) {
-      stop();
-      stop = undefined;
-      toggle.textContent = WATCH;
-      return;
-    }
-    starting = true;
-    toggle.textContent = "Starting…";
-    try {
+if (button && stage && sketch) {
+  bindWebglToggle({
+    button,
+    idle: "Watch three suns",
+    starting: "Starting…",
+    running: "Stop the suns",
+    async start() {
       const { watchSuns } = await import("./three-body-3d");
-      stop = watchSuns(stage);
-      toggle.textContent = STOP;
-    } catch {
-      toggle.textContent = WATCH;
-      toggle.hidden = true;
-    } finally {
-      starting = false;
-    }
+      return watchSuns(stage);
+    },
+    fallback: sketch,
+    failure: "This browser can't draw the three suns, so the sketch stays.",
   });
 }

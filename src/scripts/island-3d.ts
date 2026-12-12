@@ -38,6 +38,8 @@ import {
 /** Thickness of one laser-cut layer, in island units. */
 const LAYER = 0.045;
 const RAISE_MS = 1100;
+/** With a mouse, the model turns by itself this long after it rises, then rests until dragged. */
+const AUTO_ROTATE_MS = 15000;
 
 /** Reads a colour token off the page, so the model follows the scheme. */
 function token(element: Element, name: string): Color {
@@ -203,11 +205,11 @@ function building(
 Raises the island in 3D inside the map's frame: one laser-cut layer per
 contour level, like a survey model on a desk. Returns a function that puts the
 flat map back. The labels over the map follow their landmarks around.
+
+Frames are drawn only while something moves: the rise, the turn for its first
+AUTO_ROTATE_MS, a drag and its easing out. Off screen nothing is drawn at all.
 */
-export function raiseIsland(
-  stage: HTMLElement,
-  visited: ReadonlySet<string>
-): () => void {
+export function raiseIsland(stage: HTMLElement): () => void {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canvas = document.createElement("canvas");
   canvas.className = "island-canvas";
@@ -319,7 +321,6 @@ export function raiseIsland(
     const top = terraceAt(heightAt(landmark.x, landmark.y)) * LAYER;
     const house = building(landmark.icon, paper, pin, gem);
     house.position.set(landmark.x, top, landmark.y);
-    if (!visited.has(landmark.id)) house.scale.setScalar(0.85);
     buildings.set(landmark.id, house);
     model.add(house);
     anchors.set(landmark.id, new Vector3(landmark.x, top, landmark.y));
@@ -338,41 +339,69 @@ export function raiseIsland(
   controls.addEventListener("start", () => {
     controls.autoRotate = false;
   });
+  controls.addEventListener("change", () => wake());
   // On a phone the model would trap the finger that scrolls the page, so it turns by itself instead.
   if (matchMedia("(pointer: coarse)").matches) {
     controls.enabled = false;
     canvas.style.touchAction = "pan-y";
   }
 
+  /*
+  Each label is pinned to the stage's top left corner and moved with a
+  transform, which the browser can do without laying the page out again.
+  */
   const labels = [...stage.querySelectorAll<HTMLElement>(".island-labels li")];
   const original = labels.map((li) => [
     li.style.getPropertyValue("--left"),
     li.style.getPropertyValue("--top"),
   ]);
+  const placed = new Map<HTMLElement, string>();
+  for (const li of labels) {
+    li.style.setProperty("--left", "0px");
+    li.style.setProperty("--top", "0px");
+  }
   const projected = new Vector3();
   const plumbob = buildings.get("house")?.getObjectByName("plumbob");
 
+  let width = stage.clientWidth;
+  let height = stage.clientHeight;
   function resize(): void {
-    const { width, height } = stage.getBoundingClientRect();
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   }
-  const observer = new ResizeObserver(resize);
+  const observer = new ResizeObserver(([entry]) => {
+    if (!entry) return;
+    width = entry.contentRect.width;
+    height = entry.contentRect.height;
+    resize();
+    wake();
+  });
   observer.observe(stage);
   resize();
 
   const started = performance.now();
   let frame = 0;
   let onScreen = true;
+  let gone = false;
+  function wake(): void {
+    if (frame === 0 && onScreen && !gone) frame = requestAnimationFrame(render);
+  }
   const visibility = new IntersectionObserver(([entry]) => {
     onScreen = entry?.isIntersecting ?? true;
-    if (onScreen && frame === 0) frame = requestAnimationFrame(render);
+    wake();
   });
   visibility.observe(stage);
 
   function render(now: number): void {
     frame = 0;
+    // On a phone, where it can't be dragged, the model keeps turning while it is on screen.
+    if (
+      controls.enabled &&
+      controls.autoRotate &&
+      now - started > AUTO_ROTATE_MS
+    )
+      controls.autoRotate = false;
     const t = reduceMotion ? 1 : Math.min(1, (now - started) / RAISE_MS);
     const eased = 1 - (1 - t) ** 3;
     layers.forEach((layer, index) => {
@@ -383,21 +412,23 @@ export function raiseIsland(
       house.position.y = anchor.y * eased;
     }
     if (plumbob && !reduceMotion) plumbob.rotation.y = now * 0.0012;
-    controls.update();
+    const moved = controls.update();
     renderer.render(scene, camera);
 
-    const { width, height } = stage.getBoundingClientRect();
-    labels.forEach((li) => {
+    for (const li of labels) {
       const anchor = anchors.get(li.dataset.place ?? "");
-      if (!anchor) return;
+      if (!anchor) continue;
       projected.set(anchor.x, anchor.y * eased, anchor.z).project(camera);
-      li.style.setProperty("--left", `${((projected.x + 1) / 2) * width}px`);
-      li.style.setProperty("--top", `${((1 - projected.y) / 2) * height}px`);
-    });
-    if (onScreen) frame = requestAnimationFrame(render);
+      const x = (((projected.x + 1) / 2) * width).toFixed(1);
+      const y = (((1 - projected.y) / 2) * height).toFixed(1);
+      const transform = `translate(${x}px, ${y}px)`;
+      if (placed.get(li) === transform) continue;
+      placed.set(li, transform);
+      li.style.transform = transform;
+    }
+    if (t < 1 || controls.autoRotate || moved) wake();
   }
   // Typing "voxel" (src/scripts/egg.ts) swaps the layers for stacked cubes and back.
-  let gone = false;
   let voxels: Promise<{ mesh: Object3D; dispose(): void }> | undefined;
   async function loadVoxels() {
     const { buildVoxels } = await import("./island-voxel");
@@ -417,12 +448,13 @@ export function raiseIsland(
       const on = stage.dataset.view === "voxel";
       mesh.visible = on;
       for (const layer of layers) layer.visible = !on;
+      wake();
     });
   }
   stage.addEventListener("island-voxel", toggleVoxels);
 
   stage.toggleAttribute("data-raised", true);
-  frame = requestAnimationFrame(render);
+  wake();
 
   return () => {
     gone = true;
@@ -442,6 +474,7 @@ export function raiseIsland(
     canvas.remove();
     stage.toggleAttribute("data-raised", false);
     labels.forEach((li, index) => {
+      li.style.removeProperty("transform");
       li.style.setProperty("--left", original[index]?.[0] ?? "");
       li.style.setProperty("--top", original[index]?.[1] ?? "");
     });
