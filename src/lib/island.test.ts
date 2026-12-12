@@ -207,13 +207,8 @@ describe("landmarks on the map", () => {
     }
   });
 
-  it("name each plate by its place and page, including what a phone shows", () => {
+  it("name a wide map's plate by its place and page", () => {
     expect(plateName(LANDMARKS[0] as Landmark)).toBe("The harbour, Work");
-    for (const landmark of LANDMARKS) {
-      expect(plateName(landmark).toLowerCase(), landmark.id).toContain(
-        landmark.short.toLowerCase()
-      );
-    }
   });
 
   it("keep a phone's plate tall enough to tap", () => {

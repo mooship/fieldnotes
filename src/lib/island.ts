@@ -424,7 +424,10 @@ once the map is at least FULL_PLATE_WIDTH pixels wide, the short one below that.
 export type PlateLayout = "compact" | "full";
 
 export const FULL_PLATE_WIDTH = 720;
-/** The narrowest map each layout is drawn at, in CSS pixels. */
+/**
+The narrowest map each layout is drawn at, in CSS pixels. Below the compact
+width, Island.astro hides the plates and the list under the map does the linking.
+*/
 const NARROWEST: Record<PlateLayout, number> = {
   compact: 310,
   full: FULL_PLATE_WIDTH,
@@ -438,9 +441,9 @@ export const PLATE_GAP = 4;
 export const MIN_PLATE_HEIGHT = 24;
 
 /**
-What a plate's link is called: the place and what it opens, such as "The
-harbour, Work". The short word a phone shows is part of it, so the name says
-what is on screen (WCAG 2.5.3).
+What a plate's link is called on a wide map: the place and what it opens, such
+as "The harbour, Work". On a phone the plate shows only its short word, and
+that word is its name, so speech input matches what is on screen (WCAG 2.5.3).
 */
 export function plateName({
   name,

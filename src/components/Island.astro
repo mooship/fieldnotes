@@ -23,7 +23,7 @@ labels, so a keyboard user can tour the map in its drawn order and a sighted
 reader sees the focus move across it; the list repeats each place with a line
 about it and a bigger target. Each list has its own name, so a screen reader
 can skip either one. A plate's name is the words it shows, so speech input
-matches what is on screen.
+matches what is on screen. On the narrowest phones only the list links.
 */
 
 // Coarser grids for the thin lines keep the page light; the eye only follows the bands.
@@ -167,7 +167,7 @@ const places = LANDMARKS.map((landmark) => {
             data-place={place.id}
             data-side={place.side}
           >
-            <a href={place.href} class="plate"><span class="plate-short">{place.short}</span><span class="plate-name">{place.name}<span class="visually-hidden">, </span></span><span class="plate-label">{place.label}</span><span class="tick plate-tick" aria-hidden="true">✓</span></a>
+            <a href={place.href} class="plate"><span class="plate-short">{place.short}</span><span class="plate-name">{place.name}<span class="name-comma">,</span></span><span class="plate-label">{place.label}</span><span class="tick plate-tick" aria-hidden="true">✓</span></a>
           </li>
         ))}
       </ul>
@@ -189,7 +189,7 @@ const places = LANDMARKS.map((landmark) => {
     {places.map((place) => (
       <li data-place={place.id}>
         <a href={place.href}>
-          <span class="list-name">{place.name}<span class="visually-hidden">,</span><span class="tick" aria-hidden="true"> ✓</span></span>
+          <span class="list-name">{place.name}<span class="name-comma">,</span><span class="tick" aria-hidden="true"> ✓</span></span>
           <span class="list-label">{place.label}</span>
         </a>
         <span class="list-blurb">{place.blurb}</span>
@@ -233,9 +233,10 @@ const places = LANDMARKS.map((landmark) => {
     background: var(--paper);
   }
 
+  /* A thin frame on a phone gives the map the width its plates were laid out for. */
   @media (max-width: 640px) {
     .island-plate {
-      padding: var(--s1);
+      padding: 2px;
     }
   }
 
@@ -487,8 +488,16 @@ const places = LANDMARKS.map((landmark) => {
   others. --clear is the pictogram's half-width (MARK_RADIUS, 2.25% of the
   map's width) plus PLATE_GAP. Below FULL_PLATE_WIDTH the plate shows one
   short word at MIN_PLATE_HEIGHT, a 24px target; from there up, the name and
-  what it opens.
+  what it opens. Under 310px (a phone narrower than 360px) the plates cannot
+  all fit without covering each other, so the map is only a drawing and the
+  list under it links every place.
   */
+  @container (max-width: 309.98px) {
+    .island-labels {
+      display: none;
+    }
+  }
+
   .island-labels li {
     --clear: calc(2.25cqw + 4px);
     position: absolute;
@@ -496,6 +505,23 @@ const places = LANDMARKS.map((landmark) => {
     top: var(--top);
     width: 0;
     height: 0;
+  }
+
+  /*
+  A comma that only a screen reader hears, between a place's name and its
+  page. It stays inline text: a clipped absolute span would count as a block
+  and gain a space before it in the accessible name.
+  */
+  .name-comma {
+    font-size: 0;
+  }
+
+  /*
+  .app-button sets display, which would beat the hidden attribute. Keeping the
+  space means showing the button with scripts on moves nothing below it.
+  */
+  .island-raise[hidden] {
+    visibility: hidden;
   }
 
   .plate {

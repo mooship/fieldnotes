@@ -762,6 +762,21 @@ test.describe("the island", () => {
     }
   });
 
+  test("on the narrowest phone the list links every place instead of the plates", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto("/");
+    await expect(
+      page.getByRole("list", { name: "Places on the map" })
+    ).toBeHidden();
+    await expect(
+      page
+        .getByRole("list", { name: "Every place, with what is there" })
+        .getByRole("link")
+    ).toHaveCount(LANDMARKS.length);
+  });
+
   test("the list names each place and its page with a pause between", async ({
     page,
   }) => {
