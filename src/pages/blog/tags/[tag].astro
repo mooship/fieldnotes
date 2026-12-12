@@ -31,7 +31,8 @@ const { tag, posts } = Astro.props;
   <div class="page">
     <p class="meta-label eyebrow">Tag</p>
     <PageHead title={tag} />
-    <ul class="wide post-list">
+    {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
+    <ul class="wide post-list" role="list">
       {posts.map((post) => (
         <PostListItem post={post} level={2} />
       ))}

@@ -65,7 +65,7 @@ e2e/                Playwright seed, site checks and axe scans
 
 Colours and spacing are custom properties in `src/styles/tokens.css`, in a day set and a night set that switches on `prefers-color-scheme`. Element rules live in `base.css` and `typography.css`; the header, footer, buttons and cards are in `shell.css`. The shell is `src/layouts/Layout.astro`.
 
-Type is Newsreader for reading and headings and JetBrains Mono for coordinates, labels and code, served locally through Astro's font API (`fontProviders.fontsource()`), which injects the declarations at build time. Print is always black on white.
+Type is Newsreader for reading and headings and JetBrains Mono for coordinates, labels and code, served from the `@fontsource/newsreader` and `@fontsource/jetbrains-mono` packages through Astro's font API (`fontProviders.local()`), which injects the declarations at build time without the network. Print is always black on white.
 
 ### Accessibility
 

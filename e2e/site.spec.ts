@@ -13,6 +13,8 @@ const PAGES = [
   "/blog",
   "/blog/tags",
   "/blog/coldest-summer-we-have-left",
+  "/blog/geolint",
+  "/blog/remark-smartypants",
   "/now",
   "/shelf",
   "/uses",
@@ -108,6 +110,13 @@ test.describe("code blocks", () => {
     await expect(block.getByRole("button")).toHaveText("Copied!");
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toBe(await block.locator("code").textContent());
+  });
+
+  test("a post's code blocks get copy buttons too", async ({ page }) => {
+    await page.goto("/blog/geolint");
+    await expect(
+      page.locator(".code-block").first().getByRole("button")
+    ).toHaveText("Copy");
   });
 
   test("the copy button stays put when the code scrolls sideways", async ({
@@ -240,6 +249,34 @@ test.describe("layout", () => {
     await expect
       .poll(() => bar.evaluate((el) => (el as HTMLElement).style.transform))
       .toMatch(/scaleX\(1\)/);
+  });
+});
+
+test.describe("fonts", () => {
+  test("both typefaces are served from the site and the reading face loads", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const faces = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const found: { family: string; status: string }[] = [];
+      document.fonts.forEach(({ family, status }) => {
+        found.push({ family, status });
+      });
+      return found;
+    });
+    for (const name of ["Newsreader", "JetBrains Mono"]) {
+      expect(
+        faces.some(({ family }) => family.includes(name)),
+        name
+      ).toBe(true);
+    }
+    expect(
+      faces.some(
+        ({ family, status }) =>
+          family.includes("Newsreader") && status === "loaded"
+      )
+    ).toBe(true);
   });
 });
 
@@ -444,10 +481,12 @@ test.describe("easter eggs", () => {
 
   test("sound starts off, and the toggle is remembered", async ({ page }) => {
     await page.goto("/");
-    const toggle = page.getByRole("button", { name: "Sound", exact: true });
+    const toggle = page.locator("[data-sound]");
+    await expect(toggle).toHaveAccessibleName("Sound off");
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toHaveAccessibleName("Sound on");
     await page.reload();
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
     const box = await toggle.boundingBox();
@@ -754,6 +793,12 @@ test.describe("link previews", () => {
       expect(response.headers()["content-type"]).toBe("image/png");
     });
   }
+
+  test("the 404 page claims no address of its own", async ({ page }) => {
+    await page.goto("/this-page-does-not-exist");
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
+  });
 });
 
 test.describe("agent-readable copies", () => {

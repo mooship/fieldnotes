@@ -23,7 +23,8 @@ const tags = getAllTags(posts);
     {tags.length === 0 ? (
       <p class="empty">No tags yet.</p>
     ) : (
-      <ul class="wide">
+      // biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away
+      <ul class="wide" role="list">
         {tags.map(({ tag, slug, count }) => (
           <li>
             <a class="tag-title" href={`/blog/tags/${slug}`}>

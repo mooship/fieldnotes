@@ -1,12 +1,21 @@
 const RESET_DELAY_MS = 2000;
 
+const copyResetTimers = new WeakMap<
+  HTMLElement,
+  ReturnType<typeof setTimeout>
+>();
+
 function flash(button: HTMLElement, message: string) {
+  clearTimeout(copyResetTimers.get(button));
   button.textContent = message;
   const status = document.querySelector("[data-copy-status]");
   if (status) status.textContent = message;
-  setTimeout(() => {
-    button.textContent = "Copy";
-  }, RESET_DELAY_MS);
+  copyResetTimers.set(
+    button,
+    setTimeout(() => {
+      button.textContent = "Copy";
+    }, RESET_DELAY_MS)
+  );
 }
 
 /**

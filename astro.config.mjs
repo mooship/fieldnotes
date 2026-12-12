@@ -29,6 +29,22 @@ const lastmods = new Map(
     })
 );
 
+/**
+ * One local font variant per weight and style, pointing at the latin woff2
+ * and woff files that the `@fontsource/<id>` package ships.
+ * @param {string} id
+ * @param {number[]} weights
+ * @param {("normal" | "italic")[]} styles
+ */
+function fontsourceVariants(id, weights, styles) {
+  return weights.flatMap((weight) =>
+    styles.map((style) => {
+      const file = `@fontsource/${id}/files/${id}-latin-${weight}-${style}`;
+      return { weight, style, src: [`${file}.woff2`, `${file}.woff`] };
+    })
+  );
+}
+
 export default defineConfig({
   site: "https://timothybrits.co.za",
   trailingSlash: "never",
@@ -52,22 +68,30 @@ export default defineConfig({
     // the Cloudflare Vite plugin, which the adapter does not type.
     types: { includeRuntime: false },
   }),
+  // Served from the @fontsource packages through the local provider, so the
+  // build never needs the network and fails if a file is missing.
   fonts: [
     {
-      provider: fontProviders.fontsource(),
+      provider: fontProviders.local(),
       name: "JetBrains Mono",
       cssVariable: "--font-mono",
-      weights: [400, 600],
-      styles: ["normal"],
       fallbacks: ["ui-monospace", "monospace"],
+      options: {
+        variants: fontsourceVariants("jetbrains-mono", [400, 600], ["normal"]),
+      },
     },
     {
-      provider: fontProviders.fontsource(),
+      provider: fontProviders.local(),
       name: "Newsreader",
       cssVariable: "--font-serif",
-      weights: [400, 500, 600],
-      styles: ["normal", "italic"],
       fallbacks: ["Georgia", "serif"],
+      options: {
+        variants: fontsourceVariants(
+          "newsreader",
+          [400, 500, 600],
+          ["normal", "italic"]
+        ),
+      },
     },
   ],
   cacheDir: "./.astro-cache",
@@ -94,10 +118,9 @@ export default defineConfig({
       ],
     }),
     shikiConfig: {
-      themes: {
-        light: codeTheme,
-        dark: "min-dark",
-      },
+      // Code blocks stay light in both schemes, so one theme is enough.
+      // code.css reads its --shiki-light variables.
+      themes: { light: codeTheme },
       defaultColor: false,
     },
   },

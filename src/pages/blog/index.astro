@@ -38,7 +38,8 @@ const hasFeatured = featured.length > 0;
     {hasFeatured && (
       <>
         <h2 id="h-start">Start here</h2>
-        <ul class="wide post-list" aria-labelledby="h-start">
+        {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
+        <ul class="wide post-list" role="list" aria-labelledby="h-start">
           {featured.map((post) => (
             <PostListItem post={post} />
           ))}
@@ -48,7 +49,8 @@ const hasFeatured = featured.length > 0;
     {rest.length > 0 && (
       <>
         <h2 id="h-all">{hasFeatured ? "More posts" : "All posts"}</h2>
-        <ul class="wide post-list" aria-labelledby="h-all">
+        {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
+        <ul class="wide post-list" role="list" aria-labelledby="h-all">
           {rest.map((post) => (
             <PostListItem post={post} />
           ))}

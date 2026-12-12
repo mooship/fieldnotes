@@ -29,7 +29,7 @@ const MORE_NAV = [
 Props for the site-wide layout: page `<title>`, meta tags, and JSON-LD.
 `image` defaults to the site-wide card at `/og/default.png`, `ogTitle` defaults to `title`
 when omitted. `type: "article"` adds article-specific JSON-LD fields
-(headline, author, publisher, dates) alongside the base WebSite/Article
+(headline, author, publisher, dates) alongside the base WebPage/Article
 schema.
 */
 export interface Props {
@@ -77,10 +77,12 @@ const imageAlt =
 const url = Astro.url;
 const pathname = url.pathname;
 const canonical = url.origin + url.pathname;
+/** A page kept out of search, such as the 404, has no address of its own. */
+const indexable = !robots.includes("noindex");
 const isCurrent = (href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 const schemaType =
-  type === "article" ? "Article" : pathname === "/" ? "ProfilePage" : "WebSite";
+  type === "article" ? "Article" : pathname === "/" ? "ProfilePage" : "WebPage";
 const breadcrumbs = parent
   ? {
       "@context": "https://schema.org",
@@ -106,8 +108,8 @@ const FEEDS = [
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": schemaType,
-  name: type === "website" ? SITE_TITLE : ogTitle,
-  url: canonical,
+  name: schemaType === "ProfilePage" ? SITE_TITLE : ogTitle,
+  ...(indexable && { url: canonical }),
   ...(description && { description }),
   ...(image && { image }),
   ...(schemaType === "ProfilePage" && {
@@ -142,11 +144,11 @@ const jsonLd = {
   <head>
     <meta charset="UTF-8" />
     <!--
-      you're reading the source of a statically generated site.
-      it's all just markdown and Astro components. nothing hidden
-      but a couple of easter eggs. https://github.com/mooship/timothybrits
+      you're reading the source of a statically generated site, built
+      from markdown and Astro components, with a few easter eggs.
+      https://github.com/mooship/timothybrits
     -->
-    <Font cssVariable="--font-serif" preload />
+    <Font cssVariable="--font-serif" preload={[{ weight: 400, style: "normal" }]} />
     <Font cssVariable="--font-mono" />
     <meta
       name="viewport"
@@ -154,7 +156,7 @@ const jsonLd = {
     />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    <link rel="canonical" href={canonical} />
+    {indexable && <link rel="canonical" href={canonical} />}
     <meta name="robots" content={robots} />
     <meta name="author" content={SITE_AUTHOR} />
     <meta name="color-scheme" content="light dark" />
@@ -191,7 +193,7 @@ const jsonLd = {
     <meta property="og:title" content={ogTitle} />
     {description && <meta property="og:description" content={description} />}
     <meta property="og:type" content={type} />
-    <meta property="og:url" content={canonical} />
+    {indexable && <meta property="og:url" content={canonical} />}
     <meta property="og:site_name" content={SITE_TITLE} />
     <meta property="og:locale" content="en_ZA" />
     {type === "article" && (
@@ -235,7 +237,8 @@ const jsonLd = {
       <div class="site-header-row">
         <a href="/" class="site-brand">{SITE_TITLE}</a>
         <nav aria-label="Main">
-          <ul>
+          {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
+          <ul role="list">
             {NAV.map(({ name, href }) => (
               <li>
                 <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>
@@ -262,7 +265,8 @@ const jsonLd = {
       <div class="site-footer-row">
         <div class="elsewhere"><PersonalContent /></div>
         <nav aria-label="More">
-          <ul>
+          {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
+          <ul role="list">
             {MORE_NAV.map(({ name, href }) => (
               <li>
                 <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>
@@ -281,7 +285,7 @@ const jsonLd = {
         <p class="meta-label">© {SITE_AUTHOR} · Pretoria, South Africa</p>
         <span class="creature" data-creature aria-hidden="true"></span>
         <button type="button" class="sound-toggle" data-sound aria-pressed="false" hidden>
-          Sound <span data-sound-state aria-hidden="true">off</span>
+          Sound <span data-sound-state>off</span>
         </button>
       </div>
       <p class="visually-hidden" role="status" data-copy-status></p>
@@ -292,7 +296,6 @@ const jsonLd = {
     <script>
       import "../scripts/email";
       import "../scripts/egg";
-      import "../scripts/copy-code";
       import "../scripts/visits";
     </script>
   </body>

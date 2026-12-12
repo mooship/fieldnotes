@@ -76,7 +76,8 @@ const tocHeadings = getTocHeadings(headings);
         {tocHeadings.length > 0 && (
           <details class="toc no-print" open>
             <summary class="meta-label">Contents</summary>
-            <ul>
+            {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
+            <ul role="list">
               {tocHeadings.map((heading) => (
                 <li class={`toc-depth-${heading.depth}`}>
                   <a href={`#${heading.slug}`}>{heading.text}</a>
@@ -126,6 +127,7 @@ const tocHeadings = getTocHeadings(headings);
 </Layout>
 
 <script>
+  import "../../scripts/copy-code";
   import "../../scripts/share";
 
   /**
