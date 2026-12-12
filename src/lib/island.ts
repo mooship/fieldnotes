@@ -363,7 +363,8 @@ export const LANDMARKS: readonly Landmark[] = [
     id: "keep",
     name: "The keep",
     label: "Strategy games",
-    blurb: "Age of Empires II, my favourite game of all time.",
+    blurb:
+      "Age of Empires II, my favourite game of all time, and Crusader Kings III.",
     short: "Strategy",
     href: "/shelf#strategy",
     icon: "keep",

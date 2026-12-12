@@ -20,9 +20,13 @@ I just enjoy playing it a lot. It's pure fun, from building the house to living 
 
 <h2 id="strategy">Strategy games</h2>
 
-*Age of Empires II: Definitive Edition* is my favourite game of all time. I first played it around 2002 off a magazine demo disc and lost constantly, then came back to it in 2019 with friends.
+*Age of Empires II: Definitive Edition* is my favourite game of all time. I first played it around 2002 off a magazine demo disc and lost constantly, then came back to it in 2019 with friends. I've [written about why](/blog/age-of-empires-ii).
 
-I'm not playing any strategy games right now, but AoE2 is the one I always come back to. I've [written about why](/blog/age-of-empires-ii).
+I also love *Crusader Kings III*. I'm not playing any strategy games right now, but these are the ones I come back to.
+
+<h2 id="other-games">Other favourites</h2>
+
+*Red Dead Redemption 2* is another favourite game of mine. The world is insanely beautiful and incredibly immersive, the cast of characters is very good, and you fall in love with Arthur.
 
 <h2 id="gardening">Gardening</h2>
 
