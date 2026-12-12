@@ -24,8 +24,8 @@ const require = createRequire(import.meta.url);
 const PAPER = "#17141f";
 const INK = "#ece8f4";
 const MUTED = "#b3acc4";
-const CONTOUR = "#c4614c";
-const ACCENT = "#ff9a80";
+const CONTOUR = "#8e78c4";
+const LILAC = "#cdbcf5";
 
 type OgFonts = { regular: Buffer; semibold: Buffer };
 
@@ -105,7 +105,7 @@ const contours = {
       })),
       {
         type: "path",
-        props: { d: SUMMIT, fill: ACCENT },
+        props: { d: SUMMIT, fill: LILAC },
       },
     ],
   },
@@ -134,7 +134,7 @@ const tatreez = {
         props: {
           d: TATREEZ_ACCENT,
           fill: "none",
-          stroke: ACCENT,
+          stroke: LILAC,
           strokeWidth: 2.4,
           strokeLinecap: "round",
         },

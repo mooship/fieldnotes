@@ -1,6 +1,6 @@
 # Timothy Brits
 
-My personal site and blog, laid out like a survey sheet and called Datum, after the fixed reference point every measurement on a map is taken from. Warm paper by day, a deep ink chart by night (it follows your system setting), one survey-red accent, an island map of the site with an optional 3D view, numbered sheets and coordinates in the margin. It reads fine with no JavaScript at all. It's built with Astro, TypeScript 7 and plain CSS, with tags, full-text search, three feeds and generated share images.
+My personal site and blog, laid out like a survey sheet and called Datum, after the fixed reference point every measurement on a map is taken from. Warm paper by day, a deep ink chart by night (it follows your system setting), one jacaranda-violet accent, an island map of the site with an optional 3D view, numbered sheets and coordinates in the margin. It reads fine with no JavaScript at all. It's built with Astro, TypeScript 7 and plain CSS, with tags, full-text search, three feeds and generated share images.
 
 ## Running it
 

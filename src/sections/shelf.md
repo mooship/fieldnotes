@@ -10,7 +10,7 @@ Star Wars set thousands of years before the films. *Knights of the Old Republic 
 
 <h2 id="the-sims">The Sims</h2>
 
-The life simulation series, from building the house to living in it.
+The life simulation series, from building the house to living in it. *The Sims 4* is the one I'm playing at the moment.
 
 <h2 id="strategy">Strategy games</h2>
 

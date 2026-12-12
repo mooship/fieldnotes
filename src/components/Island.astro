@@ -43,11 +43,10 @@ const ICONS: Record<LandmarkIcon, string[]> = {
 };
 
 const COLUMNS = "ABCDEFGH";
-const places = LANDMARKS.map((landmark, index) => {
+const places = LANDMARKS.map((landmark) => {
   const [mx, my] = toMap([landmark.x, landmark.y]);
   return {
     ...landmark,
-    number: index + 1,
     mx,
     my,
     left: `${((mx / MAP_WIDTH) * 100).toFixed(2)}%`,
@@ -65,6 +64,11 @@ const places = LANDMARKS.map((landmark, index) => {
   </div>
 
   <div class="island-plate">
+    <section
+      class="island-scroll"
+      aria-label="Island map. On a narrow screen it scrolls sideways."
+      data-island-scroll
+    >
     <div class="island-stage" data-island-stage>
       <svg
         class="island-map"
@@ -171,7 +175,7 @@ const places = LANDMARKS.map((landmark, index) => {
         {places.map((place) => (
           <li style={`--left: ${place.left}; --top: ${place.top}`} data-place={place.id}>
             <a href={place.href} tabindex="-1">
-              <span class="pin">{place.number}</span>
+              <span class="pin"></span>
               <span class="plate">
                 <span class="plate-name">{place.name}</span>
                 <span class="plate-label">{place.label}</span>
@@ -181,12 +185,14 @@ const places = LANDMARKS.map((landmark, index) => {
         ))}
       </ul>
     </div>
+    </section>
 
     <div class="island-legend">
       <p class="cartouche">
         <span class="meta-label">Sheet 1 · The island</span>
         <span>Fictional. Any resemblance to a real coastline is a coincidence.</span>
       </p>
+      <p class="pan-hint meta-label no-print">Swipe the map to see the whole island</p>
       <p class="explored meta-label" data-explored hidden>{exploredLabel(new Set())}</p>
       <button type="button" class="island-raise app-button no-print" data-island-raise hidden>
         Raise the island
@@ -198,7 +204,6 @@ const places = LANDMARKS.map((landmark, index) => {
     {places.map((place) => (
       <li data-place={place.id}>
         <a href={place.href}>
-          <span class="list-number" aria-hidden="true">{place.number}</span>
           <span class="list-name">{place.name}</span>
           <span class="list-label">{place.label}</span>
         </a>
@@ -243,10 +248,16 @@ const places = LANDMARKS.map((landmark, index) => {
     background: var(--paper);
   }
 
+  .island-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid var(--hairline);
+  }
+
   .island-stage {
     position: relative;
+    min-width: 640px;
     aspect-ratio: 800 / 560;
-    border: 1px solid var(--hairline);
     overflow: hidden;
     background: var(--sea);
   }
@@ -442,18 +453,12 @@ const places = LANDMARKS.map((landmark, index) => {
   }
 
   .pin {
-    display: inline-grid;
-    place-items: center;
     flex: 0 0 auto;
-    width: 22px;
-    height: 22px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
     background: var(--pin);
-    color: var(--paper);
     border: 2px solid var(--paper);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    font-weight: 700;
   }
 
   .plate {
@@ -539,13 +544,6 @@ const places = LANDMARKS.map((landmark, index) => {
     padding-top: var(--s2);
   }
 
-  .list-number {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--pin);
-    font-weight: 700;
-  }
-
   .list-name {
     font-size: 1.125rem;
     font-weight: 600;
@@ -565,21 +563,19 @@ const places = LANDMARKS.map((landmark, index) => {
     line-height: 1.4;
   }
 
-  :global(.island[data-fogged]) .island-list li.visited .list-number::after {
+  :global(.island[data-fogged]) .island-list li.visited .list-name::after {
     content: " ✓";
+    color: var(--muted);
+  }
+
+  .pan-hint {
+    display: none;
   }
 
   @media (max-width: 720px) {
-    .plate {
-      display: none;
-    }
-
-    .island-labels a {
-      min-height: 0;
-    }
-
-    .island-labels li {
-      transform: translate(-50%, 10px);
+    .pan-hint {
+      display: block;
+      margin: var(--s2) 0 0;
     }
   }
 

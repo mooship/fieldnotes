@@ -11,7 +11,7 @@
 
 The site is laid out like a survey sheet, and it is called Datum, after the fixed reference point every measurement on a map is taken from. Pages are numbered sheets with a thin double rule, coordinates in the margin and a long, comfortable reading column. The contour lines are decoration only and are hidden from screen readers. Nothing pretends to be an app: there is no JavaScript needed to read any page.
 
-The palette is warm paper and near-black ink with one accent, survey red, the colour surveyors use for marks and corrections. It follows your system setting, so after dark it becomes a deep ink chart with a coral accent. The island on the home page is drawn from one height field: as a contour map in SVG, and, if you ask for it, as a layered 3D model in three.js that only loads when you press the button. Body text and links pass WCAG AAA contrast in both. Motion is limited to CSS transitions and a few small easter eggs, and all of it switches off under a reduced-motion preference.
+The palette is warm paper and near-black ink with one accent, jacaranda violet, after Pretoria in October. It follows your system setting, so after dark it becomes a deep ink chart with a lilac accent. The pins on the island map are survey red, the colour surveyors use for marks. The island on the home page is drawn from one height field: as a contour map in SVG, and, if you ask for it, as a layered 3D model in three.js that only loads when you press the button. Body text and links pass WCAG AAA contrast in both. Motion is limited to CSS transitions and a few small easter eggs, and all of it switches off under a reduced-motion preference.
 
 ## Performance and privacy
 
