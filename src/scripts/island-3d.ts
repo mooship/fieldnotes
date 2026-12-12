@@ -250,9 +250,10 @@ export function raiseIsland(stage: HTMLElement): () => void {
   sun.shadow.camera.bottom = -1.3;
   sun.shadow.bias = -0.0008;
   scene.add(sun);
-  // A low, warm sun behind the island: no shadows, just the glint on the water and a rim on the hills.
+  // The "2004" egg's low, warm sun behind the island: no shadows, just the glint on the water and a rim on the hills.
   const sunColour = token(stage, "--tropic-sun");
-  const backlight = new DirectionalLight(sunColour, 1.3);
+  const backlight = new DirectionalLight(sunColour, 2.4);
+  backlight.visible = false;
   backlight.position.set(BACKLIGHT[0] * 3, BACKLIGHT[1] * 3, BACKLIGHT[2] * 3);
   scene.add(backlight);
 
@@ -480,11 +481,12 @@ export function raiseIsland(stage: HTMLElement): () => void {
       house.position.y = anchor.y * eased;
     }
     if (plumbob && !reduceMotion) plumbob.rotation.y = now * 0.0012;
-    if (!reduceMotion) water.swell.offset.set(now * 2e-5, now * 1.3e-5);
+    if (loud && !reduceMotion) water.swell.offset.set(now * 2e-5, now * 1.3e-5);
     const moved = controls.update();
     eye.copy(camera.position);
     const glint = glintPoint([eye.x, eye.y, eye.z], BACKLIGHT);
     flare.visible =
+      loud &&
       glint !== null &&
       Math.abs(glint[0]) < 1.02 &&
       Math.abs(glint[1]) < ISLAND_DEPTH + 0.02 &&
@@ -504,8 +506,9 @@ export function raiseIsland(stage: HTMLElement): () => void {
       placed.set(li, transform);
       li.style.transform = transform;
     }
-    // The water keeps moving while the model is on screen, unless motion is reduced.
-    if (t < 1 || controls.autoRotate || moved || !reduceMotion) wake();
+    // In the "2004" look the water keeps shimmering while the model is on screen, unless motion is reduced.
+    if (t < 1 || controls.autoRotate || moved || (loud && !reduceMotion))
+      wake();
   }
   // Typing "voxel" (src/scripts/egg.ts) swaps the layers for stacked cubes and back.
   let voxels: Promise<{ mesh: Object3D; dispose(): void }> | undefined;
@@ -533,8 +536,9 @@ export function raiseIsland(stage: HTMLElement): () => void {
   stage.addEventListener("island-voxel", toggleVoxels);
 
   /*
-  Typing "2004" turns on the look of a game from that year: everything bright
-  glows, and the sun and its flare are turned up. The bloom loads only then.
+  The island is calm and matte by default. Typing "2004" turns on the look of a
+  game from that year: a low sun glinting off shimmering water, a lens flare and
+  bloom on everything bright. The bloom loads only then.
   */
   let era: Promise<void> | undefined;
   async function loadEra(): Promise<void> {
@@ -565,7 +569,8 @@ export function raiseIsland(stage: HTMLElement): () => void {
     loud = stage.dataset.era !== "2004";
     if (loud) stage.dataset.era = "2004";
     else delete stage.dataset.era;
-    backlight.intensity = loud ? 2.4 : 1.3;
+    backlight.visible = loud;
+    water.glint(loud);
     resize();
     era ??= loadEra();
     void era.then(() => {

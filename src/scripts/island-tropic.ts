@@ -1,6 +1,6 @@
 import {
   CanvasTexture,
-  type Color,
+  Color,
   ConeGeometry,
   Float32BufferAttribute,
   Group,
@@ -11,7 +11,6 @@ import {
   QuadraticBezierCurve3,
   RepeatWrapping,
   TubeGeometry,
-  Vector2,
   Vector3,
 } from "three";
 import { Lensflare, LensflareElement } from "three/addons/objects/Lensflare.js";
@@ -77,12 +76,14 @@ export interface WaterColours {
 
 /**
 The sea as one plane, coloured per vertex from the height field: surf at the
-shore, turquoise shallows, deep blue offshore. Its swell normals give the sun
-something to glint on; moving their offset makes the water shimmer.
+shore, turquoise shallows, deep blue offshore. It starts calm and matte;
+`glint(true)` turns on the swell normals and the sun's highlight for the
+"2004" egg, and moving the swell's offset then makes the water shimmer.
 */
 export function buildWater(colours: WaterColours): {
   mesh: Mesh;
   swell: CanvasTexture;
+  glint(on: boolean): void;
 } {
   const geometry = new PlaneGeometry(
     2.08,
@@ -102,19 +103,21 @@ export function buildWater(colours: WaterColours): {
   }
   geometry.setAttribute("color", new Float32BufferAttribute(tint, 3));
   const swell = swellNormals();
-  const mesh = new Mesh(
-    geometry,
-    new MeshPhongMaterial({
-      vertexColors: true,
-      normalMap: swell,
-      normalScale: new Vector2(0.7, 0.7),
-      shininess: 90,
-      specular: colours.sun,
-    })
-  );
+  const material = new MeshPhongMaterial({
+    vertexColors: true,
+    normalMap: swell,
+  });
+  const matte = new Color(0, 0, 0);
+  function glint(on: boolean): void {
+    material.normalScale.setScalar(on ? 0.7 : 0);
+    material.shininess = on ? 90 : 8;
+    material.specular.copy(on ? colours.sun : matte);
+  }
+  glint(false);
+  const mesh = new Mesh(geometry, material);
   mesh.position.y = 0.0015;
   mesh.receiveShadow = true;
-  return { mesh, swell };
+  return { mesh, swell, glint };
 }
 
 const PALM_HEIGHT = 0.068;
