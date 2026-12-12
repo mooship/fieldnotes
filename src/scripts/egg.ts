@@ -33,7 +33,43 @@ function relabel(text: string, ms: number): void {
 
 let plotTimer: number | undefined;
 let hkCount = 0;
-let voxelWait: MutationObserver | undefined;
+let raiseWait: MutationObserver | undefined;
+
+/**
+Raises the island if it is flat, then sends `event` to the stage once the 3D
+model is up, and calls `then` after it. Does nothing where the map has no 3D
+view.
+*/
+function whenRaised(event: string, then?: (stage: HTMLElement) => void): void {
+  const stage = document.querySelector<HTMLElement>("[data-island-stage]");
+  const raise = document.querySelector<HTMLElement>("[data-island-raise]");
+  if (!stage || !raise || raise.hidden) return;
+  const send = () => {
+    stage.dispatchEvent(new Event(event));
+    then?.(stage);
+  };
+  if (stage.hasAttribute("data-raised")) {
+    send();
+    return;
+  }
+  if (raiseWait) return;
+  const stop = () => {
+    raiseWait?.disconnect();
+    raiseWait = undefined;
+  };
+  raiseWait = new MutationObserver(() => {
+    if (raise.hidden) {
+      stop();
+      return;
+    }
+    if (!stage.hasAttribute("data-raised")) return;
+    stop();
+    send();
+  });
+  raiseWait.observe(stage, { attributeFilter: ["data-raised"] });
+  raiseWait.observe(raise, { attributeFilter: ["hidden"] });
+  raise.click();
+}
 
 const WORDS: Record<string, () => void> = {
   survey() {
@@ -63,31 +99,13 @@ const WORDS: Record<string, () => void> = {
     });
   },
   voxel() {
-    const stage = document.querySelector<HTMLElement>("[data-island-stage]");
-    const raise = document.querySelector<HTMLElement>("[data-island-raise]");
-    if (!stage || !raise || raise.hidden) return;
-    const flip = () => {
-      stage.dispatchEvent(new Event("island-voxel"));
-    };
-    if (stage.hasAttribute("data-raised")) {
-      flip();
-      return;
-    }
-    if (voxelWait) return;
-    voxelWait = new MutationObserver(() => {
-      if (raise.hidden) {
-        voxelWait?.disconnect();
-        voxelWait = undefined;
-        return;
-      }
-      if (!stage.hasAttribute("data-raised")) return;
-      voxelWait?.disconnect();
-      voxelWait = undefined;
-      flip();
+    whenRaised("island-voxel");
+  },
+  2004() {
+    whenRaised("island-2004", (stage) => {
+      if (stage.dataset.era !== "2004") return;
+      void import("./toast").then(({ say }) => say("Bloom: maximum", "2004"));
     });
-    voxelWait.observe(stage, { attributeFilter: ["data-raised"] });
-    voxelWait.observe(raise, { attributeFilter: ["hidden"] });
-    raise.click();
   },
 };
 for (const [word, amount] of Object.entries(CHEATS)) {

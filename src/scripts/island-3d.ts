@@ -19,12 +19,12 @@ import {
   Scene,
   Shape,
   SphereGeometry,
+  Vector2,
   Vector3,
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import {
-  DEPTHS,
   heightAt,
   ISLAND_DEPTH,
   LANDMARKS,
@@ -34,12 +34,24 @@ import {
   terraceAt,
   traceContours,
 } from "../lib/island";
+import {
+  glintPoint,
+  palmSpots,
+  sunFor,
+  TROPIC_LAYERS,
+  type Vec3,
+} from "../lib/tropic";
+import { buildFlare, buildPalms, buildWater } from "./island-tropic";
 
 /** Thickness of one laser-cut layer, in island units. */
 const LAYER = 0.045;
 const RAISE_MS = 1100;
 /** With a mouse, the model turns by itself this long after it rises, then rests until dragged. */
 const AUTO_ROTATE_MS = 15000;
+const CAMERA_START: Vec3 = [0.2, 1.55, 2.05];
+/** The low sun sits where, from the starting view, it glints off the open water at the back left. */
+const BACKLIGHT = sunFor(CAMERA_START, [-0.5, -0.35]);
+const PALMS = 7;
 
 /** Reads a colour token off the page, so the model follows the scheme. */
 function token(element: Element, name: string): Color {
@@ -224,7 +236,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   const scene = new Scene();
   scene.background = token(stage, "--paper");
   const camera = new PerspectiveCamera(30, 1, 0.05, 20);
-  camera.position.set(0.2, 1.55, 2.05);
+  camera.position.set(...CAMERA_START);
 
   scene.add(new HemisphereLight(0xffffff, token(stage, "--land-7"), 1.1));
   scene.add(new AmbientLight(0xffffff, 0.35));
@@ -238,6 +250,11 @@ export function raiseIsland(stage: HTMLElement): () => void {
   sun.shadow.camera.bottom = -1.3;
   sun.shadow.bias = -0.0008;
   scene.add(sun);
+  // A low, warm sun behind the island: no shadows, just the glint on the water and a rim on the hills.
+  const sunColour = token(stage, "--tropic-sun");
+  const backlight = new DirectionalLight(sunColour, 1.3);
+  backlight.position.set(BACKLIGHT[0] * 3, BACKLIGHT[1] * 3, BACKLIGHT[2] * 3);
+  scene.add(backlight);
 
   const model = new Group();
   scene.add(model);
@@ -250,20 +267,25 @@ export function raiseIsland(stage: HTMLElement): () => void {
   const board = new Mesh(
     track(new BoxGeometry(2.08, 0.04, 2 * ISLAND_DEPTH + 0.08)),
     track(
-      new MeshStandardMaterial({ color: token(stage, "--sea"), roughness: 0.9 })
+      new MeshStandardMaterial({
+        color: token(stage, "--tropic-deep"),
+        roughness: 0.9,
+      })
     )
   );
   board.position.y = -0.02;
   board.receiveShadow = true;
   model.add(board);
 
-  const seaLine = track(
-    new LineBasicMaterial({ color: token(stage, "--sea-line") })
-  );
-  for (const depth of DEPTHS) {
-    for (const ring of traceContours(depth, 60))
-      model.add(ringLine(ring, 0.001, seaLine));
-  }
+  const water = buildWater({
+    shallow: token(stage, "--tropic-shallow"),
+    deep: token(stage, "--tropic-deep"),
+    surf: token(stage, "--tropic-surf"),
+    sun: sunColour,
+  });
+  track(water.swell);
+  track(water.mesh.material as { dispose(): void });
+  model.add(water.mesh);
 
   const contourInk = track(
     new LineBasicMaterial({ color: token(stage, "--contour-ink") })
@@ -273,7 +295,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     const layer = new Group();
     const material = track(
       new MeshStandardMaterial({
-        color: token(stage, `--land-${index + 1}`),
+        color: token(stage, TROPIC_LAYERS[index] ?? "--land-1"),
         roughness: 0.95,
         flatShading: true,
       })
@@ -326,6 +348,41 @@ export function raiseIsland(stage: HTMLElement): () => void {
     anchors.set(landmark.id, new Vector3(landmark.x, top, landmark.y));
   }
 
+  const near = LANDMARKS.filter(
+    (landmark) => landmark.id === "harbour" || landmark.id === "greenhouse"
+  ).map((landmark): Point => [landmark.x, landmark.y]);
+  const trunk = track(
+    new MeshStandardMaterial({
+      color: token(stage, "--tropic-trunk"),
+      roughness: 0.9,
+      flatShading: true,
+    })
+  );
+  const frond = track(
+    new MeshStandardMaterial({
+      color: token(stage, "--tropic-canopy"),
+      roughness: 0.8,
+      flatShading: true,
+    })
+  );
+  const spots = palmSpots(near, PALMS);
+  const grove = track(buildPalms(spots, trunk, frond));
+  spots.forEach(([x, z], index) => {
+    const palm = grove.palms[index];
+    if (!palm) return;
+    const top = terraceAt(heightAt(x, z)) * LAYER;
+    palm.position.set(x, top, z);
+    buildings.set(`palm-${index}`, palm);
+    anchors.set(`palm-${index}`, new Vector3(x, top, z));
+    model.add(palm);
+  });
+
+  const lens = buildFlare(sunColour, token(stage, "--tropic-shallow"));
+  const flare = lens.flare;
+  flare.visible = false;
+  scene.add(flare);
+  const eye = new Vector3();
+
   const controls = new OrbitControls(camera, canvas);
   controls.target.set(0, 0.08, 0.05);
   controls.enableDamping = !reduceMotion;
@@ -365,10 +422,21 @@ export function raiseIsland(stage: HTMLElement): () => void {
 
   let width = stage.clientWidth;
   let height = stage.clientHeight;
+  interface Composer {
+    render(): void;
+    setSize(width: number, height: number): void;
+    dispose(): void;
+  }
+  /** Set while the 2004 look is on: the bloom renders the frame instead of the renderer. */
+  let composer: Composer | undefined;
+  let eraComposer: Composer | undefined;
+  let loud = false;
   function resize(): void {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    lens.scale((width / 800) * (loud ? 1.7 : 1));
+    composer?.setSize(width, height);
   }
   const observer = new ResizeObserver(([entry]) => {
     if (!entry) return;
@@ -412,8 +480,18 @@ export function raiseIsland(stage: HTMLElement): () => void {
       house.position.y = anchor.y * eased;
     }
     if (plumbob && !reduceMotion) plumbob.rotation.y = now * 0.0012;
+    if (!reduceMotion) water.swell.offset.set(now * 2e-5, now * 1.3e-5);
     const moved = controls.update();
-    renderer.render(scene, camera);
+    eye.copy(camera.position);
+    const glint = glintPoint([eye.x, eye.y, eye.z], BACKLIGHT);
+    flare.visible =
+      glint !== null &&
+      Math.abs(glint[0]) < 1.02 &&
+      Math.abs(glint[1]) < ISLAND_DEPTH + 0.02 &&
+      heightAt(glint[0], glint[1]) < -0.02;
+    if (glint) flare.position.set(glint[0], 0.005, glint[1]);
+    if (composer) composer.render();
+    else renderer.render(scene, camera);
 
     for (const li of labels) {
       const anchor = anchors.get(li.dataset.place ?? "");
@@ -426,14 +504,15 @@ export function raiseIsland(stage: HTMLElement): () => void {
       placed.set(li, transform);
       li.style.transform = transform;
     }
-    if (t < 1 || controls.autoRotate || moved) wake();
+    // The water keeps moving while the model is on screen, unless motion is reduced.
+    if (t < 1 || controls.autoRotate || moved || !reduceMotion) wake();
   }
   // Typing "voxel" (src/scripts/egg.ts) swaps the layers for stacked cubes and back.
   let voxels: Promise<{ mesh: Object3D; dispose(): void }> | undefined;
   async function loadVoxels() {
     const { buildVoxels } = await import("./island-voxel");
     const built = buildVoxels(
-      LEVELS.map((_, index) => token(stage, `--land-${index + 1}`)),
+      TROPIC_LAYERS.map((name) => token(stage, name)),
       LAYER
     );
     if (gone) built.dispose();
@@ -453,14 +532,62 @@ export function raiseIsland(stage: HTMLElement): () => void {
   }
   stage.addEventListener("island-voxel", toggleVoxels);
 
+  /*
+  Typing "2004" turns on the look of a game from that year: everything bright
+  glows, and the sun and its flare are turned up. The bloom loads only then.
+  */
+  let era: Promise<void> | undefined;
+  async function loadEra(): Promise<void> {
+    const [
+      { EffectComposer },
+      { RenderPass },
+      { UnrealBloomPass },
+      { OutputPass },
+    ] = await Promise.all([
+      import("three/addons/postprocessing/EffectComposer.js"),
+      import("three/addons/postprocessing/RenderPass.js"),
+      import("three/addons/postprocessing/UnrealBloomPass.js"),
+      import("three/addons/postprocessing/OutputPass.js"),
+    ]);
+    if (gone) return;
+    const built = new EffectComposer(renderer);
+    built.setPixelRatio(renderer.getPixelRatio());
+    built.addPass(new RenderPass(scene, camera));
+    built.addPass(
+      new UnrealBloomPass(new Vector2(width, height), 0.8, 0.5, 0.78)
+    );
+    built.addPass(new OutputPass());
+    built.setSize(width, height);
+    composer = loud ? built : undefined;
+    eraComposer = built;
+  }
+  function toggleEra(): void {
+    loud = stage.dataset.era !== "2004";
+    if (loud) stage.dataset.era = "2004";
+    else delete stage.dataset.era;
+    backlight.intensity = loud ? 2.4 : 1.3;
+    resize();
+    era ??= loadEra();
+    void era.then(() => {
+      composer = loud ? eraComposer : undefined;
+      wake();
+    });
+    wake();
+  }
+  stage.addEventListener("island-2004", toggleEra);
+
   stage.toggleAttribute("data-raised", true);
   wake();
 
   return () => {
     gone = true;
     stage.removeEventListener("island-voxel", toggleVoxels);
+    stage.removeEventListener("island-2004", toggleEra);
     void voxels?.then((built) => built.dispose());
+    void era?.then(() => eraComposer?.dispose());
+    flare.dispose();
     delete stage.dataset.view;
+    delete stage.dataset.era;
     cancelAnimationFrame(frame);
     observer.disconnect();
     visibility.disconnect();

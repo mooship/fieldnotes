@@ -4,6 +4,7 @@
 /* Code blocks keep one light surface in both schemes (--code-bg #e9e3d7), so the syntax colours in src/lib/code-theme.ts are measured against it once: text #26231f 12.24, comment #5f584b 5.51, keyword #a3201a 5.91, string #1e6b2e 5.14, constant #1d4f91 6.37, function #6a3aa8 5.90, parameter #8a4b00 5.32. */
 /* The island map: sea, seven land tints from the coast to the summit, brown contours and jacaranda pictograms. Labels sit on paper plates, so the tints carry no text. */
 /* The three suns on the shelf (a core and its glow) and the plumbob over the island's house are decorative, but the core and the plumbob hold 3:1 against paper so they never fade out. */
+/* The raised 3D island is a tropical model, after island games of the early 2000s: turquoise shallows into deep blue, a sand ring, jungle and rock, and palms. Moonlit by night. The flat map keeps its survey tints, and nothing on these colours carries text. */
 /* Spacing runs on a 4px unit. Controls are at least 44px tall. */
 :root {
   color-scheme: light dark;
@@ -36,6 +37,17 @@
   --star-core: #b4500c;
   --star-rim: #d98a2b;
   --plumbob: #2b8a2b;
+  --tropic-shallow: #3fd2c7;
+  --tropic-deep: #1b6fae;
+  --tropic-surf: #c9f3ea;
+  --tropic-sand: #f1dfa8;
+  --tropic-grass: #9ccf5a;
+  --tropic-jungle: #4fa046;
+  --tropic-canopy: #2f7d3c;
+  --tropic-rock: #9b8b72;
+  --tropic-peak: #c2b59c;
+  --tropic-trunk: #8a6640;
+  --tropic-sun: #fff0c8;
   --code-bg: #e9e3d7;
   --code-ink: #26231f;
   --sun-core: #ffe9a8;
@@ -95,5 +107,16 @@
     --star-core: #ffd27a;
     --star-rim: #e8873a;
     --plumbob: #62d655;
+    --tropic-shallow: #1e6a6c;
+    --tropic-deep: #0b2238;
+    --tropic-surf: #4f8f8e;
+    --tropic-sand: #8d7f5c;
+    --tropic-grass: #3f6a35;
+    --tropic-jungle: #2d5530;
+    --tropic-canopy: #224628;
+    --tropic-rock: #5b5447;
+    --tropic-peak: #6e6656;
+    --tropic-trunk: #5a4630;
+    --tropic-sun: #c9d4ff;
   }
 }
