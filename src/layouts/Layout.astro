@@ -277,7 +277,13 @@ const jsonLd = {
           </ul>
         </nav>
       </div>
-      <p class="meta-label">© {SITE_AUTHOR} · Pretoria, South Africa</p>
+      <div class="footer-base">
+        <p class="meta-label">© {SITE_AUTHOR} · Pretoria, South Africa</p>
+        <span class="creature" data-creature aria-hidden="true"></span>
+        <button type="button" class="sound-toggle" data-sound aria-pressed="false" hidden>
+          Sound <span data-sound-state aria-hidden="true">off</span>
+        </button>
+      </div>
       <p class="visually-hidden" role="status" data-copy-status></p>
     </footer>
     <p class="print-block">

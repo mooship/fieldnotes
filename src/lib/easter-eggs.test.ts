@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   advanceSequence,
+  CHEATS,
+  chickenWalks,
+  countUp,
+  formatSimoleons,
+  grumpyLine,
+  HK_LINES,
+  hkLine,
   incrementSessionCount,
   isJacarandaSeason,
   isTypingTarget,
@@ -127,5 +134,78 @@ describe("petal", () => {
 
   it("gives the same layout every time", () => {
     expect(petal(5, 14)).toEqual(petal(5, 14));
+  });
+});
+
+describe("hkLine", () => {
+  it("starts with the greeting and rotates through every line", () => {
+    expect(hkLine(1)).toBe(HK_LINES[0]);
+    expect(hkLine(HK_LINES.length + 1)).toBe(HK_LINES[0]);
+    expect(new Set(HK_LINES.map((_, i) => hkLine(i + 1))).size).toBe(
+      HK_LINES.length
+    );
+  });
+
+  it("treats a count below 1 as the first summons", () => {
+    expect(hkLine(0)).toBe(HK_LINES[0]);
+  });
+
+  it("calls the visitor meatbag at least once", () => {
+    expect(HK_LINES.some((line) => line.includes("meatbag"))).toBe(true);
+  });
+});
+
+describe("formatSimoleons", () => {
+  it("writes the § sign and thousands commas", () => {
+    expect(formatSimoleons(0)).toBe("§0");
+    expect(formatSimoleons(1000)).toBe("§1,000");
+    expect(formatSimoleons(1051000)).toBe("§1,051,000");
+  });
+
+  it("rounds to whole Simoleons", () => {
+    expect(formatSimoleons(999.6)).toBe("§1,000");
+  });
+
+  it("has an amount for each cheat", () => {
+    expect(CHEATS.rosebud).toBe(1000);
+    expect(CHEATS.motherlode).toBe(50000);
+  });
+});
+
+describe("countUp", () => {
+  it("runs from the start to the end", () => {
+    expect(countUp(0, 1000, 0)).toBe(0);
+    expect(countUp(0, 1000, 1)).toBe(1000);
+  });
+
+  it("eases out, so it is past halfway at the midpoint", () => {
+    expect(countUp(0, 1000, 0.5)).toBeGreaterThan(500);
+  });
+
+  it("clamps times outside 0 to 1", () => {
+    expect(countUp(0, 1000, -1)).toBe(0);
+    expect(countUp(0, 1000, 2)).toBe(1000);
+  });
+});
+
+describe("grumpyLine", () => {
+  it("says nothing for the first two visits", () => {
+    expect(grumpyLine("The keep", 1)).toBeUndefined();
+    expect(grumpyLine("The keep", 2)).toBeUndefined();
+  });
+
+  it("gets testier, then settles on the last line", () => {
+    const lines = [3, 4, 5, 6].map((n) => grumpyLine("The keep", n));
+    expect(new Set(lines).size).toBe(4);
+    expect(grumpyLine("The keep", 20)).toBe(lines[3]);
+    for (const line of lines) expect(line).toMatch(/^The keep /);
+  });
+});
+
+describe("chickenWalks", () => {
+  it("walks about one time in three", () => {
+    expect(chickenWalks(() => 0)).toBe(true);
+    expect(chickenWalks(() => 0.34)).toBe(true);
+    expect(chickenWalks(() => 0.35)).toBe(false);
   });
 });
