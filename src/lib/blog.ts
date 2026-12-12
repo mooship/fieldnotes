@@ -164,6 +164,20 @@ export function getAllTags(posts: TaggedPost[]): TagSummary[] {
     .toSorted((a, b) => a.tag.localeCompare(b.tag));
 }
 
+/** A tag gets a page of its own once this many posts carry it. */
+const MIN_POSTS_PER_TAG_PAGE = 2;
+
+/**
+Returns the tags that get a page of their own: those carried by at least
+`MIN_POSTS_PER_TAG_PAGE` posts. A page listing one post is a dead end, so
+the rest are shown as plain text.
+*/
+export function getTagPages(posts: TaggedPost[]): TagSummary[] {
+  return getAllTags(posts).filter(
+    ({ count }) => count >= MIN_POSTS_PER_TAG_PAGE
+  );
+}
+
 /**
 Filters `posts` down to those carrying a tag that slugifies to `tagSlug`.
 */

@@ -1,11 +1,14 @@
 ---
-import { getTagSlug } from "../lib/blog";
+import { getBlogPosts, getTagPages, getTagSlug } from "../lib/blog";
 
 interface Props {
   tags: string[];
 }
 
 const { tags } = Astro.props;
+const withPages = new Set(
+  getTagPages(await getBlogPosts()).map(({ slug }) => slug)
+);
 ---
 
 {tags.length > 0 && (
@@ -13,9 +16,13 @@ const { tags } = Astro.props;
     {tags.map((tag: string, index: number) => (
       <>
         {index > 0 && " · "}
-        <a class="nav-link" href={`/blog/tags/${getTagSlug(tag)}`}>
-          {tag}
-        </a>
+        {withPages.has(getTagSlug(tag)) ? (
+          <a class="nav-link" href={`/blog/tags/${getTagSlug(tag)}`}>
+            {tag}
+          </a>
+        ) : (
+          <span class="tag-text">{tag}</span>
+        )}
       </>
     ))}
   </p>
@@ -26,7 +33,8 @@ const { tags } = Astro.props;
     margin: var(--s2) 0 0 0;
   }
 
-  .nav-link {
+  .nav-link,
+  .tag-text {
     display: inline-flex;
     align-items: center;
     min-height: var(--target);

@@ -42,6 +42,16 @@ test.describe("navigation and focus", () => {
     await expect(page.locator("#main-content")).toBeFocused();
   });
 
+  test("the main nav lists the sections, with no Home link", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("navigation", { name: "Main" }).getByRole("link")
+    ).toHaveText(["Work", "Projects", "Writing", "Now"]);
+    await expect(page.locator(".site-brand")).toHaveAttribute("href", "/");
+  });
+
   test("the main nav marks the current page", async ({ page }) => {
     await page.goto("/projects/mapcairn");
     const current = page
@@ -51,12 +61,16 @@ test.describe("navigation and focus", () => {
     await page.goto("/now");
     await expect(current).toHaveText("Now");
     await page.goto("/blog/coldest-summer-we-have-left");
+    await expect(current).toHaveText("Writing");
+    await page.goto("/");
+    await expect(current).toHaveCount(0);
+    await page.goto("/shelf");
     await expect(current).toHaveCount(0);
     await expect(
       page
         .getByRole("navigation", { name: "More" })
         .locator('[aria-current="page"]')
-    ).toHaveText("Writing");
+    ).toHaveText("Shelf");
   });
 
   test("the main nav fits on one line on a phone", async ({ page }) => {
@@ -252,6 +266,74 @@ test.describe("layout", () => {
   });
 });
 
+test.describe("home page", () => {
+  test("projects come first, then the island, writing and now", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const order = await page
+      .locator("#h-projects, #h-island, #h-writing, #h-now")
+      .evaluateAll((els) => els.map((el) => el.id));
+    expect(order).toEqual(["h-projects", "h-island", "h-writing", "h-now"]);
+    await expect(
+      page.locator("#projects img[src='/img/mapcairn-playground.webp']")
+    ).toHaveAttribute("width", "1280");
+  });
+
+  test("now shows two lines from the Now page and links to the rest", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const now = page.locator(".sheet-body.now");
+    await expect(now.getByRole("heading", { level: 2 })).toHaveText([
+      "What I’m doing",
+      "What I’m reading",
+    ]);
+    await expect(
+      now.getByRole("link", { name: "More on the Now page" })
+    ).toHaveAttribute("href", "/now");
+  });
+
+  test("the email button opens a mail to the contact address", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Email me" })).toHaveAttribute(
+      "href",
+      /^mailto:/
+    );
+  });
+
+  test("every badge is a link to a page that exists", async ({ page }) => {
+    await page.goto("/");
+    const badges = page.locator(".badges li");
+    const links = page.locator(".badges li > a.badge");
+    await expect(links).toHaveCount(await badges.count());
+    const hrefs = await links.evaluateAll((els) =>
+      els.map((el) => (el as HTMLAnchorElement).getAttribute("href"))
+    );
+    for (const href of hrefs) {
+      const response = await page.request.get(href as string);
+      expect(response.status(), href as string).toBe(200);
+    }
+  });
+});
+
+test.describe("tags", () => {
+  test("a tag on one post is plain text and has no page", async ({ page }) => {
+    await page.goto("/blog/hello-world");
+    const tags = page.locator(".post-tags").first();
+    await expect(tags.getByRole("link", { name: "personal" })).toHaveAttribute(
+      "href",
+      "/blog/tags/personal"
+    );
+    await expect(tags.getByRole("link", { name: "meta" })).toHaveCount(0);
+    await expect(tags).toContainText("meta");
+    expect((await page.request.get("/blog/tags/meta")).status()).toBe(404);
+    expect((await page.request.get("/blog/tags/personal")).status()).toBe(200);
+  });
+});
+
 test.describe("fonts", () => {
   test("both typefaces are served from the site and the reading face loads", async ({
     page,
@@ -340,10 +422,17 @@ test.describe("without JavaScript", () => {
 
   test("the home page still has all of its content", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "software should belong to the people who use it"
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Hi, I'm Timothy. I build GIS software and open-source mapping tools."
     );
     await expect(page.getByRole("heading", { name: "MapCairn" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "See MapCairn" })
+    ).toHaveAttribute("href", "/projects/mapcairn");
+    await expect(page.getByRole("link", { name: "Email me" })).toHaveAttribute(
+      "href",
+      "/work#contact"
+    );
     await expect(
       page.getByRole("link", { name: "Email", exact: true })
     ).toBeVisible();

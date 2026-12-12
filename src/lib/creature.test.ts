@@ -65,6 +65,16 @@ describe("creatureStage", () => {
   });
 });
 
+it("names the stages after Spore's", () => {
+  expect(CREATURE_STAGES.map((stage) => stage.name)).toEqual([
+    "Cell",
+    "Creature",
+    "Tribe",
+    "Civilization",
+    "Space",
+  ]);
+});
+
 it("stores pages under one key", () => {
   expect(PAGES_KEY).toBe("creature-pages");
 });

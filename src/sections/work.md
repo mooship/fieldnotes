@@ -1,8 +1,8 @@
-I'm a full-stack developer in Pretoria. By day I build GIS and reporting software for retail analytics in .NET, JavaScript and Microsoft SQL Server. Before that I built valuation and credit-risk software for banks, lenders and insurers. I'd like mapping to be the whole job. Outside work I build open-source mapping tools. I work remotely from South Africa, and I'd like to hear from web mapping and geospatial software teams.
+I'm a full-stack developer in Pretoria. By day I build GIS and reporting software for retail analytics in .NET, JavaScript and Microsoft SQL Server. Earlier in this contract I built property valuation software for banks and lenders. Before that, at Entelect, I built credit-risk, sales-planning and insurance software for Standard Bank, De Beers and Munich RE. I'd like mapping to be the whole job. Outside work I build open-source mapping tools. I work remotely from South Africa.
 
 ## Open source
 
-- [MapCairn](/projects/mapcairn) is a MapLibre and Lit toolkit for maps that serve the public, with typed design tokens and a live reference site. No accounts, cookies or tracking.
+- [MapCairn](/projects/mapcairn) is an open-source map interface for MapLibre GL JS: search, measuring, drawing, a layers panel and keyboard support in one `<mapcairn-map>` tag that works with any framework. No accounts, cookies or tracking.
 - [geolint](/projects/geolint) is a GeoJSON linter, as a command and a library, that catches swapped coordinates, wrong winding and antimeridian crossings that schema validation passes. Apache-2.0, on npm.
 
 I'm looking for GIS and mapping projects to contribute to. If you maintain one and have an issue that suits a newcomer, or you want help with something small, [get in touch](#contact).
@@ -20,9 +20,9 @@ A software consultancy. I'm on contract with a property data and analytics compa
 
 ### [Entelect Software](https://entelect.com/)
 
-**Software Engineer · January 2021 to January 2023**
-
 **Intermediate Software Engineer · January 2023 to October 2024**
+
+**Software Engineer · January 2021 to January 2023**
 
 - Standard Bank: built .NET integrations for credit-risk calculations and tools to digitise credit applications, and moved the CMT projects from .NET Core 3.1 to .NET 6.
 - De Beers Group: delivered the Sales Planning System and Sightholder Portal end to end with .NET, React, Docker and SQL Server.
@@ -31,8 +31,8 @@ A software consultancy. I'm on contract with a property data and analytics compa
 ## Skills
 
 - At work: JavaScript, C#, .NET, SQL Server.
-- Outside work: TypeScript, React, Astro, Cloudflare.
-- Mapping: MapLibre GL JS, GeoJSON, Lit.
+- Outside work: TypeScript, React, Lit, Astro, Cloudflare.
+- Mapping: MapLibre GL JS, GeoJSON (RFC 7946), map projections, OGC API Features, WMS and WMTS.
 - Also shipped with: Node.js, Express, Angular, Vue, PostgreSQL, Azure, Bicep, Terraform.
 - Delivery: Git, Vite, GitHub Actions, Azure DevOps, GitLab CI/CD.
 
@@ -45,7 +45,7 @@ Graduated cum laude. Golden Key International Honour Society inductee.
 
 ## Contact
 
-I'm happy in my current role. If you build web mapping or geospatial software, or run a remote team that could use a full-stack developer with a serious interest in maps, I'd like to hear from you. MapCairn and geolint are the best picture of how I work.
+I like my current role, and I'd like mapping to be the whole job. If you build web mapping or geospatial software, or run a remote team that could use a full-stack developer with a serious interest in maps, I'd like to hear from you. MapCairn and geolint are the best picture of how I work.
 
 [LinkedIn](https://www.linkedin.com/in/timothybrits) and [GitHub](https://github.com/Mooship) have the rest.
 

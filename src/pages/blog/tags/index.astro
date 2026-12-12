@@ -3,18 +3,18 @@ import BackLink from "../../../components/BackLink.astro";
 import Layout from "../../../layouts/Layout.astro";
 import PageHead from "../../../components/PageHead.astro";
 import {
-  getAllTags,
   getBlogPosts,
+  getTagPages,
   SITE_TITLE,
 } from "../../../lib/blog";
 
 const posts = await getBlogPosts();
-const tags = getAllTags(posts);
+const tags = getTagPages(posts);
 ---
 
 <Layout
   title={`Tags · ${SITE_TITLE}`}
-  description="Every topic Timothy Brits writes about, with the number of posts under each tag."
+  description="The topics Timothy Brits has written about more than once, with the number of posts under each tag."
   sheet="Writing · Tags"
   type="website"
 >

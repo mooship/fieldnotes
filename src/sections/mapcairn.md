@@ -21,13 +21,13 @@ A map renderer draws a map and leaves everything around it to you: search, zoom 
 
 The map is one custom element. Everything it talks to (search, routing, geolocation, storage, the clipboard, the map engine) sits behind a small interface, and each interface has an in-memory fake. That lets the whole interface be tested without WebGL or a network, and lets a host swap in its own provider.
 
-A layer is data: one definition describes a feed, a set of raster or vector tiles, a heatmap or a query for what is in view, and the SDK draws it, builds its key and validates it. Apart from the basemap, nothing is requested until a person asks, so a layer loads when it is switched on and a search when it is submitted. The one exception is optional search suggestions, which a host can turn on and which send the text typed so far. The SDK has no accounts and no tracking.
+Apart from the basemap, nothing is requested until a person asks, so a layer loads when it is switched on and a search when it is submitted. The one exception is optional search suggestions, which a host can turn on and which send the text typed so far. The SDK has no accounts and no tracking.
 
 The SDK is split into five packages: `core`, `map`, `theme`, the MapLibre adapter and the `sdk` package that bundles them. Most apps install only `@mapcairn/sdk`.
 
 ## Why it exists
 
-I could not find a free, open-source SDK that gave a developer the finished interface around a map, not only the map itself. Commercial toolkits do that well. The open ones I found draw the map and leave search, measuring, drawing, layers, credits, keyboard support and translation to you. MapCairn is my attempt at the open version.
+I could not find a free, open-source SDK that gave a developer the finished interface around a map, not only the map itself. Commercial toolkits do that well. The open ones I found draw the map and leave the rest of the interface to you. MapCairn is my attempt at the open version.
 
 I also wanted to learn GIS properly, and building a toolkit forces that: to offer a layer you have to understand tiles, web mercator and the services real data comes from, and to measure a line you have to decide what a distance means on a globe.
 
@@ -65,10 +65,6 @@ A page with no build step can load the element from files copied out of the pack
 ```
 
 The documentation has the complete page, the files to copy and a guide for apps that use a bundler.
-
-## What to know before using it
-
-The SDK is before 1.0. While the version starts with 0, a minor release can break the public API, and the changelog names each breaking change. It is code, not a hosted service: you choose and host your own tile, search and routing providers. It does not do GIS analysis, it works only with MapLibre GL JS, and it does not offer 3D terrain.
 
 ## Source
 
