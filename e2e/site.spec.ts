@@ -308,7 +308,9 @@ test.describe("without JavaScript", () => {
     await expect(
       page.getByRole("link", { name: "Email", exact: true })
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "email me" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "hear from you" })
+    ).toBeVisible();
     await expect(page.locator("[data-sound]")).toBeHidden();
   });
 });
