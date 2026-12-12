@@ -1,6 +1,7 @@
 ---
 import BackLink from "../../components/BackLink.astro";
 import Layout from "../../layouts/Layout.astro";
+import PageHead from "../../components/PageHead.astro";
 import { SITE_TITLE } from "../../lib/blog";
 import { Content as ProjectContent } from "../../sections/mapcairn.md";
 ---
@@ -14,7 +15,7 @@ import { Content as ProjectContent } from "../../sections/mapcairn.md";
   type="website"
 >
   <div class="page">
-    <h1 class="page-title">MapCairn</h1>
+    <PageHead title="MapCairn" />
     <ProjectContent />
     <BackLink />
   </div>

@@ -2,6 +2,7 @@
 import BackLink from "../../../components/BackLink.astro";
 import PostListItem from "../../../components/PostListItem.astro";
 import Layout from "../../../layouts/Layout.astro";
+import PageHead from "../../../components/PageHead.astro";
 import {
   getAllTags,
   getBlogPosts,
@@ -29,7 +30,7 @@ const { tag, posts } = Astro.props;
 >
   <div class="page">
     <p class="meta-label eyebrow">Tag</p>
-    <h1 class="page-title">{tag}</h1>
+    <PageHead title={tag} />
     <ul class="wide post-list">
       {posts.map((post) => (
         <PostListItem post={post} level={2} />

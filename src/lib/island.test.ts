@@ -5,8 +5,10 @@ import {
   contourPaths,
   DEPTHS,
   exploredLabel,
+  gridRef,
   heightAt,
   ISLAND_DEPTH,
+  LANDMARK_ICONS,
   LANDMARKS,
   type Landmark,
   LEVELS,
@@ -17,6 +19,7 @@ import {
   MINOR_LEVELS,
   markBox,
   type PlateLayout,
+  pageLandmarks,
   parseVisited,
   plateBox,
   recordVisit,
@@ -228,5 +231,51 @@ describe("fog of war", () => {
     expect(exploredLabel(new Set(["camp"]))).toBe(
       `Explored 1 of ${LANDMARKS.length}`
     );
+  });
+});
+
+describe("pageLandmarks", () => {
+  it("finds the landmark for a page and the pages under it", () => {
+    expect(pageLandmarks("/work").map((l) => l.id)).toEqual(["harbour"]);
+    expect(pageLandmarks("/blog/some-post").map((l) => l.id)).toEqual([
+      "library",
+    ]);
+    expect(pageLandmarks("/projects/").map((l) => l.id)).toEqual(["workshop"]);
+  });
+
+  it("finds every landmark on the shelf, ignoring their anchors", () => {
+    expect(pageLandmarks("/shelf").map((l) => l.id)).toEqual([
+      "observatory",
+      "ruins",
+      "house",
+      "keep",
+      "greenhouse",
+    ]);
+  });
+
+  it("finds nothing for a page off the map", () => {
+    expect(pageLandmarks("/uses")).toEqual([]);
+    expect(pageLandmarks("/")).toEqual([]);
+  });
+});
+
+describe("gridRef", () => {
+  it("names a landmark's square on the map grid", () => {
+    for (const landmark of LANDMARKS) {
+      expect(gridRef(landmark)).toMatch(/^[A-H][1-6]$/);
+    }
+  });
+
+  it("matches the column letters and row numbers drawn on the map", () => {
+    expect(gridRef({ x: -0.99, y: -0.69 })).toBe("A1");
+    expect(gridRef({ x: 0.99, y: 0.69 })).toBe("H6");
+  });
+});
+
+describe("LANDMARK_ICONS", () => {
+  it("has a pictogram for every landmark", () => {
+    for (const landmark of LANDMARKS) {
+      expect(LANDMARK_ICONS[landmark.icon].length).toBeGreaterThan(0);
+    }
   });
 });

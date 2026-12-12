@@ -1,0 +1,57 @@
+---
+import {
+  contourPaths,
+  gridRef,
+  LANDMARK_ICONS,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  pageLandmarks,
+  toMap,
+} from "../lib/island";
+
+/**
+The top of a standalone page: where the page sits on the island (its landmark,
+grid square and a small locator map with a pin) and the page's one h1. A page
+with no landmark is marked as off the map and gets no locator.
+*/
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const landmarks = pageLandmarks(Astro.url.pathname);
+const first = landmarks[0];
+const coast = contourPaths([0], 32)[0]?.d ?? "";
+const pins = landmarks.map((landmark) => toMap([landmark.x, landmark.y]));
+const kicker =
+  landmarks.length > 1
+    ? `${landmarks.length} landmarks on the island`
+    : first
+      ? `${first.name} · Grid ${gridRef(first)}`
+      : "Off the map";
+---
+
+<header class="page-head">
+  <p class="page-kicker meta-label" aria-hidden="true">
+    {landmarks.length === 1 && first && (
+      <svg class="page-kicker-icon" viewBox="-12 -18 24 30" aria-hidden="true" focusable="false">
+        {LANDMARK_ICONS[first.icon].map((d) => <path d={d} />)}
+      </svg>
+    )}
+    <span>{kicker}</span>
+  </p>
+  <h1 class="page-title">{title}</h1>
+  {landmarks.length > 0 && (
+    <div class="locator no-print" aria-hidden="true">
+      <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true" focusable="false">
+        <path class="locator-land" d={coast} />
+        {pins.map(([x, y]) => (
+          <circle class="locator-halo" cx={x.toFixed(1)} cy={y.toFixed(1)} r="70" />
+        ))}
+        {pins.map(([x, y]) => (
+          <circle class="locator-pin" cx={x.toFixed(1)} cy={y.toFixed(1)} r="24" />
+        ))}
+      </svg>
+    </div>
+  )}
+</header>

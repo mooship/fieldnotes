@@ -1,6 +1,7 @@
 ---
 import BackLink from "../../../components/BackLink.astro";
 import Layout from "../../../layouts/Layout.astro";
+import PageHead from "../../../components/PageHead.astro";
 import {
   getAllTags,
   getBlogPosts,
@@ -18,7 +19,7 @@ const tags = getAllTags(posts);
   type="website"
 >
   <div class="page">
-    <h1 class="page-title">Tags</h1>
+    <PageHead title="Tags" />
     {tags.length === 0 ? (
       <p class="empty">No tags yet.</p>
     ) : (

@@ -1,6 +1,7 @@
 ---
 import BackLink from "../components/BackLink.astro";
 import Layout from "../layouts/Layout.astro";
+import PageHead from "../components/PageHead.astro";
 import { SITE_TITLE } from "../lib/blog";
 import { Content as ColophonContent } from "../sections/colophon.md";
 import { Content as UsesContent } from "../sections/uses.md";
@@ -13,7 +14,7 @@ import { Content as UsesContent } from "../sections/uses.md";
   type="website"
 >
   <div class="page">
-    <h1 class="page-title">Uses</h1>
+    <PageHead title="Uses" />
     <UsesContent />
     <section id="colophon" aria-labelledby="h-colophon">
       <h2 id="h-colophon">This site</h2>

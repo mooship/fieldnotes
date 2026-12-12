@@ -271,6 +271,34 @@ export interface Landmark {
   side: LabelSide;
 }
 
+/** Each landmark's pictogram on a 24-unit grid centred on 0, drawn as strokes. */
+export const LANDMARK_ICONS: Readonly<Record<LandmarkIcon, readonly string[]>> =
+  {
+    lighthouse: [
+      "M-5 9L-3-7H3L5 9Z",
+      "M-4-12H4V-7H-4Z",
+      "M-5-12L0-17L5-12Z",
+      "M-4.2 1H4.2",
+    ],
+    library: [
+      "M-10 9H10V6H-10Z",
+      "M-10-3L0-10L10-3Z",
+      "M-6-3V6M-2-3V6M2-3V6M6-3V6",
+    ],
+    workshop: ["M-10 9V-2L-4-8V-2L2-8V-2L8-8V9Z", "M-2 9V3H3V9"],
+    observatory: ["M-9 9V1H9V9Z", "M-8 1A8 8 0 0 1 8 1", "M1-5L7-11"],
+    camp: ["M-10 9L0-7L10 9Z", "M-3 9L0 2L3 9", "M0-7V-14L5-12L0-10"],
+    ruins: [
+      "M-9 9V-6H-5V9Z",
+      "M-2 9V0L0 2L2-1V9Z",
+      "M5 9V-9H9V9Z",
+      "M-11-6H-3",
+    ],
+    house: ["M-9 9V-1H9V9Z", "M-11-1L0-9L11-1", "M-2 9V3H2V9"],
+    keep: ["M-7 9V-8H-4V-5H-1V-8H2V-5H5V-8H7V9Z", "M-2 9V3A2 2 0 0 1 2 3V9"],
+    greenhouse: ["M-10 9V0A10 8 0 0 1 10 0V9Z", "M-4-6V9M4-6V9M-10 3H10"],
+  };
+
 export type LabelSide = "below" | "above" | "right" | "left";
 
 export const LANDMARKS: readonly Landmark[] = [
@@ -534,4 +562,24 @@ export function recordVisit(raw: string | null, id: string): string {
 /** "Explored 3 of 9", for the sheet strip. */
 export function exploredLabel(visited: ReadonlySet<string>): string {
   return `Explored ${visited.size} of ${LANDMARKS.length}`;
+}
+
+/** Every landmark that lives on a page, matching its address without the anchor. */
+export function pageLandmarks(pathname: string): Landmark[] {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return LANDMARKS.filter(({ href }) => {
+    const base = href.split("#")[0];
+    return path === base || path.startsWith(`${base}/`);
+  });
+}
+
+const COLUMNS = "ABCDEFGH";
+const ROWS = 6;
+
+/** The map square a landmark sits in, as the letters and numbers round the map edge name it. */
+export function gridRef({ x, y }: Pick<Landmark, "x" | "y">): string {
+  const [mx, my] = toMap([x, y]);
+  const column = Math.min(Math.floor(mx / 100), COLUMNS.length - 1);
+  const row = Math.min(Math.floor(my / (MAP_HEIGHT / ROWS)), ROWS - 1);
+  return `${COLUMNS[column]}${row + 1}`;
 }
