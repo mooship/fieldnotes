@@ -55,7 +55,7 @@ for (const pre of document.querySelectorAll<HTMLElement>(".page pre")) {
   const bar = document.createElement("div");
   bar.className = "code-bar no-print";
   const language = pre.dataset.language;
-  if (language) {
+  if (language && language !== "text" && language !== "plaintext") {
     const label = document.createElement("span");
     label.className = "code-lang";
     label.textContent = language;

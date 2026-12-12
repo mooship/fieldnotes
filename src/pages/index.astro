@@ -334,6 +334,7 @@ const nowExcerpt = firstSections(await nowHtml(), 2);
 
   .sheet-figure img {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     height: auto;
     border: 1px solid var(--hairline);
@@ -357,6 +358,11 @@ const nowExcerpt = firstSections(await nowHtml(), 2);
     gap: 0 var(--s5);
     margin: var(--s4) 0 0 0;
     border-top: 1px solid var(--hairline);
+  }
+
+  /* The list already ends on a rule, so the links under it need no second one. */
+  .post-list + .more {
+    border-top: 0;
   }
 
   .more a {

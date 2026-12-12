@@ -73,6 +73,42 @@ test.describe("navigation and focus", () => {
     ).toHaveText("Shelf");
   });
 
+  for (const width of [320, 390]) {
+    test(`the shelf's landmarks are compact rows that never overlap at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/shelf");
+      const links = page
+        .getByRole("navigation", { name: "On the shelf" })
+        .getByRole("link");
+      await expect(links).toHaveCount(5);
+      const rows = await links.evaluateAll((elements) =>
+        elements.map((element) => {
+          const box = element.getBoundingClientRect();
+          const name = element
+            .querySelector(".shelf-map-name")
+            ?.getBoundingClientRect();
+          return {
+            top: box.top,
+            bottom: box.bottom,
+            left: box.left,
+            name: name?.height ?? 0,
+          };
+        })
+      );
+      rows.forEach((row, index) => {
+        expect(row.bottom - row.top).toBeLessThanOrEqual(64);
+        expect(row.name).toBeLessThan(30);
+        const next = rows[index + 1];
+        if (next) {
+          expect(next.left).toBe(row.left);
+          expect(next.top).toBeGreaterThanOrEqual(row.bottom);
+        }
+      });
+    });
+  }
+
   test("the main nav fits on one line on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto("/");

@@ -57,6 +57,8 @@ These days I play *The Sims 4*. It's a lot of fun, and in some ways it's closer 
 
 *Stardew Valley* is a joy to look at and harder to put down than you'd expect. Who doesn't want a farm of their own? The animals are adorable, and I'm rather sweet on Leah.
 
+Away from screens I like most board games. I don't have a favourite, and trivia, quiz and family games all count.
+
 <h2 id="where-it-started">Where it started</h2>
 
 My first computer was a birthday present in 2001. It ran Windows 98, and my dad sometimes switched it over to Windows 95. It never had ME. After 98 came XP, and that's when I started doing most of the computer stuff myself. My first console was the original PlayStation, with the first controller: a D-pad and no joysticks at all.
@@ -66,6 +68,10 @@ We didn't have reliable internet until we finally got ADSL, so most of my childh
 The original *Warcraft III*, before the remaster, had great campaigns. I played it over LAN plenty, but mostly I took on the AI in single-player skirmishes.
 
 I spent hundreds of hours in *Spore*, building my own creatures and playing through the stages. It needed the internet to install, which is what got my parents to buy the family a 3G modem.
+
+*Battlefield 3* was the first big game I played online. It and *Battlefield 4* were my main shooters for years. What I remember most is the chaos on Operation Métro, and the good friends I made there.
+
+Through high school I also put thousands of hours into *Dota 2*, and even played in a schools league, on a team that was rubbish by any fair measure. I'm over MOBAs these days.
 
 <h2 id="gardening">Gardening</h2>
 

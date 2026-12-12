@@ -1,4 +1,4 @@
-I'm a full-stack developer in Pretoria. By day I build GIS and reporting software for retail analytics in .NET, JavaScript and Microsoft SQL Server. Earlier in this contract I built property valuation software for banks and lenders. Before that, at Entelect, I built credit-risk, sales-planning and insurance software for Standard Bank, De Beers and Munich RE. I'd like mapping to be the whole job. Outside work I build open-source mapping tools. I work remotely from South Africa.
+I'm a full-stack developer in Pretoria, and I work remotely. By day I'm on contract through AgileBridge, building GIS and reporting software for retail analytics in .NET, JavaScript and Microsoft SQL Server. Earlier on the same contract I built property valuation software for banks and lenders. At Entelect I built credit-risk, sales-planning and insurance software for Standard Bank, De Beers and Munich RE. Outside work I build open-source mapping tools.
 
 ## Open source
 
