@@ -1,6 +1,6 @@
 ---
 title: "Age of Empires II"
-description: "Why Age of Empires II Definitive Edition is the perfect RTS, and my favourite game of all time."
+description: "Why Age of Empires II Definitive Edition is the perfect RTS, and the strategy game I always return to."
 pubDate: 2026-04-04
 tags:
   - "gaming"
