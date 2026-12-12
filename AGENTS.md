@@ -105,7 +105,7 @@ Posts are sorted newest-`pubDate`-first. Reading time, feed entries, and the pos
 
 **Editing home page sections:** `src/pages/index.astro` is a hero (the statement is a constant in that file, in the owner's words, and the no-JavaScript e2e test asserts part of it; `intro.md` is the line under it, followed by a `no-print` row of `app-button` links) and three numbered sheets: Projects (`opensource.md`, HTML cards, also shown on `/projects`), Writing (the two newest posts through `PostListItem`) and Now (`now.md`, whose `##` headings become the labels). The footer renders `personal.md` (the elsewhere links and the email copy button) and has a sentence about Malak with a link to `/malak`, which renders `malak.md` on a page of its own; it is in the footer on every page, deliberately not in the nav or the home page body; keep its wording the owner's.
 
-**Editing `/now`, `/work`, `/uses`, `/colophon` or `/malak`:** edit the matching `.md` file in `src/sections/` directly; the page files are thin wrappers. `work.md` is the condensed CV, including skills, selected client work, education and email contact.
+**Editing `/now`, `/work`, `/uses` or `/malak`:** edit the matching `.md` file in `src/sections/` directly; the page files are thin wrappers. `/uses` also renders `colophon.md` (h3 headings, under its "This site" h2), and `/colophon` redirects to it in `public/_redirects`. `work.md` is the condensed CV, including skills, selected client work, education and email contact.
 
 ## Tests
 
@@ -170,7 +170,7 @@ Workers static assets reads `public/_headers` and `public/_redirects` natively. 
 
 **Health check:** `GET` and `HEAD /health` (`src/pages/health.ts`, `prerender = false`) return 200 with `{"status":"ok"}`, `Content-Type: application/json` and `Cache-Control: no-store`, built by `healthResponse` in `src/lib/health.ts`. It is for uptime monitors and proves only that the Worker answers. It must stay on demand, since a prerendered file would be served by the static assets layer. Worker responses do not get `public/_headers`, so it carries no security headers. It is `Disallow`ed in `robots.txt` and is not in the sitemap or `llms.txt`.
 
-**Standalone pages:** `/now`, `/work`, `/uses`, `/colophon` and `/malak` import markdown from `src/sections/` and use the `.page` reading column; `/projects` shows the same cards as the home page, and `/projects/mapcairn` and `/projects/geolint` hold the long write-ups. Add new routes to `MORE_NAV` (or `NAV`, if one of the four header links should give way), to `llms.txt`, and to the e2e page list; the sitemap and search index are generated automatically.
+**Standalone pages:** `/now`, `/work`, `/uses` and `/malak` import markdown from `src/sections/` and use the `.page` reading column; `/projects` shows the same cards as the home page, and `/projects/mapcairn` and `/projects/geolint` hold the long write-ups. Add new routes to `MORE_NAV` (or `NAV`, if one of the four header links should give way), to `llms.txt`, and to the e2e page list; the sitemap and search index are generated automatically.
 
 **Components:** `Contour.astro` (the decorative hill), `Tatreez.astro` (the stitched star on `/malak` and its share card, drawn from `src/lib/tatreez.ts`), `PostListItem.astro` and `TagList.astro`.
 

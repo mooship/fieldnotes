@@ -14,7 +14,6 @@ const PAGES = [
   "/now",
   "/shelf",
   "/uses",
-  "/colophon",
   "/malak",
   "/this-page-does-not-exist",
 ];
@@ -40,20 +39,20 @@ test.describe("navigation and focus", () => {
   });
 
   test("the main nav marks the current page", async ({ page }) => {
-    await page.goto("/blog/coldest-summer-we-have-left");
+    await page.goto("/projects/mapcairn");
     const current = page
       .getByRole("navigation", { name: "Main" })
       .locator('[aria-current="page"]');
-    await expect(current).toHaveText("Writing");
+    await expect(current).toHaveText("Projects");
     await page.goto("/now");
     await expect(current).toHaveText("Now");
-    await page.goto("/projects/mapcairn");
+    await page.goto("/blog/coldest-summer-we-have-left");
     await expect(current).toHaveCount(0);
     await expect(
       page
         .getByRole("navigation", { name: "More" })
         .locator('[aria-current="page"]')
-    ).toHaveText("Projects");
+    ).toHaveText("Writing");
   });
 
   test("the main nav fits on one line on a phone", async ({ page }) => {
@@ -264,7 +263,7 @@ test.describe("schemes", () => {
   }) => {
     const context = await browser.newContext({ forcedColors: "active" });
     const page = await context.newPage();
-    await page.goto("/blog");
+    await page.goto("/now");
     const underlined = await page
       .locator(".site-header nav a")
       .evaluateAll((els) =>
@@ -274,7 +273,7 @@ test.describe("schemes", () => {
           )
           .map((el) => el.textContent)
       );
-    expect(underlined).toEqual(["Writing"]);
+    expect(underlined).toEqual(["Now"]);
     await page.goto("/");
     const border = await page
       .locator(".app-button")

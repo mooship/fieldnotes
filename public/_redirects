@@ -1,3 +1,6 @@
 /1999 / 301
 /1999/* / 301
 /blog/local-elections-4-november /blog 301
+/colophon /uses#colophon 301
+/colophon/ /uses#colophon 301
+/colophon.md /uses.md 301

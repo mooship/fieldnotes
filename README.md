@@ -38,7 +38,7 @@ The dev server runs at http://localhost:4321.
 src/
   worker.ts         Worker entry: Markdown for Accept: text/markdown
   integrations/     Build step that writes a Markdown copy of every page
-  pages/            Routes: home, /work, /projects, /now, /uses, /colophon,
+  pages/            Routes: home, /work, /projects, /now, /shelf, /uses,
                     /malak, 404, feeds, robots.txt, llms.txt, llms-full.txt,
                     the blog (posts also as .md) and tags, OG images, /health
   sections/         Markdown for the home sheets and the standalone pages
@@ -57,7 +57,7 @@ e2e/                Playwright seed, site checks and axe scans
 ## Editing content
 
 1. The home page is `src/pages/index.astro`: a hero (the statement lives in that file, `intro.md` is the line under it) and three sheets. Projects is `opensource.md`, Writing is the two newest posts and Now is `now.md`. The footer shows `personal.md`. Malak is `malak.md`, on her own page at `/malak` and linked from the footer only.
-2. `/now`, `/work`, `/uses`, `/colophon` and `/malak` read the markdown file of the same name in `src/sections/`. The Work page is a short CV, not a second record of employment details.
+2. `/now`, `/work`, `/uses` and `/malak` read the markdown file of the same name in `src/sections/`; `/uses` also renders `colophon.md` under "This site", and `/colophon` redirects there. The Work page is a short CV, not a second record of employment details.
 3. Posts go in `src/content/blog/`. Frontmatter takes `title`, `description`, `pubDate`, `updatedDate`, `draft`, `featured` and `tags` (an array). `featured: true` puts a post in the Start here list on `/blog`. `draft: true` keeps a post out of the blog index, all three feeds, the sitemap and `llms.txt`.
 4. Run `pnpm run lint`, `pnpm test` and `pnpm run build` before pushing.
 
