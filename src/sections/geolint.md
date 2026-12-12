@@ -1,4 +1,4 @@
-geolint is a linter for GeoJSON. It is a `geolint` command and a TypeScript library, licensed under Apache-2.0, and it finds mistakes that a schema check passes.
+geolint is a linter for GeoJSON. It is a `geolint` command and a TypeScript library, licensed under Apache-2.0, and it finds mistakes that pass a schema check.
 
 ## The problem
 
@@ -49,7 +49,7 @@ The list of systems is short. Adding a national grid is one entry in a list, and
 
 ## Try it
 
-geolint 1.0.0 is on npm as `@mapcairn/geolint` and needs Node 22.20 or newer, with Node 22 or 24 recommended. Run it without installing, or install it as a command:
+geolint is on npm as `@mapcairn/geolint` and needs Node 22.20 or newer. Run it without installing, or install it as a command:
 
 ```text
 npx @mapcairn/geolint data.geojson

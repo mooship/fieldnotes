@@ -4,15 +4,15 @@ import PostListItem from "../../../components/PostListItem.astro";
 import Layout from "../../../layouts/Layout.astro";
 import PageHead from "../../../components/PageHead.astro";
 import {
-  getAllTags,
   getBlogPosts,
   getPostsByTag,
+  getTagPages,
   SITE_TITLE,
 } from "../../../lib/blog";
 
 export async function getStaticPaths() {
   const posts = await getBlogPosts();
-  const tags = getAllTags(posts);
+  const tags = getTagPages(posts);
   return tags.map(({ tag, slug }) => ({
     params: { tag: slug },
     props: { tag, posts: getPostsByTag(posts, slug) },

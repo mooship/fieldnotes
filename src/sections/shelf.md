@@ -1,4 +1,4 @@
-My favourite books, shows and games, and the garden. Each one has a place on [the island](/#h-island).
+My favourite books, shows and games, and the garden.
 
 <h2 id="science-fiction">Science fiction</h2>
 
@@ -29,11 +29,11 @@ Then there's *Altered Carbon*, where a mind can be stored and moved into a new b
 <button type="button" class="app-button" data-three-body-toggle hidden>Watch three suns</button>
 </div>
 
-<h2 id="old-republic">Star Wars: the Old Republic</h2>
+<h2 id="old-republic">Knights of the Old Republic</h2>
 
 *Star Wars: Knights of the Old Republic* is my favourite game of all time. I played it as a kid through the early and mid 2000s, before I'd even seen all six films, so it's the Star Wars I grew up with. Taris will always feel like my childhood, and Bastila Shan was my first crush.
 
-I got to the sequel, *Star Wars Knights of the Old Republic II: The Sith Lords*, years later, around the time it was "remastered", and I'm playing it again now. A remake of KOTOR is on the way, and I can hardly wait.
+I got to the sequel, *Star Wars: Knights of the Old Republic II: The Sith Lords*, years later, and I'm playing it again now. A remake of KOTOR is on the way, and I can hardly wait.
 
 What I love about both games is how many planets you get to visit. They feel galactic in scale despite their age.
 
@@ -68,7 +68,5 @@ The original *Warcraft III*, before the remaster, had great campaigns. I played 
 I spent hundreds of hours in *Spore*, building my own creatures and playing through the stages. It needed the internet to install, which is what got my parents to buy the family a 3G modem.
 
 <h2 id="gardening">Gardening</h2>
-
-Mostly a negotiation with the weather. The plants are winning.
 
 At the moment that means roses, wild iris, a palm, echeverias, aeonium, aloe, a flat-leaf succulent and spekboom. Nearly all of it is thriving, and I'm learning to look after the roses properly. I love bonsai trees too. I don't have one yet, but I'd like one once I've got the hang of roses. The potted plants are the exception: they're struggling, and I couldn't tell you what they are, which may be part of the problem.

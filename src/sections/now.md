@@ -12,9 +12,9 @@ Book two of Liu Cixin's Three-Body trilogy, *The Dark Forest*, along with other 
 
 ## What I'm playing
 
-The Sims 4, Stardew Valley, Minecraft, and Star Wars Knights of the Old Republic II: The Sith Lords.
+The Sims 4, Stardew Valley, Minecraft and Star Wars: Knights of the Old Republic II: The Sith Lords.
 
-Minecraft is survival, solo for now. My friends moved on from it long ago, so I'd love some company.
+I play Minecraft in survival mode, solo for now. My friends moved on from it long ago, so I'd love some company.
 
 ## What I'm interested in
 

@@ -11,7 +11,7 @@ export const CREATURE_STAGES = [
   { pages: 1, name: "Cell" },
   { pages: 3, name: "Creature" },
   { pages: 6, name: "Tribe" },
-  { pages: 10, name: "Town" },
+  { pages: 10, name: "Civilization" },
   { pages: 15, name: "Space" },
 ] as const;
 

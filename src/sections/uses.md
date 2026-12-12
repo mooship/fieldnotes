@@ -4,7 +4,7 @@
 
 ## Editor
 
-- [VS Code](https://code.visualstudio.com). Hard to beat the extension ecosystem.
+- [VS Code](https://code.visualstudio.com), mostly for its extensions.
 
 ## Terminal
 
@@ -22,7 +22,7 @@
 
 - Cloudflare (Workers, D1, R2) is my default for hosting and storage: deploys are fast and the free tier is generous.
 - PostgreSQL on [Neon](https://neon.tech) when a project needs a relational database.
-- [Tailscale](https://tailscale.com) for reaching my own machines from anywhere. It just works, which is the highest praise I have for networking.
+- [Tailscale](https://tailscale.com) for reaching my own machines from anywhere.
 - A Google Cloud e2-micro VM runs [Gatus](https://gatus.io) to watch my sites, and it sends push notifications through [ntfy](https://ntfy.sh) when something goes down.
 
 ## AI

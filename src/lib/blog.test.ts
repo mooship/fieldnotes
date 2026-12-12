@@ -10,6 +10,7 @@ import {
   getPostSlug,
   getPostsByTag,
   getSiteUrl,
+  getTagPages,
   getTagSlug,
   getTocHeadings,
   getUnfeaturedPosts,
@@ -263,6 +264,24 @@ describe("getAllTags", () => {
 
   it("returns an empty array when no posts have tags", () => {
     expect(getAllTags([{ data: { tags: [] } }])).toEqual([]);
+  });
+});
+
+describe("getTagPages", () => {
+  it("keeps only tags that two or more posts share", () => {
+    const posts = [
+      { data: { tags: ["gaming", "AI"] } },
+      { data: { tags: ["ai", "space"] } },
+      { data: { tags: ["Gaming"] } },
+    ];
+    expect(getTagPages(posts)).toEqual([
+      { tag: "AI", slug: "ai", count: 2 },
+      { tag: "gaming", slug: "gaming", count: 2 },
+    ]);
+  });
+
+  it("returns nothing when every tag has one post", () => {
+    expect(getTagPages([{ data: { tags: ["solo"] } }])).toEqual([]);
   });
 });
 

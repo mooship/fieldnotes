@@ -8,23 +8,24 @@ import {
   getBlogPosts,
   SITE_TITLE,
 } from "../lib/blog";
+import { firstSections } from "../lib/section-excerpt";
 import { Content as IntroContent } from "../sections/intro.md";
 import {
-  Content as NowContent,
+  compiledContent as nowHtml,
   frontmatter as nowFrontmatter,
 } from "../sections/now.md";
 import { Content as OpenSourceContent } from "../sections/opensource.md";
 
-const STATEMENT =
-  "I make open-source tools, mostly for maps, and I think software should belong to the people who use it.";
 const latest = (await getBlogPosts()).slice(0, 2);
 const nowDate = new Date(nowFrontmatter.lastUpdated as string);
+/** What he's doing and reading; the Now page has the rest. */
+const nowExcerpt = firstSections(await nowHtml(), 2);
 ---
 
 <Layout
   title={`${SITE_TITLE} · Software developer in Pretoria`}
   ogTitle={SITE_TITLE}
-  description={`Timothy Brits is a software developer in Pretoria, South Africa. ${STATEMENT}`}
+  description="Timothy Brits is a software developer in Pretoria, South Africa. He builds GIS software and open-source mapping tools."
   type="website"
   sheet="Home"
 >
@@ -32,18 +33,12 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
     <div class="hero-copy">
       <h1 id="hero-title">
         <span class="hello">Hi, I'm Timothy. </span>
-        {STATEMENT}
+        I build GIS software and open-source mapping tools.
       </h1>
       <div class="hero-lead"><IntroContent /></div>
-      <p class="hero-also">
-        Away from the keyboard you'll find me in the garden, deep in a science
-        fiction book, or several hours into a game I meant to play for twenty
-        minutes.
-      </p>
       <p class="start no-print">
-        <a class="app-button" href="/work">Work</a>
-        <a class="app-button" href="/blog">Writing</a>
-        <a class="app-button" href="/projects">Projects</a>
+        <a class="app-button" href="/projects/mapcairn">See MapCairn</a>
+        <a class="app-button" href="/work#contact" data-email>Email me</a>
       </p>
     </div>
     <aside class="field-book" aria-labelledby="h-field-book">
@@ -63,15 +58,21 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
     </aside>
   </section>
 
-  <Island />
-
   <section class="sheet" id="projects" aria-labelledby="h-projects">
     <div class="sheet-rail">
       <p class="meta-label">The workshop</p>
       <h2 id="h-projects">Projects</h2>
     </div>
-    <div class="sheet-body"><OpenSourceContent /></div>
+    <div class="sheet-body">
+      <figure class="sheet-figure">
+        <img src="/img/mapcairn-playground.webp" width="1280" height="800" loading="lazy" decoding="async" alt="The MapCairn playground over Africa with two layers on, countries shaded by population and recent earthquakes, a map key at bottom left, and a line drawn from West Africa across the Congo basin to the Indian Ocean coast. The search box and tools panel are at top left.">
+        <figcaption>The MapCairn playground with two layers on and a line drawn across Africa.</figcaption>
+      </figure>
+      <OpenSourceContent />
+    </div>
   </section>
+
+  <Island />
 
   <section class="sheet" aria-labelledby="h-writing">
     <div class="sheet-rail">
@@ -103,7 +104,7 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
       </p>
     </div>
     <div class="sheet-body now">
-      <NowContent />
+      <Fragment set:html={nowExcerpt} />
       <p class="more"><a href="/now">More on the Now page</a></p>
     </div>
   </section>
@@ -113,10 +114,10 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
     <ul role="list">
       <li><a class="badge" href="/rss.xml"><span>RSS</span><span>feed</span></a></li>
       <li><a class="badge" href="/uses#colophon"><span>Built</span><span>with Astro</span></a></li>
-      <li><span class="badge"><span>No</span><span>cookies</span></span></li>
-      <li><span class="badge"><span>Made in</span><span>South Africa</span></span></li>
+      <li><a class="badge" href="/uses#performance-and-privacy"><span>No</span><span>cookies</span></a></li>
+      <li><a class="badge" href="/now#where-i-am"><span>Made in</span><span>South Africa</span></a></li>
       <li><a class="badge" href="/uses"><span>Uses</span><span>this</span></a></li>
-      <li><span class="badge"><span>Best viewed</span><span>with a map</span></span></li>
+      <li><a class="badge" href="/projects#why-maps"><span>Best viewed</span><span>with a map</span></a></li>
     </ul>
   </section>
 </Layout>
@@ -157,16 +158,8 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
   .hero-lead :global(p) {
     font-size: 1.375rem;
     line-height: 1.45;
-    margin: 0 0 var(--s4) 0;
-    color: var(--ink-soft);
-  }
-
-  .hero-also {
-    font-size: 1.375rem;
-    line-height: 1.45;
     margin: 0 0 var(--s8) 0;
     color: var(--ink-soft);
-    max-width: 44ch;
   }
 
   .start {
@@ -303,7 +296,7 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
     color: var(--link);
   }
 
-  a.badge:hover {
+  .badge:hover {
     border-color: var(--link);
   }
 
@@ -333,6 +326,24 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
   .sheet-body {
     flex: 1 1 520px;
     min-width: 0;
+  }
+
+  .sheet-figure {
+    margin: 0 0 var(--s8) 0;
+  }
+
+  .sheet-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--hairline);
+  }
+
+  .sheet-figure figcaption {
+    margin-top: var(--s2);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
   }
 
   .post-list {
