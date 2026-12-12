@@ -78,7 +78,7 @@ describe.each([
   });
 
   it("keeps the suns and the plumbob visible against paper (3:1)", () => {
-    expect(ratio("sun-core", "paper")).toBeGreaterThanOrEqual(3);
+    expect(ratio("star-core", "paper")).toBeGreaterThanOrEqual(3);
     expect(ratio("plumbob", "paper")).toBeGreaterThanOrEqual(3);
   });
 

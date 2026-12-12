@@ -54,8 +54,8 @@ export function watchSuns(stage: HTMLElement): () => void {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const paper = token(stage, "--paper");
-  const core = token(stage, "--sun-core");
-  const rim = token(stage, "--sun-rim");
+  const core = token(stage, "--star-core");
+  const rim = token(stage, "--star-rim");
 
   const scene = new Scene();
   scene.background = paper;
