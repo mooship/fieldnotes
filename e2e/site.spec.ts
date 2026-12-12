@@ -854,6 +854,23 @@ test.describe("easter eggs", () => {
     await expect(stage).not.toHaveAttribute("data-raised");
   });
 
+  test("typing 2004 raises the island with bloom on, and back", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const webgl = await page.evaluate(
+      () => document.createElement("canvas").getContext("webgl2") !== null
+    );
+    test.skip(!webgl, "WebGL is not available");
+    const stage = page.locator("[data-island-stage]");
+    await page.keyboard.type("2004");
+    await expect(stage).toHaveAttribute("data-raised");
+    await expect(stage).toHaveAttribute("data-era", "2004");
+    await expect(page.locator(".egg-toast")).toContainText("Bloom: maximum");
+    await page.keyboard.type("2004");
+    await expect(stage).not.toHaveAttribute("data-era");
+  });
+
   test("a printed page ends with the sheet title block", async ({ page }) => {
     await page.goto("/now");
     await page.emulateMedia({ media: "print" });
