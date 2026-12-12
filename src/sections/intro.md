@@ -1,1 +1,1 @@
-Software developer in Pretoria, South Africa. I build open-source tools for maps, and I'd like to help with yours: <a href="/work#contact" data-email>email me</a>.
+Hi, I'm Timothy, a software developer in Pretoria. I make maps, look after a garden that's mostly doing well, and play more old games than I probably should. This island is a map of what I'm into, so have a look around. If you work on mapping software, I'd like to <a href="/work#contact" data-email>hear from you</a>.

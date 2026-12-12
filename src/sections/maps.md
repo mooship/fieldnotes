@@ -1,0 +1,1 @@
+I've loved maps since I got my grandpa's globe. It dates from 1989 or earlier, so it still shows the USSR, Yugoslavia, East and West Germany, Czechoslovakia, and South West Africa as part of South Africa. At work I build GIS software for retail analytics. In my spare time I make open-source mapping tools, MapCairn and geolint, and I'd like to work on maps full time one day.
