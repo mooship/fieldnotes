@@ -19,9 +19,10 @@ export function pickMessage(visits: number, messages: readonly string[]) {
 
 /**
 Steps a key sequence matcher. Returns the new progress through `target`: it
-advances on the next expected key, restarts at 1 when the key is the first of
-the target, and drops to 0 otherwise. A bare modifier key changes nothing, so
-a capital letter does not break the sequence.
+advances on the next expected key, and after a wrong key keeps the longest run
+of recent keys that still starts the target (so up, up, up, down still counts
+towards the Konami code), dropping to 0 when none does. A bare modifier key
+changes nothing, so a capital letter does not break the sequence.
 */
 export function advanceSequence(
   progress: number,
@@ -30,9 +31,31 @@ export function advanceSequence(
 ): number {
   if (key === "Shift") return progress;
   const lower = key.toLowerCase();
-  if (lower === target[progress]) return progress + 1;
-  return lower === target[0] ? 1 : 0;
+  for (let next = progress + 1; next > 0; next--) {
+    const from = progress + 1 - next;
+    if (
+      target[next - 1] === lower &&
+      target.slice(0, next - 1).every((k, i) => k === target[from + i])
+    ) {
+      return next;
+    }
+  }
+  return 0;
 }
+
+/** The Konami code, as `advanceSequence` compares keys: in lower case. */
+export const KONAMI = [
+  "arrowup",
+  "arrowup",
+  "arrowdown",
+  "arrowdown",
+  "arrowleft",
+  "arrowright",
+  "arrowleft",
+  "arrowright",
+  "b",
+  "a",
+] as const;
 
 /** True when keystrokes are going into a field rather than the page. */
 export function isTypingTarget(
@@ -132,4 +155,12 @@ export function grumpyLine(name: string, visits: number): string | undefined {
 /** About one home page visit in three gets a chicken wandering past the greenhouse. */
 export function chickenWalks(random: () => number): boolean {
   return random() < 0.35;
+}
+
+/** The rare line on the 404 page, after the most famous disappearance in The Sims. */
+export const BELLA_LINE = "Bella Goth isn't here either.";
+
+/** About one missing page in twenty gets the rare line instead of the usual one. */
+export function rareMissingLine(random: () => number): string | undefined {
+  return random() < 0.05 ? BELLA_LINE : undefined;
 }

@@ -396,10 +396,39 @@ export function raiseIsland(
     });
     if (onScreen) frame = requestAnimationFrame(render);
   }
+  // Typing "voxel" (src/scripts/egg.ts) swaps the layers for stacked cubes and back.
+  let gone = false;
+  let voxels: Promise<{ mesh: Object3D; dispose(): void }> | undefined;
+  async function loadVoxels() {
+    const { buildVoxels } = await import("./island-voxel");
+    const built = buildVoxels(
+      LEVELS.map((_, index) => token(stage, `--land-${index + 1}`)),
+      LAYER
+    );
+    if (gone) built.dispose();
+    else model.add(built.mesh);
+    return built;
+  }
+  function toggleVoxels(): void {
+    if (stage.dataset.view === "voxel") delete stage.dataset.view;
+    else stage.dataset.view = "voxel";
+    voxels ??= loadVoxels();
+    void voxels.then(({ mesh }) => {
+      const on = stage.dataset.view === "voxel";
+      mesh.visible = on;
+      for (const layer of layers) layer.visible = !on;
+    });
+  }
+  stage.addEventListener("island-voxel", toggleVoxels);
+
   stage.toggleAttribute("data-raised", true);
   frame = requestAnimationFrame(render);
 
   return () => {
+    gone = true;
+    stage.removeEventListener("island-voxel", toggleVoxels);
+    void voxels?.then((built) => built.dispose());
+    delete stage.dataset.view;
     cancelAnimationFrame(frame);
     observer.disconnect();
     visibility.disconnect();
