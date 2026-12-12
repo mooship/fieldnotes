@@ -30,8 +30,10 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
 >
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <p class="hello">Hi, I'm Timothy.</p>
-      <h1 id="hero-title">{STATEMENT}</h1>
+      <h1 id="hero-title">
+        <span class="hello">Hi, I'm Timothy. </span>
+        {STATEMENT}
+      </h1>
       <div class="hero-lead"><IntroContent /></div>
       <p class="hero-also">
         Away from the keyboard you'll find me in the garden, deep in a science
@@ -132,6 +134,10 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
   }
 
   .hello {
+    display: block;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.3;
     font-size: 1.75rem;
     font-style: italic;
     color: var(--link);
