@@ -481,7 +481,8 @@ test.describe("easter eggs", () => {
 
   test("sound starts off, and the toggle is remembered", async ({ page }) => {
     await page.goto("/");
-    const toggle = page.getByRole("button", { name: "Sound off" });
+    const toggle = page.locator("[data-sound]");
+    await expect(toggle).toHaveAccessibleName("Sound off");
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
