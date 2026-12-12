@@ -1,18 +1,9 @@
 import { PAGES_KEY, recordPage } from "../lib/creature";
-import { grumpyLine, incrementSessionCount } from "../lib/easter-eggs";
-import {
-  LANDMARKS,
-  landmarkForPath,
-  recordVisit,
-  VISITS_KEY,
-} from "../lib/island";
+import { landmarkForPath, recordVisit, VISITS_KEY } from "../lib/island";
 import { drawCreature } from "./creature";
 
-/**
-Clears the fog over a landmark once someone has been there, and lets the
-landmark grumble when the same visitor keeps coming back.
-*/
-function remember(announce: boolean): void {
+/** Marks the landmark this page belongs to as visited, for the island's tick and count. */
+function remember(): void {
   const id = landmarkForPath(location.pathname, location.hash);
   if (!id) return;
   try {
@@ -20,15 +11,8 @@ function remember(announce: boolean): void {
       VISITS_KEY,
       recordVisit(localStorage.getItem(VISITS_KEY), id)
     );
-    const name = LANDMARKS.find((landmark) => landmark.id === id)?.name ?? "";
-    const line = grumpyLine(
-      name,
-      incrementSessionCount(`landmark-visits:${id}`)
-    );
-    if (line)
-      void import("./toast").then(({ say }) => say(line, undefined, announce));
   } catch {
-    // Storage can be off or full; the map just keeps its fog.
+    // Storage can be off or full; the island just shows no ticks.
   }
 }
 
@@ -44,6 +28,6 @@ function evolve(): void {
   drawCreature(raw);
 }
 
-remember(false);
+remember();
 evolve();
-addEventListener("hashchange", () => remember(true));
+addEventListener("hashchange", remember);

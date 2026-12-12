@@ -86,17 +86,21 @@ export interface Petal {
   size: number;
 }
 
+/** The whole fall lasts no longer than this, so it needs no pause control (WCAG 2.2.2). */
+export const PETAL_PASS_SECONDS = 5;
+
 /**
-Lays out petal `index` of `count`. Deterministic, so the spread is even and
-testable: columns are spaced across the width, and the other values cycle
-through small co-prime sets so no two neighbours move alike.
+Lays out petal `index` of `count` for one short pass. Deterministic, so the
+spread is even and testable: columns are spaced across the width, and the
+other values cycle through small co-prime sets so no two neighbours move alike.
+Every petal has landed by PETAL_PASS_SECONDS.
 */
 export function petal(index: number, count: number): Petal {
   return {
     left: ((index + 0.5) / count) * 100,
     drift: ((index * 7) % 11) - 5,
-    delay: (index * 1.3) % 9,
-    duration: 11 + ((index * 3) % 7),
+    delay: ((index * 3) % 7) * 0.2,
+    duration: 3 + ((index * 5) % 4) * 0.1,
     size: 9 + ((index * 5) % 6),
   };
 }
@@ -136,20 +140,34 @@ export function countUp(from: number, to: number, t: number): number {
   return Math.round(from + (to - from) * (1 - (1 - clamped) ** 3));
 }
 
+/** How many quick pokes it takes before a landmark grumbles. */
+export const POKES_TO_GRUMBLE = 5;
+
+/** Pokes further apart than this start the count again. */
+export const POKE_WINDOW_MS = 4000;
+
 /**
-What a landmark says when someone keeps coming back to it in one visit, after
-the units in Warcraft III that got testy when clicked too often. Nothing for
-the first two visits.
+Adds a poke at `now` to the earlier ones and drops any that fell out of the
+window, so only a burst of quick clicks adds up.
 */
-export function grumpyLine(name: string, visits: number): string | undefined {
+export function recordPoke(pokes: readonly number[], now: number): number[] {
+  return [...pokes.filter((at) => now - at < POKE_WINDOW_MS), now];
+}
+
+/**
+What a landmark says when someone pokes its pictogram over and over, after the
+units in Warcraft III that got testy when clicked too often. Nothing until the
+fifth quick poke.
+*/
+export function grumpyLine(name: string, pokes: number): string | undefined {
   const lines = [
     `${name} again? It hasn't moved since you left.`,
     `${name} is starting to feel watched.`,
     `${name} would like a little personal space.`,
     `${name} has decided to pretend you're not here.`,
   ];
-  if (visits < 3) return undefined;
-  return lines[Math.min(visits - 3, lines.length - 1)];
+  if (pokes < POKES_TO_GRUMBLE) return undefined;
+  return lines[Math.min(pokes - POKES_TO_GRUMBLE, lines.length - 1)];
 }
 
 /** About one home page visit in three gets a chicken wandering past the greenhouse. */

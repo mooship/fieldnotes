@@ -6,9 +6,9 @@ import {
   isJacarandaSeason,
   isTypingTarget,
   KONAMI,
+  PETAL_PASS_SECONDS,
   petal,
 } from "../lib/easter-eggs";
-import { nextFieldNote } from "../lib/field-notes";
 import { stepDigits, tauntFor } from "../lib/taunts";
 import { initSoundToggle, play } from "./sound";
 
@@ -153,8 +153,21 @@ document.addEventListener("keydown", (event) => {
 });
 
 const PETALS = 14;
+const PETALS_KEY = "timothybrits:petals";
 
-if (isJacarandaSeason(new Date()) && !still) {
+/** True the first time it is asked in a browser session, and when storage is off. */
+function firstThisSession(key: string): boolean {
+  try {
+    if (sessionStorage.getItem(key)) return false;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    // Without storage every page gets its one short pass.
+  }
+  return true;
+}
+
+// One short fall of petals per session, gone within PETAL_PASS_SECONDS.
+if (isJacarandaSeason(new Date()) && !still && firstThisSession(PETALS_KEY)) {
   const layer = document.createElement("div");
   layer.className = "petals no-print";
   layer.setAttribute("aria-hidden", "true");
@@ -169,19 +182,16 @@ if (isJacarandaSeason(new Date()) && !still) {
     layer.append(el);
   }
   document.body.append(layer);
+  window.setTimeout(() => layer.remove(), PETAL_PASS_SECONDS * 1000);
 }
 
 initSoundToggle();
 
 const fieldNote = document.querySelector<HTMLElement>("[data-field-note]");
-const fieldNoteText = fieldNote?.querySelector(".field-note-text");
-if (fieldNote && fieldNoteText) {
-  try {
-    fieldNoteText.textContent = nextFieldNote(Math.random, sessionStorage);
-    fieldNote.classList.add("ready");
-  } catch {
-    // With storage blocked the line stays empty, as it is without scripts.
-  }
+if (fieldNote) {
+  void import("./field-note").then(({ showFieldNote }) =>
+    showFieldNote(fieldNote)
+  );
 }
 
 if (

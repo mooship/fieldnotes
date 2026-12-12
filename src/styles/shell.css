@@ -317,7 +317,7 @@ main:focus {
   border-radius: 80% 0 80% 0;
   background: var(--bloom);
   opacity: 0;
-  animation: petal-fall var(--duration) linear var(--delay) infinite;
+  animation: petal-fall var(--duration) ease-in var(--delay) 1 both;
 }
 
 @keyframes petal-fall {

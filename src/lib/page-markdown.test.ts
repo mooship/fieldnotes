@@ -35,6 +35,16 @@ describe("htmlToMarkdown", () => {
     expect(text).toBe("# T\n\nKept.\n");
   });
 
+  it("drops what a page marks as repeating something else on it", () => {
+    const text = htmlToMarkdown(
+      page(
+        '<h1>T</h1><ul data-markdown="skip"><li><a href="/work">Work</a></li></ul><ol><li><a href="/work">The harbour, Work</a></li></ol>'
+      ),
+      SITE
+    );
+    expect(text).toBe(`# T\n\n1. [The harbour, Work](${SITE}/work)\n`);
+  });
+
   it("keeps visually hidden text and other classes", () => {
     const text = htmlToMarkdown(
       page(
