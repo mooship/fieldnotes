@@ -32,7 +32,7 @@ I play *The Sims* for the fun of it, plain and simple, and it's very easy to los
 
 I started playing PC games when I was four. My first PC ran Windows 95, and my first console was the original PlayStation, with the first controller: a D-pad and no joysticks at all.
 
-A few games from those years have stayed with me. I played every *Delta Force* game, along with *Comanche 4*, the helicopter one, and *Operation Flashpoint: Cold War Crisis*, which was remarkably immersive for its day.
+A few games from those years have stayed with me. I loved NovaLogic's games: I played every *Delta Force* game, and *Comanche 4*, the helicopter one, is a strong memory. So is *Operation Flashpoint: Cold War Crisis*, which was remarkably immersive for its day.
 
 <h2 id="gardening">Gardening</h2>
 
