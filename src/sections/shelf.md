@@ -28,6 +28,12 @@ I play *The Sims* for the fun of it, plain and simple, and it's very easy to los
 
 *Stardew Valley* is a joy. It looks lovely, it draws you in more than you'd expect, and who doesn't want a farm of their own? The animals are adorable, and I'm rather sweet on Leah.
 
+<h2 id="where-it-started">Where it started</h2>
+
+I started playing PC games when I was four. My first console was the original PlayStation, with the first controller: a D-pad and no joysticks at all.
+
+Two games from those years have stayed with me. *Comanche 4*, the helicopter game, and *Operation Flashpoint: Cold War Crisis*, which was remarkably immersive for its day.
+
 <h2 id="gardening">Gardening</h2>
 
 Mostly a negotiation with the weather. The plants are winning.
