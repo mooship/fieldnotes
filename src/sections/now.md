@@ -14,6 +14,8 @@ Book two of Liu Cixin's Three-Body trilogy, *The Dark Forest*, along with other 
 
 The Sims 4, Stardew Valley, Minecraft, and Star Wars Knights of the Old Republic II: The Sith Lords.
 
+Minecraft is survival, solo for now. My friends moved on from it long ago, so I'd love some company.
+
 ## What I'm interested in
 
 Eco-socialist thought, especially the argument that fixing the climate means fixing the economy, and solarpunk, the idea that a sustainable future can be a good place to live. Technology and ethics: who a piece of technology serves, what it costs, and whether it should be built at all.

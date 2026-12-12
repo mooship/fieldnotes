@@ -4,7 +4,9 @@ The books, shows, games and hobbies I keep coming back to. Each one has a place 
 
 Not a day goes by without Liu Cixin's Three-Body trilogy crossing my mind. I'm partway through the second book, *The Dark Forest*, mostly listening to it, with *Death's End* still ahead.
 
-Beside it on the shelf sit *The Expanse*, with people spread across the solar system, and *Altered Carbon*, where a mind can be stored and moved into a new body.
+Beside it on the shelf sits *The Expanse*. It looks like a future that could be ours, for better or worse. I like the idea of a unified Earth, and humanity spread across the whole solar system is a future I'd happily sign up for. It has some properly strong women too, in the lead and right through the supporting cast.
+
+Then there's *Altered Carbon*, where a mind can be stored and moved into a new body.
 
 <h2 id="old-republic">Star Wars: the Old Republic</h2>
 
@@ -46,4 +48,4 @@ I spent hundreds of hours in *Spore*, building my own creatures and playing thro
 
 Mostly a negotiation with the weather. The plants are winning.
 
-At the moment that means roses, wild iris, a palm, echeverias, aeonium, aloe, a flat-leaf succulent and spekboom.
+At the moment that means roses, wild iris, a palm, echeverias, aeonium, aloe, a flat-leaf succulent and spekboom. Nearly all of it is thriving, and I'm learning to look after the roses properly. The potted plants are the exception: they're struggling, and I couldn't tell you what they are, which may be part of the problem.
