@@ -585,7 +585,10 @@ test.describe("easter eggs", () => {
     await expect(plumbob).toHaveAttribute("aria-hidden", "true");
     await expect(plumbob).toHaveClass(/no-print/);
 
-    const walls = await house.locator(":scope > path").first().boundingBox();
+    const walls = await house
+      .locator(".landmark-body path")
+      .first()
+      .boundingBox();
     const gem = await plumbob.boundingBox();
     expect(walls).not.toBeNull();
     expect(gem).not.toBeNull();
@@ -745,13 +748,18 @@ test.describe("the island", () => {
     await expect(plates).toHaveCount(LANDMARKS.length);
     for (const [index, landmark] of LANDMARKS.entries()) {
       const plate = plates.nth(index);
-      await expect(plate).toHaveAccessibleName(plateName(landmark));
+      await expect(plate).toHaveAccessibleName(landmark.short);
       await expect(plate).not.toHaveAttribute("tabindex", "-1");
       const box = await plate.boundingBox();
       expect(box?.height ?? 0, landmark.id).toBeGreaterThanOrEqual(24);
     }
     await plates.first().focus();
     await expect(plates.first()).toBeFocused();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    for (const [index, landmark] of LANDMARKS.entries()) {
+      await expect(plates.nth(index)).toHaveAccessibleName(plateName(landmark));
+    }
   });
 
   test("the list names each place and its page with a pause between", async ({

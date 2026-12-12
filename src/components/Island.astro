@@ -9,7 +9,6 @@ import {
   MAP_HEIGHT,
   MAP_WIDTH,
   MINOR_LEVELS,
-  plateName,
   toMap,
 } from "../lib/island";
 
@@ -23,7 +22,8 @@ The plates and the list both link every place. The plates are the map's own
 labels, so a keyboard user can tour the map in its drawn order and a sighted
 reader sees the focus move across it; the list repeats each place with a line
 about it and a bigger target. Each list has its own name, so a screen reader
-can skip either one.
+can skip either one. A plate's name is the words it shows, so speech input
+matches what is on screen.
 */
 
 // Coarser grids for the thin lines keep the page light; the eye only follows the bands.
@@ -167,12 +167,7 @@ const places = LANDMARKS.map((landmark) => {
             data-place={place.id}
             data-side={place.side}
           >
-            <a href={place.href} class="plate" aria-label={plateName(place)}>
-              <span class="plate-short">{place.short}</span>
-              <span class="plate-name">{place.name}</span>
-              <span class="plate-label">{place.label}</span>
-              <span class="tick plate-tick">✓</span>
-            </a>
+            <a href={place.href} class="plate"><span class="plate-short">{place.short}</span><span class="plate-name">{place.name}<span class="visually-hidden">, </span></span><span class="plate-label">{place.label}</span><span class="tick plate-tick" aria-hidden="true">✓</span></a>
           </li>
         ))}
       </ul>
@@ -194,8 +189,7 @@ const places = LANDMARKS.map((landmark) => {
     {places.map((place) => (
       <li data-place={place.id}>
         <a href={place.href}>
-          <span class="list-name">{place.name}<span class="tick" aria-hidden="true"> ✓</span></span>
-          <span class="visually-hidden">, </span>
+          <span class="list-name">{place.name}<span class="visually-hidden">,</span><span class="tick" aria-hidden="true"> ✓</span></span>
           <span class="list-label">{place.label}</span>
         </a>
         <span class="list-blurb">{place.blurb}</span>

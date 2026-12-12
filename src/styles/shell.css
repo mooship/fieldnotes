@@ -232,6 +232,10 @@ main:focus {
   text-decoration: none;
 }
 
+.app-button[hidden] {
+  display: none;
+}
+
 .app-button:hover {
   background: var(--ink);
   color: var(--paper);
