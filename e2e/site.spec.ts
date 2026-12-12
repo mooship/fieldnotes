@@ -12,8 +12,8 @@ const PAGES = [
   "/blog/tags",
   "/blog/coldest-summer-we-have-left",
   "/now",
+  "/shelf",
   "/uses",
-  "/colophon",
   "/malak",
   "/this-page-does-not-exist",
 ];
@@ -39,24 +39,40 @@ test.describe("navigation and focus", () => {
   });
 
   test("the main nav marks the current page", async ({ page }) => {
-    await page.goto("/blog/coldest-summer-we-have-left");
+    await page.goto("/projects/mapcairn");
     const current = page
       .getByRole("navigation", { name: "Main" })
       .locator('[aria-current="page"]');
-    await expect(current).toHaveText("Writing");
-    await page.goto("/projects/mapcairn");
     await expect(current).toHaveText("Projects");
+    await page.goto("/now");
+    await expect(current).toHaveText("Now");
+    await page.goto("/blog/coldest-summer-we-have-left");
+    await expect(current).toHaveCount(0);
+    await expect(
+      page
+        .getByRole("navigation", { name: "More" })
+        .locator('[aria-current="page"]')
+    ).toHaveText("Writing");
+  });
+
+  test("the main nav fits on one line on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto("/");
+    const tops = await page
+      .locator(".site-header nav a")
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+    expect(new Set(tops).size).toBe(1);
   });
 
   test("every nav link leads somewhere that exists", async ({ page }) => {
     await page.goto("/");
     const links = page
-      .getByRole("navigation", { name: "Main" })
+      .getByRole("navigation", { name: /^(Main|More)$/ })
       .getByRole("link");
     const hrefs = await links.evaluateAll((els) =>
       els.map((el) => (el as HTMLAnchorElement).getAttribute("href"))
     );
-    expect(hrefs.length).toBeGreaterThanOrEqual(7);
+    expect(hrefs.length).toBeGreaterThanOrEqual(8);
     for (const href of hrefs) {
       const response = await page.request.get(href as string);
       expect(response.status(), href as string).toBe(200);
@@ -247,7 +263,7 @@ test.describe("schemes", () => {
   }) => {
     const context = await browser.newContext({ forcedColors: "active" });
     const page = await context.newPage();
-    await page.goto("/blog");
+    await page.goto("/now");
     const underlined = await page
       .locator(".site-header nav a")
       .evaluateAll((els) =>
@@ -257,7 +273,7 @@ test.describe("schemes", () => {
           )
           .map((el) => el.textContent)
       );
-    expect(underlined).toEqual(["Writing"]);
+    expect(underlined).toEqual(["Now"]);
     await page.goto("/");
     const border = await page
       .locator(".app-button")

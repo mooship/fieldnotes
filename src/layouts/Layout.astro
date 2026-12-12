@@ -10,14 +10,19 @@ import { SITE_AUTHOR, SITE_TITLE } from "../lib/blog";
 import { COORDINATES } from "../lib/contour";
 import { Content as PersonalContent } from "../sections/personal.md";
 
+/** The header keeps to what most visitors want, on one line on a phone. */
 const NAV = [
   { name: "Home", href: "/" },
   { name: "Work", href: "/work" },
-  { name: "Writing", href: "/blog" },
   { name: "Projects", href: "/projects" },
   { name: "Now", href: "/now" },
+];
+
+/** The rest of the site, in the footer. The island links to all of it too. */
+const MORE_NAV = [
+  { name: "Writing", href: "/blog" },
+  { name: "Shelf", href: "/shelf" },
   { name: "Uses", href: "/uses" },
-  { name: "Colophon", href: "/colophon" },
 ];
 
 /**
@@ -258,6 +263,13 @@ const jsonLd = {
         <div class="elsewhere"><PersonalContent /></div>
         <nav aria-label="More">
           <ul>
+            {MORE_NAV.map(({ name, href }) => (
+              <li>
+                <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>
+                  {name}
+                </a>
+              </li>
+            ))}
             {FEEDS.map(({ label, href }) => (
               <li><a href={href}>{label}</a></li>
             ))}
@@ -275,6 +287,7 @@ const jsonLd = {
       import "../scripts/email";
       import "../scripts/egg";
       import "../scripts/copy-code";
+      import "../scripts/visits";
     </script>
   </body>
 </html>

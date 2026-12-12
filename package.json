@@ -38,6 +38,7 @@
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "1.65.2",
     "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
     "@vitest/coverage-v8": "^5.1.2",
     "astro": "^7.4.14",
     "astro-pagefind": "^2.0.1",
@@ -68,6 +69,7 @@
     "pnpm": ">=12.23.0"
   },
   "dependencies": {
-    "@fontsource/newsreader": "5.3.0"
+    "@fontsource/newsreader": "5.3.0",
+    "three": "^0.187.0"
   }
 }

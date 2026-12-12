@@ -26,5 +26,3 @@
 ## AI
 
 - [Claude Code](https://claude.ai/code) writes much of the code on this site, held to a test-first rule and a full set of checks before anything merges.
-
-The stack behind this site is on the [colophon](/colophon).
