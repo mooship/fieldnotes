@@ -9,12 +9,13 @@ import {
 } from "../lib/sound";
 
 let context: AudioContext | undefined;
+let held: string | null = null;
 
 function stored(): string | null {
   try {
     return localStorage.getItem(SOUND_KEY);
   } catch {
-    return null;
+    return held;
   }
 }
 
@@ -25,6 +26,7 @@ only from something the visitor did, never on page load.
 export function play(name: SoundName): void {
   if (!soundOn(stored()) || typeof AudioContext === "undefined") return;
   context ??= new AudioContext();
+  if (context.state === "suspended") void context.resume();
   const start = context.currentTime + 0.01;
   for (const note of TONES[name]) {
     const osc = context.createOscillator();
@@ -54,10 +56,11 @@ export function initSoundToggle(): void {
   show();
   button.hidden = false;
   button.addEventListener("click", () => {
+    held = toggleSound(stored());
     try {
-      localStorage.setItem(SOUND_KEY, toggleSound(stored()));
+      localStorage.setItem(SOUND_KEY, held);
     } catch {
-      return;
+      // Without storage the choice lasts until the page is left.
     }
     show();
     play("toggle");

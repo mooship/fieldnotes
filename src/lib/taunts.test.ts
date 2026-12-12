@@ -20,7 +20,7 @@ describe("stepDigits", () => {
 describe("tauntFor", () => {
   it("finds the reaction for a known number", () => {
     expect(tauntFor("11")).toBe(TAUNTS[11]);
-    expect(tauntFor("1")).toBe(TAUNTS[1]);
+    expect(tauntFor("3")).toBe(TAUNTS[3]);
   });
 
   it("returns undefined for an unknown number or an empty buffer", () => {
@@ -29,7 +29,7 @@ describe("tauntFor", () => {
   });
 
   it("reads a leading zero as the plain number", () => {
-    expect(tauntFor("01")).toBe(TAUNTS[1]);
+    expect(tauntFor("03")).toBe(TAUNTS[3]);
   });
 
   it("keeps every reaction short", () => {

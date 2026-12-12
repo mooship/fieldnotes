@@ -393,6 +393,9 @@ test.describe("easter eggs", () => {
     const toast = page.locator(".egg-toast");
     await expect(toast).toContainText("Taunt 11");
     await expect(toast).toBeVisible();
+    await expect(page.locator("[data-copy-status]")).toContainText("Taunt 11");
+    await page.keyboard.press("Escape");
+    await expect(toast).toBeHidden();
     await page.keyboard.type("hk47");
     await expect(toast).toContainText("meatbag");
     expect(await scan(page)).toEqual([]);

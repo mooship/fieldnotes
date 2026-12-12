@@ -1,28 +1,43 @@
-let region: HTMLElement | undefined;
+let note: HTMLElement | undefined;
 let timer: number | undefined;
 
+function hide(): void {
+  note?.classList.remove("shown");
+}
+
 /**
-Shows a short note in the corner and reads it out politely to screen readers.
-One note at a time: a new one replaces the last.
+Shows a short note in the corner. The note itself is hidden from assistive
+technology; when `announce` is true its words go to the footer's status region,
+which is in the page from the start, so screen readers read them reliably.
+One note at a time: a new one replaces the last, and Escape or moving focus
+dismisses it so it never covers what the visitor is using.
 */
-export function say(text: string, label?: string): void {
-  if (!region) {
-    region = document.createElement("div");
-    region.className = "egg-toast no-print";
-    region.setAttribute("role", "status");
-    document.body.append(region);
+export function say(text: string, label?: string, announce = true): void {
+  if (!note) {
+    note = document.createElement("div");
+    note.className = "egg-toast no-print";
+    note.setAttribute("aria-hidden", "true");
+    document.body.append(note);
+    document.addEventListener("focusin", hide);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") hide();
+    });
   }
-  region.replaceChildren();
+  note.replaceChildren();
   if (label) {
     const tag = document.createElement("span");
     tag.className = "meta-label";
     tag.textContent = label;
-    region.append(tag);
+    note.append(tag);
   }
   const line = document.createElement("span");
   line.textContent = text;
-  region.append(line);
-  region.classList.add("shown");
+  note.append(line);
+  note.classList.add("shown");
   clearTimeout(timer);
-  timer = window.setTimeout(() => region?.classList.remove("shown"), 5000);
+  timer = window.setTimeout(hide, 5000);
+  if (announce) {
+    const status = document.querySelector("[data-copy-status]");
+    if (status) status.textContent = label ? `${label}: ${text}` : text;
+  }
 }

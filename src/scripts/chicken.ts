@@ -23,6 +23,6 @@ export function walkChicken(): void {
     chicken.append(shape);
   }
   path.append(chicken);
-  map.append(path);
+  map.insertBefore(path, map.querySelector(".fog"));
   chicken.addEventListener("animationend", () => path.remove());
 }

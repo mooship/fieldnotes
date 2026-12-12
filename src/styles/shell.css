@@ -358,6 +358,7 @@ main:focus {
 /* Notes from the easter eggs, shown by src/scripts/toast.ts */
 .egg-toast {
   position: fixed;
+  pointer-events: none;
   left: var(--s4);
   bottom: var(--s4);
   z-index: var(--z-reading-progress);
@@ -461,7 +462,8 @@ main:focus {
 /* The Simoleon balance, after typing "rosebud" or "motherlode" */
 .simoleons {
   position: fixed;
-  top: var(--s4);
+  pointer-events: none;
+  top: calc(var(--s4) + 7rem);
   right: var(--s4);
   z-index: var(--z-reading-progress);
   display: flex;

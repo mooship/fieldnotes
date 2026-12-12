@@ -73,6 +73,7 @@ document.addEventListener("keydown", (event) => {
     event.ctrlKey ||
     event.metaKey ||
     event.altKey ||
+    event.repeat ||
     isTypingTarget(event.target as HTMLElement | null)
   ) {
     return;
@@ -120,14 +121,18 @@ if (isJacarandaSeason(new Date()) && !still) {
   document.body.append(layer);
 }
 
+initSoundToggle();
+
 const fieldNote = document.querySelector<HTMLElement>("[data-field-note]");
 const fieldNoteText = fieldNote?.querySelector(".field-note-text");
 if (fieldNote && fieldNoteText) {
-  fieldNoteText.textContent = nextFieldNote(Math.random, sessionStorage);
-  fieldNote.classList.add("ready");
+  try {
+    fieldNoteText.textContent = nextFieldNote(Math.random, sessionStorage);
+    fieldNote.classList.add("ready");
+  } catch {
+    // With storage blocked the line stays empty, as it is without scripts.
+  }
 }
-
-initSoundToggle();
 
 if (
   !still &&

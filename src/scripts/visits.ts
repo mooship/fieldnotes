@@ -12,7 +12,7 @@ import { drawCreature } from "./creature";
 Clears the fog over a landmark once someone has been there, and lets the
 landmark grumble when the same visitor keeps coming back.
 */
-function remember(): void {
+function remember(announce: boolean): void {
   const id = landmarkForPath(location.pathname, location.hash);
   if (!id) return;
   try {
@@ -25,7 +25,8 @@ function remember(): void {
       name,
       incrementSessionCount(`landmark-visits:${id}`)
     );
-    if (line) void import("./toast").then(({ say }) => say(line));
+    if (line)
+      void import("./toast").then(({ say }) => say(line, undefined, announce));
   } catch {
     // Storage can be off or full; the map just keeps its fog.
   }
@@ -43,6 +44,6 @@ function evolve(): void {
   drawCreature(raw);
 }
 
-remember();
+remember(false);
 evolve();
-addEventListener("hashchange", remember);
+addEventListener("hashchange", () => remember(true));
