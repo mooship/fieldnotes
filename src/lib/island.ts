@@ -315,7 +315,7 @@ export const LANDMARKS: readonly Landmark[] = [
     name: "The observatory",
     label: "Science fiction",
     blurb:
-      "Three-Body, which lands in my mind every day, plus The Expanse and Altered Carbon.",
+      "Three-Body, which crosses my mind every day, plus The Expanse and Altered Carbon.",
     short: "Sci-fi",
     href: "/shelf#science-fiction",
     icon: "observatory",
@@ -339,7 +339,8 @@ export const LANDMARKS: readonly Landmark[] = [
     id: "ruins",
     name: "The ruins",
     label: "Star Wars",
-    blurb: "Knights of the Old Republic, the Star Wars I grew up with.",
+    blurb:
+      "Knights of the Old Republic, my favourite game and the Star Wars I grew up with.",
     short: "Star Wars",
     href: "/shelf#old-republic",
     icon: "ruins",
@@ -351,7 +352,7 @@ export const LANDMARKS: readonly Landmark[] = [
     id: "house",
     name: "The house",
     label: "The Sims",
-    blurb: "The Sims: pure fun, and very easy to sink hours into.",
+    blurb: "The Sims, played purely for the fun of it.",
     short: "The Sims",
     href: "/shelf#the-sims",
     icon: "house",
@@ -364,7 +365,7 @@ export const LANDMARKS: readonly Landmark[] = [
     name: "The keep",
     label: "Strategy games",
     blurb:
-      "Age of Empires II, my favourite game of all time, and Crusader Kings III.",
+      "Age of Empires II and Crusader Kings III, the strategy games I return to.",
     short: "Strategy",
     href: "/shelf#strategy",
     icon: "keep",

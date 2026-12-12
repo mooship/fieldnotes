@@ -1,35 +1,35 @@
-The books, shows, games and hobbies I come back to. Each one has a place on [the island](/#h-island).
+The books, shows, games and hobbies I keep coming back to. Each one has a place on [the island](/#h-island).
 
 <h2 id="science-fiction">Science fiction</h2>
 
-Liu Cixin's Three-Body trilogy lands in my mind every day. I'm on book two, *The Dark Forest*, mostly as an audiobook, with *Death's End* still to come.
+Not a day goes by without Liu Cixin's Three-Body trilogy crossing my mind. I'm partway through the second book, *The Dark Forest*, mostly listening to it, with *Death's End* still ahead.
 
-Next to it on the shelf are *The Expanse*, set across a solar system that people have spread out into, and *Altered Carbon*, where a mind can be stored and moved into a new body.
+Beside it on the shelf sit *The Expanse*, with people spread across the solar system, and *Altered Carbon*, where a mind can be stored and moved into a new body.
 
 <h2 id="old-republic">Star Wars: the Old Republic</h2>
 
-I played *Knights of the Old Republic* as a child in the early and mid 2000s, before I'd even watched all six films. It's the Star Wars I grew up with. I will forever tie Taris to my childhood, and Bastila Shan was my first crush.
+*Star Wars: Knights of the Old Republic* is my favourite game of all time. I played it as a kid through the early and mid 2000s, before I'd even seen all six films, so it's the Star Wars I grew up with. Taris will always feel like my childhood, and Bastila Shan was my first crush.
 
-*Knights of the Old Republic II: The Sith Lords* came later, in my late teens, when it was "remastered", and it's on my playing list again now. Both games are set nearly four thousand years before the films.
-
-There's a remake of the first game on the way, and I'm so excited.
+I got to the sequel, *Star Wars Knights of the Old Republic II: The Sith Lords*, in my late teens, around the time it was "remastered", and I'm playing it again now. A remake of KOTOR is on the way, and I can hardly wait.
 
 <h2 id="the-sims">The Sims</h2>
 
-I just enjoy playing it a lot. It's pure fun, from building the house to living in it, and you can sink hours into it. *The Sims 4* is the one I'm playing at the moment.
+I play *The Sims* for the fun of it, plain and simple, and it's very easy to lose hours to. *The Sims 4* is the one I'm playing at the moment.
 
 <h2 id="strategy">Strategy games</h2>
 
-*Age of Empires II: Definitive Edition* is my favourite game of all time. I first played it around 2002 off a magazine demo disc and lost constantly, then came back to it in 2019 with friends. I've [written about why](/blog/age-of-empires-ii).
+*Age of Empires II: Definitive Edition* is the strategy game I always return to. I first played it around 2002 off a magazine demo disc and lost almost every match, then picked it up again in 2019 with friends. I've [written about why it has lasted](/blog/age-of-empires-ii).
 
-I also love *Crusader Kings III*. I'm not playing any strategy games right now, but these are the ones I come back to.
+*Crusader Kings III* is the other one I love. I'm between strategy games at the moment, but these are the two I'd reach for.
 
 <h2 id="other-games">Other favourites</h2>
 
-*Red Dead Redemption 2* is another favourite game of mine. The world is insanely beautiful and incredibly immersive, the cast of characters is very good, and you fall in love with Arthur.
+*Red Dead Redemption 2* has one of the most beautiful worlds I've played in, and it pulls you all the way in. The cast is excellent, and it's hard not to fall for Arthur.
+
+*Stardew Valley* is a joy. It looks lovely, it draws you in more than you'd expect, and who doesn't want a farm of their own? The animals are adorable, and I'm rather sweet on Leah.
 
 <h2 id="gardening">Gardening</h2>
 
 Mostly a negotiation with the weather. The plants are winning.
 
-What's growing at the moment: roses, wild iris, a palm, echeverias, aeonium, aloe, a flat-leaf succulent and spekboom.
+At the moment that means roses, wild iris, a palm, echeverias, aeonium, aloe, a flat-leaf succulent and spekboom.
