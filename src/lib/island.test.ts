@@ -152,7 +152,7 @@ describe("landmarks", () => {
 
   it("match the page a visitor is on", () => {
     expect(landmarkForPath("/work")).toBe("harbour");
-    expect(landmarkForPath("/blog/turning-28")).toBe("library");
+    expect(landmarkForPath("/blog/looking-back")).toBe("library");
     expect(landmarkForPath("/shelf", "#old-republic")).toBe("ruins");
     expect(landmarkForPath("/shelf")).toBeUndefined();
     expect(landmarkForPath("/")).toBeUndefined();

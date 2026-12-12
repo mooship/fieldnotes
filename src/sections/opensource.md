@@ -5,7 +5,7 @@
       An open-source map interface for MapLibre GL JS: search, measuring, drawing, a layers panel and keyboard support in one <code>&lt;mapcairn-map&gt;</code> tag that works with any framework. No accounts, cookies or tracking.
     </p>
     <p class="app-actions">
-      <a class="app-button" href="https://mapcairn.timothybrits.co.za">Open MapCairn</a>
+      <a class="app-button" href="https://mapcairn.org">Open MapCairn</a>
       <a href="https://github.com/MapCairn/mapcairn">Source</a>
       <a href="/projects/mapcairn">About MapCairn</a>
     </p>

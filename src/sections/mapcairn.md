@@ -49,8 +49,8 @@ MapCairn is a map interface, not a GIS analysis engine. It measures, draws and h
 
 The playground is a complete map built from the SDK's own packages. Search for a place, draw a shape, read its length or area, turn on a data layer, or switch the interface between English and Afrikaans. It has no accounts and sets no cookies.
 
-- [Open the playground](https://mapcairn.com/map)
-- [Read the documentation](https://docs.mapcairn.com/)
+- [Open the playground](https://mapcairn.org/map)
+- [Read the documentation](https://docs.mapcairn.org/)
 
 To use the SDK in a project, install it with MapLibre:
 
