@@ -1,4 +1,4 @@
-I'm a full-stack developer in Pretoria. By day I build GIS and reporting software for retail analytics in .NET, JavaScript and Microsoft SQL Server. Before that I built valuation and credit-risk software for banks, lenders and insurers. I'd like to move into mapping. Outside work I build open-source mapping tools, and I'd love to do that full time. I work remotely from South Africa, and I'd like to hear from web mapping and geospatial software teams.
+I'm a full-stack developer in Pretoria. By day I build GIS and reporting software for retail analytics in .NET, JavaScript and Microsoft SQL Server. Before that I built valuation and credit-risk software for banks, lenders and insurers. I already work on GIS software for retail analytics, and I'd like mapping to be the whole job. Outside work I build open-source mapping tools. I work remotely from South Africa, and I'd like to hear from web mapping and geospatial software teams.
 
 ## Open source
 

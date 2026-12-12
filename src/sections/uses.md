@@ -1,7 +1,6 @@
 ## Hardware
 
 - MacBook Air M4 with 16GB of memory and 512GB of storage, running macOS.
-- It's my only computer. If I ever had to switch from macOS, I'd go with Fedora Workstation.
 
 ## Editor
 

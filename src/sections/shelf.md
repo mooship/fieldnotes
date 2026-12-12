@@ -50,4 +50,4 @@ I spent hundreds of hours in *Spore*, building my own creatures and playing thro
 
 Mostly a negotiation with the weather. The plants are winning.
 
-At the moment that means roses, wild iris, a palm, echeverias, aeonium, aloe, a flat-leaf succulent and spekboom. Nearly all of it is thriving, and I'm learning to look after the roses properly. I love bonsai trees too: I don't have one yet, but I want one once I've got the hang of roses. The potted plants are the exception: they're struggling, and I couldn't tell you what they are, which may be part of the problem.
+At the moment that means roses, wild iris, a palm, echeverias, aeonium, aloe, a flat-leaf succulent and spekboom. Nearly all of it is thriving, and I'm learning to look after the roses properly. I love bonsai trees too. I don't have one yet, but I'd like one once I've got the hang of roses. The potted plants are the exception: they're struggling, and I couldn't tell you what they are, which may be part of the problem.
