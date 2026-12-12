@@ -18,7 +18,7 @@ Minecraft is survival, solo for now. My friends moved on from it long ago, so I'
 
 ## What I'm interested in
 
-Eco-socialist thought, especially the argument that fixing the climate means fixing the economy, and solarpunk, the idea that a sustainable future can be a good place to live. Technology and ethics: who a piece of technology serves, what it costs, and whether it should be built at all.
+Eco-socialist thought, especially the argument that fixing the climate means fixing the economy, and solarpunk, the idea that a sustainable future can be a good place to live. I also think a lot about who technology serves and what it costs, and whether some of it should be built at all.
 
 ## Where I am
 

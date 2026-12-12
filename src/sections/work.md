@@ -1,9 +1,9 @@
-I'm a full-stack developer in Pretoria. By day I build GIS and reporting software for retail analytics in .NET, JavaScript and Microsoft SQL Server. Before that I built valuation and credit-risk software for banks, lenders and insurers. Maps are where I'd like to take it next: outside work I build open-source mapping tools, and I'd welcome the chance to focus on them full time. I work remotely from South Africa and I'm open to conversations with web mapping and geospatial software teams.
+I'm a full-stack developer in Pretoria. By day I build GIS and reporting software for retail analytics in .NET, JavaScript and Microsoft SQL Server. Before that I built valuation and credit-risk software for banks, lenders and insurers. I'd like to move into mapping. Outside work I build open-source mapping tools, and I'd love to do that full time. I work remotely from South Africa, and I'd like to hear from web mapping and geospatial software teams.
 
 ## Open source
 
-- [MapCairn](/projects/mapcairn): a MapLibre and Lit toolkit for maps that serve the public, with typed design tokens and a live reference site. No accounts, cookies or tracking.
-- [geolint](/projects/geolint): a GeoJSON linter, as a command and a library, that catches swapped coordinates, wrong winding and antimeridian crossings that schema validation passes. Apache-2.0, on npm.
+- [MapCairn](/projects/mapcairn) is a MapLibre and Lit toolkit for maps that serve the public, with typed design tokens and a live reference site. No accounts, cookies or tracking.
+- [geolint](/projects/geolint) is a GeoJSON linter, as a command and a library, that catches swapped coordinates, wrong winding and antimeridian crossings that schema validation passes. Apache-2.0, on npm.
 
 I'm looking for GIS and mapping projects to contribute to. If you maintain one and have an issue that suits a newcomer, or you want help with something small, [get in touch](#contact).
 
@@ -11,7 +11,7 @@ I'm looking for GIS and mapping projects to contribute to. If you maintain one a
 
 ### [AgileBridge](https://www2.agilebridge.co.za)
 
-A software consultancy. I'm on contract with a property data and analytics company, currently on a GIS project in its retail analytics space.
+A software consultancy. I'm on contract with a property data and analytics company, currently on a GIS project in retail analytics.
 
 **Intermediate Software Engineer · November 2024 to present**
 
@@ -33,7 +33,7 @@ A software consultancy. I'm on contract with a property data and analytics compa
 - At work: JavaScript, C#, .NET, SQL Server.
 - Outside work: TypeScript, React, Astro, Cloudflare.
 - Mapping: MapLibre GL JS, GeoJSON, Lit.
-- Also shipped with: Node.js, Express, Angular, Vue, Astro, SQL Server, PostgreSQL, Azure, Bicep, Terraform.
+- Also shipped with: Node.js, Express, Angular, Vue, PostgreSQL, Azure, Bicep, Terraform.
 - Delivery: Git, Vite, GitHub Actions, Azure DevOps, GitLab CI/CD.
 
 ## Education and certification

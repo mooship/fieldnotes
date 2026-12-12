@@ -29,11 +29,11 @@ The SDK is split into five packages: `core`, `map`, `theme`, the MapLibre adapte
 
 I could not find a free, open-source SDK that gave a developer the finished interface around a map, not only the map itself. Commercial toolkits do that well. The open ones I found draw the map and leave search, measuring, drawing, layers, credits, keyboard support and translation to you. MapCairn is my attempt at the open version.
 
-I also wanted to learn GIS properly. A toolkit has no place to hide: to offer a layer you have to understand tiles, web mercator and the services real data comes from, and to measure a line you have to decide what a distance means on a globe.
+I also wanted to learn GIS properly, and building a toolkit forces that: to offer a layer you have to understand tiles, web mercator and the services real data comes from, and to measure a line you have to decide what a distance means on a globe.
 
 ## One decision: a layer is data
 
-The choice that shaped the rest is that a layer is a definition, not code. One object says where the data comes from, how to colour it and what to say in its key and its card. The SDK draws it, builds the key, and checks it. Adding a source of data means writing an object, not map code.
+Most of the design follows from one choice: a layer is a definition written as data. One object says where the data comes from, how to colour it and what to say in its key and its card. The SDK draws it, builds the key, and checks it. To add a source of data, you write an object and no map code.
 
 The checking is where most of the care went. The validator is written by hand, so the core package has no dependencies. It rejects a URL that is not https, a template variable with nothing to fill it, and a style where colour is the only thing telling two categories apart. That last rule turns an accessibility guideline into a check the validator enforces.
 

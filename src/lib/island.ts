@@ -315,7 +315,7 @@ export const LANDMARKS: readonly Landmark[] = [
     name: "The observatory",
     label: "Science fiction",
     blurb:
-      "Three-Body, which crosses my mind every day, plus The Expanse and Altered Carbon.",
+      "Three-Body, which I think about every day, plus The Expanse and Altered Carbon.",
     short: "Sci-fi",
     href: "/shelf#science-fiction",
     icon: "observatory",
@@ -365,7 +365,7 @@ export const LANDMARKS: readonly Landmark[] = [
     name: "The keep",
     label: "Strategy games",
     blurb:
-      "Age of Empires II and Crusader Kings III, the strategy games I return to.",
+      "Age of Empires II and Crusader Kings III, my two favourite strategy games.",
     short: "Strategy",
     href: "/shelf#strategy",
     icon: "keep",
