@@ -24,7 +24,7 @@ A software consultancy. I'm on contract with a property data and analytics compa
 
 **Software Engineer · January 2021 to January 2023**
 
-- Standard Bank: built .NET integrations for credit-risk calculations and tools to digitise credit applications, and moved the CMT projects from .NET Core 3.1 to .NET 6.
+- Standard Bank: built .NET integrations for credit-risk calculations and tools to digitise credit applications, and moved those projects from .NET Core 3.1 to .NET 6.
 - De Beers Group: delivered the Sales Planning System and Sightholder Portal end to end with .NET, React, Docker and SQL Server.
 - Munich RE: delivered compliance features for Flowin and Fly-Buy, expanded international reinsurance support and maintained on-demand flight insurance.
 
