@@ -41,7 +41,74 @@
   padding-top: var(--s12);
 }
 
-.page > :not(.page-title, .wide, pre) {
+/* The top of a standalone page, from PageHead.astro: kicker, title and a small locator map */
+.page-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--s4);
+  margin: 0 0 var(--s8) 0;
+  padding-bottom: var(--s4);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.page-head .page-title {
+  grid-column: 1;
+  margin: 0;
+}
+
+.page-kicker {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0 0 var(--s2) 0;
+  color: var(--muted);
+}
+
+.page-kicker-icon {
+  width: 18px;
+  height: 22px;
+  flex: none;
+  fill: var(--paper);
+  stroke: var(--ink-soft);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.locator {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: block;
+  width: clamp(88px, 24vw, 176px);
+}
+
+.locator svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.locator-land {
+  fill: var(--land-2);
+  stroke: var(--contour-ink);
+  stroke-width: 6;
+}
+
+.locator-halo {
+  fill: var(--bloom);
+  opacity: 0.55;
+}
+
+.locator-pin {
+  fill: var(--pin);
+  stroke: var(--paper);
+  stroke-width: 8;
+}
+
+.page > :not(.page-title, .page-head, .wide, pre) {
   max-width: var(--measure);
 }
 

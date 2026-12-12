@@ -1,6 +1,7 @@
 ---
 import BackLink from "../components/BackLink.astro";
 import Layout from "../layouts/Layout.astro";
+import PageHead from "../components/PageHead.astro";
 import { formatMonthYear, SITE_TITLE } from "../lib/blog";
 import {
   Content as NowContent,
@@ -19,7 +20,7 @@ const lastUpdatedDatetime = lastUpdated.toISOString().slice(0, 7);
   type="website"
 >
   <div class="page">
-    <h1 class="page-title">Now</h1>
+    <PageHead title="Now" />
     <p class="meta-label updated">
       Last updated:{" "}
       <time datetime={lastUpdatedDatetime}>{lastUpdatedDisplay}</time>{" "}

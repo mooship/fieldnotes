@@ -1,11 +1,12 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import PageHead from "../components/PageHead.astro";
 import { SITE_TITLE } from "../lib/blog";
 ---
 
 <Layout title={`Page not found · ${SITE_TITLE}`} robots="noindex" sheet="Not found">
   <div class="page">
-    <h1 class="page-title">404</h1>
+    <PageHead title="404" />
     <p>Nothing lives at this address.</p>
     <p data-role="404-message" hidden></p>
     <nav class="links" aria-label="Suggested pages">
@@ -28,7 +29,7 @@ import { SITE_TITLE } from "../lib/blog";
 </Layout>
 
 <style>
-  .page-title {
+  .page :global(.page-title) {
     font-size: 8rem;
     line-height: 1;
     margin-bottom: var(--s2);

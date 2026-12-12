@@ -3,6 +3,7 @@ import BackLink from "../../components/BackLink.astro";
 import Search from "astro-pagefind/components/Search.astro";
 import PostListItem from "../../components/PostListItem.astro";
 import Layout from "../../layouts/Layout.astro";
+import PageHead from "../../components/PageHead.astro";
 import {
   BLOG_DESCRIPTION,
   getBlogPosts,
@@ -24,7 +25,7 @@ const hasFeatured = featured.length > 0;
   type="website"
 >
   <div class="page">
-    <h1 class="page-title">Writing</h1>
+    <PageHead title="Writing" />
     <div class="search-wrapper">
       <Search
         className="pagefind-ui"

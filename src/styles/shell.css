@@ -315,7 +315,7 @@ main:focus {
   width: calc(var(--size) * 0.6);
   height: var(--size);
   border-radius: 80% 0 80% 0;
-  background: var(--contour);
+  background: var(--bloom);
   opacity: 0;
   animation: petal-fall var(--duration) linear var(--delay) infinite;
 }

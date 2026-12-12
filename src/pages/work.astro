@@ -1,6 +1,7 @@
 ---
 import BackLink from "../components/BackLink.astro";
 import Layout from "../layouts/Layout.astro";
+import PageHead from "../components/PageHead.astro";
 import { SITE_TITLE } from "../lib/blog";
 import { Content as WorkContent } from "../sections/work.md";
 ---
@@ -13,7 +14,7 @@ import { Content as WorkContent } from "../sections/work.md";
   type="website"
 >
   <div class="page">
-    <h1 class="page-title">Work</h1>
+    <PageHead title="Work" />
     <WorkContent />
     <BackLink />
   </div>

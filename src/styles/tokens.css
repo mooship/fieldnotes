@@ -18,6 +18,7 @@
   --signal: #4a2f8a;
   --on-signal: #f4f1ea;
   --contour: #4a2f8a;
+  --bloom: #9d8fe0;
   --selection-bg: #d9cdf2;
   --selection-fg: #1c1b22;
   --pin: #4a2f8a;
@@ -66,6 +67,7 @@
     --link: #cdbcf5;
     --link-hover: #ffffff;
     --signal: #cdbcf5;
+    --bloom: #7d70c4;
     --on-signal: #17141f;
     --contour: #8e78c4;
     --selection-bg: #4a3d73;
