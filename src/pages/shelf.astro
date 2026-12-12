@@ -1,0 +1,19 @@
+---
+import BackLink from "../components/BackLink.astro";
+import Layout from "../layouts/Layout.astro";
+import { SITE_TITLE } from "../lib/blog";
+import { Content as ShelfContent } from "../sections/shelf.md";
+---
+
+<Layout
+  title={`The shelf · ${SITE_TITLE}`}
+  description="The books, games and hobbies Timothy Brits keeps coming back to: science fiction, the Old Republic, The Sims, strategy games and the garden."
+  sheet="The shelf"
+  type="website"
+>
+  <div class="page">
+    <h1 class="page-title">The shelf</h1>
+    <ShelfContent />
+    <BackLink />
+  </div>
+</Layout>

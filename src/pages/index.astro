@@ -1,5 +1,6 @@
 ---
 import Contour from "../components/Contour.astro";
+import Island from "../components/Island.astro";
 import PostListItem from "../components/PostListItem.astro";
 import Layout from "../layouts/Layout.astro";
 import {
@@ -29,24 +30,42 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
 >
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
+      <p class="hello">Hi, I'm Timothy.</p>
       <h1 id="hero-title">{STATEMENT}</h1>
       <div class="hero-lead"><IntroContent /></div>
+      <p class="hero-also">
+        Away from the keyboard you'll find me in the garden, deep in a science
+        fiction book, or several hours into a strategy game I meant to play for
+        twenty minutes.
+      </p>
       <p class="start no-print">
         <a class="app-button" href="/work">Work</a>
         <a class="app-button" href="/blog">Writing</a>
         <a class="app-button" href="/projects">Projects</a>
       </p>
+    </div>
+    <aside class="field-book" aria-labelledby="h-field-book">
+      <div class="field-book-art no-print"><Contour /></div>
+      <h2 id="h-field-book" class="meta-label">Field book</h2>
+      <dl>
+        <div><dt>Based in</dt><dd>Pretoria, South Africa</dd></div>
+        <div><dt>By day</dt><dd>GIS software for retail analytics</dd></div>
+        <div><dt>Reading</dt><dd><cite>The Dark Forest</cite>, Liu Cixin</dd></div>
+        <div><dt>Playing</dt><dd>Age of Empires II</dd></div>
+        <div><dt>Tending</dt><dd>The garden</dd></div>
+      </dl>
       <p class="field-note no-print" data-field-note>
         <span class="meta-label">Field note</span>
         <span class="field-note-text"></span>
       </p>
-    </div>
-    <div class="hero-art no-print"><Contour /></div>
+    </aside>
   </section>
+
+  <Island />
 
   <section class="sheet" id="projects" aria-labelledby="h-projects">
     <div class="sheet-rail">
-      <p class="meta-label">Sheet 2</p>
+      <p class="meta-label">The workshop</p>
       <h2 id="h-projects">Projects</h2>
     </div>
     <div class="sheet-body"><OpenSourceContent /></div>
@@ -54,7 +73,7 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
 
   <section class="sheet" aria-labelledby="h-writing">
     <div class="sheet-rail">
-      <p class="meta-label">Sheet 3</p>
+      <p class="meta-label">The library</p>
       <h2 id="h-writing">Writing</h2>
     </div>
     <div class="sheet-body">
@@ -74,7 +93,7 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
 
   <section class="sheet" aria-labelledby="h-now">
     <div class="sheet-rail">
-      <p class="meta-label">Sheet 4</p>
+      <p class="meta-label">Base camp</p>
       <p class="rail-title" id="h-now">Now</p>
       <p class="meta-label">
         Updated <time datetime={nowDate.toISOString().slice(0, 10)}>{formatMonthYear(nowDate)}</time>
@@ -85,15 +104,26 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
       <p class="more"><a href="/now">More on the Now page</a></p>
     </div>
   </section>
+  <section class="badges no-print" aria-labelledby="h-badges">
+    <h2 id="h-badges" class="meta-label">Buttons</h2>
+    <ul>
+      <li><a class="badge" href="/rss.xml"><span>RSS</span><span>feed</span></a></li>
+      <li><a class="badge" href="/colophon"><span>Built</span><span>with Astro</span></a></li>
+      <li><span class="badge"><span>No</span><span>cookies</span></span></li>
+      <li><span class="badge"><span>Made in</span><span>South Africa</span></span></li>
+      <li><a class="badge" href="/uses"><span>Uses</span><span>this</span></a></li>
+      <li><span class="badge"><span>Best viewed</span><span>with a map</span></span></li>
+    </ul>
+  </section>
 </Layout>
 
 <style>
   .hero {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--s12);
-    padding: var(--s16) 0 var(--s12);
+    padding: var(--s12) 0 var(--s10);
   }
 
   .hero-copy {
@@ -101,30 +131,34 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
     min-width: 0;
   }
 
-  .hero-art {
-    flex: 1 1 280px;
-    max-width: 440px;
-  }
-
-  @media (max-width: 640px) {
-    .hero-art {
-      max-width: 200px;
-    }
+  .hello {
+    font-size: 1.75rem;
+    font-style: italic;
+    color: var(--link);
+    margin: 0 0 var(--s3) 0;
   }
 
   h1 {
-    font-size: 4.25rem;
-    letter-spacing: -0.02em;
-    line-height: 1.05;
+    font-size: 3.25rem;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
     margin: 0 0 var(--s6) 0;
-    max-width: 16ch;
+    max-width: 20ch;
   }
 
   .hero-lead :global(p) {
-    font-size: 1.5rem;
-    line-height: 1.4;
+    font-size: 1.375rem;
+    line-height: 1.45;
+    margin: 0 0 var(--s4) 0;
+    color: var(--ink-soft);
+  }
+
+  .hero-also {
+    font-size: 1.375rem;
+    line-height: 1.45;
     margin: 0 0 var(--s8) 0;
     color: var(--ink-soft);
+    max-width: 44ch;
   }
 
   .start {
@@ -134,9 +168,54 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
     margin: 0;
   }
 
+  .field-book {
+    position: relative;
+    flex: 1 1 300px;
+    max-width: 400px;
+    background: var(--paper-deep);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: var(--s6);
+    transform: rotate(0.6deg);
+    box-shadow: 4px 5px 0 var(--hairline);
+  }
+
+  .field-book-art {
+    position: absolute;
+    top: var(--s3);
+    right: var(--s3);
+    width: 84px;
+    opacity: 0.8;
+  }
+
+  .field-book h2 {
+    margin: 0 0 var(--s3) 0;
+  }
+
+  .field-book dl {
+    margin: 0;
+  }
+
+  .field-book dl div {
+    border-top: 1px solid var(--hairline);
+    padding: var(--s2) 0;
+  }
+
+  .field-book dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: var(--letter-spacing-meta);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .field-book dd {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
   .field-note {
-    margin: var(--s8) 0 0;
-    max-width: 40ch;
+    margin: var(--s4) 0 0;
     min-height: 4.1rem;
     visibility: hidden;
   }
@@ -153,15 +232,71 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
     color: var(--ink-soft);
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .field-book {
+      transform: none;
+    }
+  }
+
   @media (max-width: 640px) {
     h1 {
-      font-size: 2.5rem;
+      font-size: 2.25rem;
     }
 
     .hero {
-      padding-top: var(--s10);
+      padding-top: var(--s8);
       gap: var(--s8);
     }
+
+    .field-book {
+      transform: none;
+    }
+  }
+
+  .badges {
+    border-top: 1px solid var(--hairline);
+    padding: var(--s6) 0 var(--s4);
+  }
+
+  .badges h2 {
+    margin: 0 0 var(--s3) 0;
+  }
+
+  .badges ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    margin: 0;
+    padding: 0;
+  }
+
+  .badge {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 88px;
+    min-height: var(--target);
+    padding: 2px 6px;
+    border: 1px solid var(--rule);
+    box-shadow: inset 0 0 0 2px var(--paper-deep), inset 0 0 0 3px var(--hairline);
+    background: var(--paper-deep);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .badge span:first-child {
+    font-weight: 700;
+    color: var(--link);
+  }
+
+  a.badge:hover {
+    border-color: var(--link);
   }
 
   .sheet {

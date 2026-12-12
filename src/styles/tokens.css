@@ -1,7 +1,8 @@
-/* Datum: a survey sheet. Warm paper by day, a deep ink chart by night, one accent (jacaranda). Both schemes follow the system setting. */
-/* Day, on paper #f4f1ea: ink #1c1b22 15.3, ink-soft #3a3743 10.6, muted #5a5666 6.3, link #4a2f8a 9.0. White-on-button: paper on #4a2f8a 9.0. */
-/* Night, on paper #17141f: ink #ece8f4, ink-soft #cfc9dc, muted #b3acc4, link #cdbcf5. Ratios are asserted in src/lib/contrast.test.ts. */
+/* Datum: a survey sheet. Warm paper by day, a deep ink chart by night, one accent (survey red). Both schemes follow the system setting. */
+/* Day, on paper #f4f1ea: ink #1c1b22 15.3, ink-soft #3a3743 10.6, muted #5a5666 6.3, link #8e1f14 7.9. Button text: paper on #8e1f14 7.9. */
+/* Night, on paper #17141f: ink #ece8f4, ink-soft #cfc9dc, muted #b3acc4, link #ff9a80. Ratios are asserted in src/lib/contrast.test.ts. */
 /* Code blocks keep one light surface in both schemes (--code-bg #e9e3d7), so the syntax colours in src/lib/code-theme.ts are measured against it once: text #26231f 12.24, comment #5f584b 5.51, keyword #a3201a 5.91, string #1e6b2e 5.14, constant #1d4f91 6.37, function #6a3aa8 5.90, parameter #8a4b00 5.32. */
+/* The island map: sea, seven land tints from the coast to the summit, brown contours and red pins. Labels sit on paper plates, so the tints carry no text. */
 /* Spacing runs on a 4px unit. Controls are at least 44px tall. */
 :root {
   color-scheme: light dark;
@@ -12,13 +13,24 @@
   --muted: #5a5666;
   --rule: #1c1b22;
   --hairline: #bdb7aa;
-  --link: #4a2f8a;
+  --link: #8e1f14;
   --link-hover: #1c1b22;
-  --signal: #4a2f8a;
+  --signal: #8e1f14;
   --on-signal: #f4f1ea;
-  --contour: #4a2f8a;
-  --selection-bg: #d9cdf2;
+  --contour: #8e1f14;
+  --selection-bg: #f0c9bd;
   --selection-fg: #1c1b22;
+  --pin: #c2381f;
+  --sea: #dde6e4;
+  --sea-line: #a9bcbc;
+  --land-1: #e4e6c9;
+  --land-2: #d8dcb3;
+  --land-3: #cdd09f;
+  --land-4: #d5c798;
+  --land-5: #ccb889;
+  --land-6: #c0a67b;
+  --land-7: #b3966f;
+  --contour-ink: #7d5f43;
   --code-bg: #e9e3d7;
   --code-ink: #26231f;
   --letter-spacing-meta: 0.05em;
@@ -49,12 +61,23 @@
     --muted: #b3acc4;
     --rule: #ece8f4;
     --hairline: #4a4458;
-    --link: #cdbcf5;
+    --link: #ff9a80;
     --link-hover: #ffffff;
-    --signal: #cdbcf5;
+    --signal: #ff9a80;
     --on-signal: #17141f;
-    --contour: #8e78c4;
-    --selection-bg: #4a3d73;
+    --contour: #c4614c;
+    --selection-bg: #6e2a20;
     --selection-fg: #ffffff;
+    --pin: #ff7a5c;
+    --sea: #131a24;
+    --sea-line: #2c3a48;
+    --land-1: #232c26;
+    --land-2: #29342b;
+    --land-3: #303d30;
+    --land-4: #3b3e2f;
+    --land-5: #463f31;
+    --land-6: #514535;
+    --land-7: #5c4c3a;
+    --contour-ink: #a08a6c;
   }
 }

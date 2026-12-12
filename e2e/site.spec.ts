@@ -12,6 +12,7 @@ const PAGES = [
   "/blog/tags",
   "/blog/coldest-summer-we-have-left",
   "/now",
+  "/shelf",
   "/uses",
   "/colophon",
   "/malak",

@@ -1,0 +1,591 @@
+---
+import {
+  contourPaths,
+  DEPTHS,
+  exploredLabel,
+  LANDMARKS,
+  type LandmarkIcon,
+  LEVELS,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  MINOR_LEVELS,
+  toMap,
+} from "../lib/island";
+
+/**
+The island on the home page: a contour map drawn from the same height field
+as the 3D model, with every landmark a link to part of the site. The map and
+the list under it work without scripts. With scripts, places you haven't
+visited sit under fog, and a button raises the island in 3D.
+*/
+
+// Coarser grids for the thin lines keep the page light; the eye only follows the bands.
+const bands = contourPaths(LEVELS, 64);
+const minor = contourPaths(MINOR_LEVELS, 48);
+const depths = contourPaths(DEPTHS, 48);
+const coast = bands[0]?.d ?? "";
+
+const ICONS: Record<LandmarkIcon, string[]> = {
+  lighthouse: [
+    "M-5 9L-3-7H3L5 9Z",
+    "M-4-12H4V-7H-4Z",
+    "M-5-12L0-17L5-12Z",
+    "M-4.2 1H4.2",
+  ],
+  library: ["M-10 9H10V6H-10Z", "M-10-3L0-10L10-3Z", "M-6-3V6M-2-3V6M2-3V6M6-3V6"],
+  workshop: ["M-10 9V-2L-4-8V-2L2-8V-2L8-8V9Z", "M-2 9V3H3V9"],
+  observatory: ["M-9 9V1H9V9Z", "M-8 1A8 8 0 0 1 8 1", "M1-5L7-11"],
+  camp: ["M-10 9L0-7L10 9Z", "M-3 9L0 2L3 9", "M0-7V-14L5-12L0-10"],
+  ruins: ["M-9 9V-6H-5V9Z", "M-2 9V0L0 2L2-1V9Z", "M5 9V-9H9V9Z", "M-11-6H-3"],
+  house: ["M-9 9V-1H9V9Z", "M-11-1L0-9L11-1", "M-2 9V3H2V9"],
+  keep: ["M-7 9V-8H-4V-5H-1V-8H2V-5H5V-8H7V9Z", "M-2 9V3A2 2 0 0 1 2 3V9"],
+  greenhouse: ["M-10 9V0A10 8 0 0 1 10 0V9Z", "M-4-6V9M4-6V9M-10 3H10"],
+};
+
+const COLUMNS = "ABCDEFGH";
+const places = LANDMARKS.map((landmark, index) => {
+  const [mx, my] = toMap([landmark.x, landmark.y]);
+  return {
+    ...landmark,
+    number: index + 1,
+    mx,
+    my,
+    left: `${((mx / MAP_WIDTH) * 100).toFixed(2)}%`,
+    top: `${((my / MAP_HEIGHT) * 100).toFixed(2)}%`,
+  };
+});
+---
+
+<section class="island" aria-labelledby="h-island" data-island>
+  <div class="island-head">
+    <h2 id="h-island">The island</h2>
+    <p class="island-sub">
+      Everything on this site has a place on it. Pick somewhere to go.
+    </p>
+  </div>
+
+  <div class="island-plate">
+    <div class="island-stage" data-island-stage>
+      <svg
+        class="island-map"
+        viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <radialGradient id="island-fog">
+            <stop offset="0" stop-color="var(--paper)" stop-opacity="0.92" />
+            <stop offset="0.6" stop-color="var(--paper)" stop-opacity="0.7" />
+            <stop offset="1" stop-color="var(--paper)" stop-opacity="0" />
+          </radialGradient>
+          <path id="island-coast" d={coast} />
+        </defs>
+        <rect class="sea" width={MAP_WIDTH} height={MAP_HEIGHT} />
+        <g class="graticule">
+          {[1, 2, 3, 4, 5, 6, 7].map((i) => (
+            <path d={`M${i * 100} 0V${MAP_HEIGHT}`} />
+          ))}
+          {[1, 2, 3, 4, 5].map((i) => (
+            <path d={`M0 ${i * 93.3}H${MAP_WIDTH}`} />
+          ))}
+        </g>
+        {depths.map(({ d }) => (
+          <path class="depth" d={d} />
+        ))}
+        <use class="water-line far" href="#island-coast" />
+        <use class="water-line near" href="#island-coast" />
+        <use class="band band-1" href="#island-coast" />
+        {bands.slice(1).map(({ d }, index) => (
+          <path class={`band band-${index + 2}`} d={d} />
+        ))}
+        {minor.map(({ d }) => (
+          <path class="contour minor" d={d} />
+        ))}
+        {bands.slice(1).map(({ d }) => (
+          <path class="contour" d={d} />
+        ))}
+        <use class="coast" href="#island-coast" />
+
+        <g class="sea-labels">
+          <text x="120" y="70">Quiet Sea</text>
+          <text x="610" y="520">Harbour Roads</text>
+        </g>
+        <g class="waves">
+          <path d="M150 470q6-6 12 0t12 0M640 80q6-6 12 0t12 0M700 300q6-6 12 0t12 0M60 200q6-6 12 0t12 0" />
+        </g>
+        <g class="ship" transform="translate(70 480)">
+          <title>The Rocinante. Legitimate salvage.</title>
+          <path d="M-14 0H14L9 6H-9Z" />
+          <path d="M0 0V-20M0-19L11-3H0M0-17L-9-3H0" />
+        </g>
+
+        <g class="compass" transform="translate(735 70)">
+          <circle r="26" />
+          <path class="needle" d="M0-34L5 0L0 6L-5 0Z" />
+          <path d="M0 34L4 0H-4Z" />
+          <text y="-40">N</text>
+        </g>
+
+        <g class="scale" transform="translate(32 538)">
+          <path d="M0 0H120M0-5V5M60-5V5M120-5V5" />
+          <path class="scale-fill" d="M0-2H60V2H0Z" />
+          <text x="0" y="-9">0</text>
+          <text x="60" y="-9">1</text>
+          <text x="120" y="-9">2 leagues</text>
+        </g>
+
+        <g class="grid-labels">
+          {[...COLUMNS].map((letter, i) => (
+            <text x={i * 100 + 50} y="16">{letter}</text>
+          ))}
+          {[1, 2, 3, 4, 5, 6].map((n, i) => (
+            <text x="12" y={i * 93.3 + 50}>{n}</text>
+          ))}
+        </g>
+
+        {places.map((place) => (
+          <g
+            class="landmark"
+            data-landmark={place.id}
+            transform={`translate(${place.mx.toFixed(1)} ${place.my.toFixed(1)}) scale(1.35)`}
+          >
+            <ellipse class="landmark-shadow" cx="0" cy="10" rx="11" ry="3" />
+            {ICONS[place.icon].map((d) => (
+              <path d={d} />
+            ))}
+          </g>
+        ))}
+        {places.map((place) => (
+          <circle
+            class="fog"
+            data-fog={place.id}
+            cx={place.mx.toFixed(1)}
+            cy={place.my.toFixed(1)}
+            r="58"
+            fill="url(#island-fog)"
+          />
+        ))}
+      </svg>
+
+      <ul class="island-labels" aria-hidden="true">
+        {places.map((place) => (
+          <li style={`--left: ${place.left}; --top: ${place.top}`} data-place={place.id}>
+            <a href={place.href} tabindex="-1">
+              <span class="pin">{place.number}</span>
+              <span class="plate">
+                <span class="plate-name">{place.name}</span>
+                <span class="plate-label">{place.label}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="island-legend">
+      <p class="cartouche">
+        <span class="meta-label">Sheet 1 · The island</span>
+        <span>Fictional. Any resemblance to a real coastline is a coincidence.</span>
+      </p>
+      <p class="explored meta-label" data-explored hidden>{exploredLabel(new Set())}</p>
+      <button type="button" class="island-raise app-button no-print" data-island-raise hidden>
+        Raise the island
+      </button>
+    </div>
+  </div>
+
+  <ol class="island-list">
+    {places.map((place) => (
+      <li data-place={place.id}>
+        <a href={place.href}>
+          <span class="list-number" aria-hidden="true">{place.number}</span>
+          <span class="list-name">{place.name}</span>
+          <span class="list-label">{place.label}</span>
+        </a>
+        <span class="list-blurb">{place.blurb}</span>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  import "../scripts/island";
+</script>
+
+<style>
+  .island {
+    border-top: 1.5px solid var(--rule);
+    padding: var(--s10) 0;
+  }
+
+  .island-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s2) var(--s6);
+    margin-bottom: var(--s6);
+  }
+
+  .island-head h2 {
+    font-size: 1.875rem;
+    margin: 0;
+  }
+
+  .island-sub {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 1.125rem;
+  }
+
+  .island-plate {
+    border: 1.5px solid var(--rule);
+    padding: var(--s2);
+    background: var(--paper);
+  }
+
+  .island-stage {
+    position: relative;
+    aspect-ratio: 800 / 560;
+    border: 1px solid var(--hairline);
+    overflow: hidden;
+    background: var(--sea);
+  }
+
+  .island-map {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .island-stage :global(.island-canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+
+  .island-stage[data-raised] .island-map {
+    visibility: hidden;
+  }
+
+  .sea {
+    fill: var(--sea);
+  }
+
+  .graticule path {
+    stroke: var(--sea-line);
+    stroke-width: 0.6;
+    stroke-dasharray: 2 4;
+    fill: none;
+  }
+
+  .depth {
+    fill: none;
+    stroke: var(--sea-line);
+    stroke-width: 0.8;
+    stroke-dasharray: 5 4;
+  }
+
+  .water-line {
+    fill: none;
+    stroke: var(--sea-line);
+    stroke-linejoin: round;
+  }
+
+  .water-line.far {
+    stroke-width: 22;
+    opacity: 0.35;
+  }
+
+  .water-line.near {
+    stroke-width: 10;
+    opacity: 0.6;
+  }
+
+  .band {
+    fill-rule: evenodd;
+  }
+
+  .band-1 {
+    fill: var(--land-1);
+  }
+
+  .band-2 {
+    fill: var(--land-2);
+  }
+
+  .band-3 {
+    fill: var(--land-3);
+  }
+
+  .band-4 {
+    fill: var(--land-4);
+  }
+
+  .band-5 {
+    fill: var(--land-5);
+  }
+
+  .band-6 {
+    fill: var(--land-6);
+  }
+
+  .band-7 {
+    fill: var(--land-7);
+  }
+
+  .contour {
+    fill: none;
+    stroke: var(--contour-ink);
+    stroke-width: 1;
+    stroke-linejoin: round;
+  }
+
+  .contour.minor {
+    stroke-width: 0.5;
+    opacity: 0.6;
+  }
+
+  .coast {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+
+  .sea-labels text {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 15px;
+    letter-spacing: 0.25em;
+    fill: var(--muted);
+  }
+
+  .waves path,
+  .ship path,
+  .compass circle,
+  .compass path,
+  .scale path {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ship path:first-of-type {
+    fill: var(--paper);
+  }
+
+  .compass .needle,
+  .scale .scale-fill {
+    fill: var(--pin);
+    stroke: var(--pin);
+  }
+
+  .compass text,
+  .scale text,
+  .grid-labels text {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--muted);
+    text-anchor: middle;
+  }
+
+  .landmark path {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 1.1;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .landmark-shadow {
+    fill: var(--ink);
+    opacity: 0.18;
+  }
+
+  .fog {
+    display: none;
+    pointer-events: none;
+  }
+
+  :global(.island[data-fogged]) .fog {
+    display: inline;
+  }
+
+  :global(.island[data-fogged]) .fog.cleared {
+    display: none;
+  }
+
+  .island-labels {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .island-labels li {
+    position: absolute;
+    left: var(--left);
+    top: var(--top);
+    transform: translate(-50%, 18px);
+  }
+
+  .island-labels a {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+    min-height: var(--target);
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .pin {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--pin);
+    color: var(--paper);
+    border: 2px solid var(--paper);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 700;
+  }
+
+  .plate {
+    display: flex;
+    flex-direction: column;
+    padding: 2px var(--s2);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .plate-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .plate-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: var(--letter-spacing-meta);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .island-labels a:hover .plate,
+  .island-labels a:focus-visible .plate {
+    border-color: var(--link);
+    color: var(--link);
+  }
+
+  :global(.island[data-fogged]) .island-labels li:not(.visited) .plate {
+    border-style: dashed;
+  }
+
+  .island-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3) var(--s6);
+    padding: var(--s3) var(--s2) var(--s1);
+  }
+
+  .cartouche {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    font-size: 0.9375rem;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  .cartouche .meta-label {
+    font-style: normal;
+  }
+
+  .explored {
+    margin: 0 0 0 auto;
+  }
+
+  .island-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0 var(--s8);
+    margin: var(--s6) 0 0;
+    padding: 0;
+  }
+
+  .island-list li {
+    border-top: 1px solid var(--hairline);
+    padding: var(--s1) 0 var(--s3);
+  }
+
+  .island-list a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--s2);
+    min-height: var(--target);
+    padding-top: var(--s2);
+  }
+
+  .list-number {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--pin);
+    font-weight: 700;
+  }
+
+  .list-name {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .list-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: var(--letter-spacing-meta);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .list-blurb {
+    display: block;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+
+  :global(.island[data-fogged]) .island-list li.visited .list-number::after {
+    content: " ✓";
+  }
+
+  @media (max-width: 720px) {
+    .plate {
+      display: none;
+    }
+
+    .island-labels a {
+      min-height: 0;
+    }
+
+    .island-labels li {
+      transform: translate(-50%, 10px);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .pin {
+      border-color: CanvasText;
+    }
+  }
+</style>

@@ -26,6 +26,7 @@ export async function GET(context: APIContext) {
     `- [Blog](${site}/blog): ${BLOG_DESCRIPTION}`,
     `- [Tags](${site}/blog/tags): Browse posts by tag.`,
     `- [Now](${site}/now): What I'm currently working on, reading, and learning.`,
+    `- [The shelf](${site}/shelf): The books, shows, games and hobbies I come back to.`,
     `- [Work](${site}/work): Software engineering experience, skills, education and contact details.`,
     `- [Uses](${site}/uses): The tools, hardware, and software I use daily.`,
     `- [Projects](${site}/projects): Open source projects: MapCairn and geolint.`,
