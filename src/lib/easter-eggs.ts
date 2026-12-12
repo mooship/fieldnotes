@@ -77,3 +77,59 @@ export function petal(index: number, count: number): Petal {
     size: 9 + ((index * 5) % 6),
   };
 }
+
+/**
+Lines for the droid who answers to "hk47", after HK-47 in Knights of the Old
+Republic. They rotate, one per summons.
+*/
+export const HK_LINES = [
+  "Statement: Greetings, meatbag. Query: why are you typing at a website?",
+  "Observation: You have read this far. For a meatbag, that is commendable.",
+  "Clarification: This unit is only a website, meatbag. It cannot do your homework.",
+  "Statement: This unit has nothing more to say. Recommendation: the blog.",
+] as const;
+
+/** The droid's line for its nth summons (1-based). */
+export function hkLine(count: number): string {
+  return HK_LINES[(Math.max(count, 1) - 1) % HK_LINES.length];
+}
+
+/** Simoleons each cheat word adds to the balance, after The Sims. */
+export const CHEATS: Readonly<Record<string, number>> = {
+  rosebud: 1000,
+  motherlode: 50000,
+};
+
+/** A Simoleon amount as the games write it, with the § sign and thousands commas. */
+export function formatSimoleons(amount: number): string {
+  return `§${Math.round(amount)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+}
+
+/** Where a count-up from `from` to `to` stands at `t` (0 to 1), easing out. */
+export function countUp(from: number, to: number, t: number): number {
+  const clamped = Math.min(Math.max(t, 0), 1);
+  return Math.round(from + (to - from) * (1 - (1 - clamped) ** 3));
+}
+
+/**
+What a landmark says when someone keeps coming back to it in one visit, after
+the units in Warcraft III that got testy when clicked too often. Nothing for
+the first two visits.
+*/
+export function grumpyLine(name: string, visits: number): string | undefined {
+  const lines = [
+    `${name} again? It hasn't moved since you left.`,
+    `${name} is starting to feel watched.`,
+    `${name} would like a little personal space.`,
+    `${name} has decided to pretend you're not here.`,
+  ];
+  if (visits < 3) return undefined;
+  return lines[Math.min(visits - 3, lines.length - 1)];
+}
+
+/** About one home page visit in three gets a chicken wandering past the greenhouse. */
+export function chickenWalks(random: () => number): boolean {
+  return random() < 0.35;
+}

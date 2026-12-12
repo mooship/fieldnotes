@@ -1,48 +1,110 @@
 import {
   advanceSequence,
+  CHEATS,
+  chickenWalks,
+  hkLine,
   isJacarandaSeason,
   isTypingTarget,
   petal,
 } from "../lib/easter-eggs";
 import { nextFieldNote } from "../lib/field-notes";
+import { stepDigits, tauntFor } from "../lib/taunts";
+import { initSoundToggle, play } from "./sound";
 
 console.log(
-  "You found the console. The source is at https://github.com/mooship/timothybrits and there is a hidden word: try typing it."
+  "You found the console. The source is at https://github.com/mooship/timothybrits and there are a few hidden words: try typing one."
 );
 
-const WORD = [..."survey"];
 const strip = document.querySelector<HTMLElement>(".sheet-strip span");
 const label = strip?.textContent ?? "";
-let progress = 0;
-let timer: number | undefined;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let stripTimer: number | undefined;
+
+/** Swaps the sheet strip's label for a moment, then puts it back. */
+function relabel(text: string, ms: number): void {
+  if (!strip) return;
+  clearTimeout(stripTimer);
+  strip.textContent = text;
+  stripTimer = window.setTimeout(() => {
+    strip.textContent = label;
+  }, ms);
+}
+
+let plotTimer: number | undefined;
+let hkCount = 0;
+
+const WORDS: Record<string, () => void> = {
+  survey() {
+    clearTimeout(plotTimer);
+    document.documentElement.classList.add("plotting");
+    relabel("Field book", 1500);
+    plotTimer = window.setTimeout(() => {
+      document.documentElement.classList.remove("plotting");
+    }, 1500);
+    play("plot");
+  },
+  sophon() {
+    relabel("Chaotic era", 7500);
+    if (!still) void import("./suns").then(({ crossSuns }) => crossSuns());
+    play("suns");
+  },
+  hk47() {
+    hkCount += 1;
+    const line = hkLine(hkCount);
+    void import("./toast").then(({ say }) => say(line, "HK-47"));
+    play("droid");
+  },
+};
+for (const [word, amount] of Object.entries(CHEATS)) {
+  WORDS[word] = () => {
+    void import("./simoleons").then(({ addSimoleons }) =>
+      addSimoleons(amount, still)
+    );
+    play("coin");
+  };
+}
+
+const progress = new Map(Object.keys(WORDS).map((word) => [word, 0]));
+let digits = "";
+let digitTimer: number | undefined;
 
 document.addEventListener("keydown", (event) => {
   if (
     event.ctrlKey ||
     event.metaKey ||
     event.altKey ||
+    event.repeat ||
     isTypingTarget(event.target as HTMLElement | null)
   ) {
     return;
   }
-  progress = advanceSequence(progress, event.key, WORD);
-  if (progress < WORD.length) return;
-  progress = 0;
-  clearTimeout(timer);
-  document.documentElement.classList.add("plotting");
-  if (strip) strip.textContent = "Field book";
-  timer = window.setTimeout(() => {
-    document.documentElement.classList.remove("plotting");
-    if (strip) strip.textContent = label;
-  }, 1500);
+  for (const [word, done] of progress) {
+    const letters = [...word];
+    const next = advanceSequence(done, event.key, letters);
+    if (next < letters.length) {
+      progress.set(word, next);
+      continue;
+    }
+    progress.set(word, 0);
+    WORDS[word]?.();
+  }
+  if (event.key === "Shift") return;
+  digits = stepDigits(digits, event.key);
+  clearTimeout(digitTimer);
+  if (!digits) return;
+  digitTimer = window.setTimeout(() => {
+    const line = tauntFor(digits);
+    const number = Number(digits);
+    digits = "";
+    if (!line) return;
+    void import("./toast").then(({ say }) => say(line, `Taunt ${number}`));
+    play("taunt");
+  }, 700);
 });
 
 const PETALS = 14;
 
-if (
-  isJacarandaSeason(new Date()) &&
-  !matchMedia("(prefers-reduced-motion: reduce)").matches
-) {
+if (isJacarandaSeason(new Date()) && !still) {
   const layer = document.createElement("div");
   layer.className = "petals no-print";
   layer.setAttribute("aria-hidden", "true");
@@ -59,9 +121,26 @@ if (
   document.body.append(layer);
 }
 
+initSoundToggle();
+
 const fieldNote = document.querySelector<HTMLElement>("[data-field-note]");
 const fieldNoteText = fieldNote?.querySelector(".field-note-text");
 if (fieldNote && fieldNoteText) {
-  fieldNoteText.textContent = nextFieldNote(Math.random, sessionStorage);
-  fieldNote.classList.add("ready");
+  try {
+    fieldNoteText.textContent = nextFieldNote(Math.random, sessionStorage);
+    fieldNote.classList.add("ready");
+  } catch {
+    // With storage blocked the line stays empty, as it is without scripts.
+  }
+}
+
+if (
+  !still &&
+  document.querySelector("[data-island]") &&
+  chickenWalks(Math.random)
+) {
+  window.setTimeout(
+    () => void import("./chicken").then(({ walkChicken }) => walkChicken()),
+    4000
+  );
 }

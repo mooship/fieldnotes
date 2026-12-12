@@ -151,6 +151,55 @@ main:focus {
   margin: var(--s2) 0 0 0;
 }
 
+.footer-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+}
+
+.footer-base .meta-label {
+  margin: 0;
+}
+
+/* The footer creature, drawn by src/scripts/creature.ts; its box is reserved so nothing moves */
+.creature {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  color: var(--contour);
+}
+
+.creature svg {
+  display: block;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sound-toggle {
+  min-height: var(--target);
+  padding: 0 var(--s3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: 400 0.8125rem / 1.2 var(--font-mono);
+  letter-spacing: var(--letter-spacing-meta);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sound-toggle[aria-pressed="true"] {
+  border-color: var(--signal);
+}
+
+.sound-toggle:hover {
+  border-color: var(--ink);
+}
+
 .email-copy {
   font: inherit;
   font-family: var(--font-mono);
@@ -304,4 +353,191 @@ main:focus {
 .share-btn:hover {
   background: var(--ink);
   color: var(--paper);
+}
+
+/* Notes from the easter eggs, shown by src/scripts/toast.ts */
+.egg-toast {
+  position: fixed;
+  pointer-events: none;
+  left: var(--s4);
+  bottom: var(--s4);
+  z-index: var(--z-reading-progress);
+  display: grid;
+  gap: var(--s1);
+  max-width: min(26rem, calc(100vw - 2 * var(--s4)));
+  padding: var(--s3) var(--s4);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--hairline);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s;
+}
+
+.egg-toast.shown {
+  opacity: 1;
+  visibility: visible;
+}
+
+.egg-toast .meta-label {
+  color: var(--muted);
+}
+
+/* Three suns, after typing "sophon" */
+.suns {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 40vh;
+  z-index: var(--z-reading-progress);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sun {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--sun-core) 0 35%,
+    var(--sun-rim) 60%,
+    transparent 72%
+  );
+  opacity: 0;
+  animation: sun-cross var(--sun-time) ease-in-out var(--sun-delay) forwards;
+}
+
+.sun-1 {
+  --sun-time: 6s;
+  --sun-delay: 0s;
+  --sun-high: 6vh;
+}
+
+.sun-2 {
+  --sun-time: 4.5s;
+  --sun-delay: 0.8s;
+  --sun-high: 16vh;
+
+  width: 30px;
+  height: 30px;
+}
+
+.sun-3 {
+  --sun-time: 5.2s;
+  --sun-delay: 1.6s;
+  --sun-high: 2vh;
+
+  width: 24px;
+  height: 24px;
+}
+
+@keyframes sun-cross {
+  0% {
+    opacity: 0;
+    transform: translate3d(-10vw, 30vh, 0);
+  }
+
+  15%,
+  85% {
+    opacity: 0.9;
+  }
+
+  50% {
+    transform: translate3d(50vw, var(--sun-high), 0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(108vw, 28vh, 0);
+  }
+}
+
+/* The Simoleon balance, after typing "rosebud" or "motherlode" */
+.simoleons {
+  position: fixed;
+  pointer-events: none;
+  top: calc(var(--s4) + 7rem);
+  right: var(--s4);
+  z-index: var(--z-reading-progress);
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+  padding: var(--s2) var(--s3);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 1rem / 1 var(--font-mono);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s;
+}
+
+.simoleons.shown {
+  opacity: 1;
+  visibility: visible;
+}
+
+.simoleon-mark {
+  width: 10px;
+  height: 16px;
+  background: var(--signal);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* A chicken on the island map, now and then */
+.island-map .chicken {
+  fill: var(--paper);
+  stroke: var(--contour-ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chicken-wander 9s steps(36) forwards;
+}
+
+@keyframes chicken-wander {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scaleX(1);
+  }
+
+  8% {
+    opacity: 1;
+  }
+
+  45% {
+    transform: translateX(40px) scaleX(1);
+  }
+
+  50% {
+    transform: translateX(40px) scaleX(-1);
+  }
+
+  92% {
+    opacity: 1;
+    transform: translateX(8px) scaleX(-1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(4px) scaleX(-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suns,
+  .island-map .chicken {
+    display: none;
+  }
 }

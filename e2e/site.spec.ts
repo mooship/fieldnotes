@@ -309,6 +309,7 @@ test.describe("without JavaScript", () => {
       page.getByRole("link", { name: "Email", exact: true })
     ).toBeVisible();
     await expect(page.getByRole("link", { name: "email me" })).toBeVisible();
+    await expect(page.locator("[data-sound]")).toBeHidden();
   });
 });
 
@@ -354,6 +355,91 @@ test.describe("easter eggs", () => {
     expect(october.violations).toEqual([]);
     expect((await visit("2026-12-07T10:00:00", "no-preference")).count).toBe(0);
     expect((await visit("2026-10-20T10:00:00", "reduce")).count).toBe(0);
+  });
+
+  test("typing sophon sends three suns across, but not with reduced motion", async ({
+    browser,
+  }) => {
+    const visit = async (reducedMotion: "reduce" | "no-preference") => {
+      const context = await browser.newContext({ reducedMotion });
+      const page = await context.newPage();
+      await page.goto("/now");
+      await page.keyboard.type("sophon");
+      await expect(page.locator(".sheet-strip span").first()).toHaveText(
+        "Chaotic era"
+      );
+      const suns = await page.locator(".suns .sun").count();
+      await context.close();
+      return suns;
+    };
+    expect(await visit("no-preference")).toBe(3);
+    expect(await visit("reduce")).toBe(0);
+  });
+
+  test("cheat words add Simoleons to a balance", async ({ page }) => {
+    await page.goto("/now");
+    await page.keyboard.type("rosebud");
+    const balance = page.locator("[data-simoleons]");
+    await expect(balance).toHaveText("§1,000");
+    await page.keyboard.type("motherlode");
+    await expect(balance).toHaveText("§51,000");
+  });
+
+  test("a taunt number gets its reaction, and HK-47 answers to his name", async ({
+    page,
+  }) => {
+    await page.goto("/now");
+    await page.keyboard.type("11");
+    const toast = page.locator(".egg-toast");
+    await expect(toast).toContainText("Taunt 11");
+    await expect(toast).toBeVisible();
+    await expect(page.locator("[data-copy-status]")).toContainText("Taunt 11");
+    await page.keyboard.press("Escape");
+    await expect(toast).toBeHidden();
+    await page.keyboard.type("hk47");
+    await expect(toast).toContainText("meatbag");
+    expect(await scan(page)).toEqual([]);
+  });
+
+  test("a landmark grumbles when it is visited again and again", async ({
+    page,
+  }) => {
+    for (let i = 0; i < 3; i++) await page.goto("/work");
+    await expect(page.locator(".egg-toast")).toContainText(
+      "The harbour again?"
+    );
+  });
+
+  test("the footer creature evolves as more pages are read", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const creature = page.locator("[data-creature]");
+    await expect(creature).toHaveAttribute("data-stage", "0");
+    for (const path of ["/now", "/work"]) await page.goto(path);
+    await expect(creature).toHaveAttribute("data-stage", "1");
+  });
+
+  test("a chicken can wander past the greenhouse", async ({ page }) => {
+    await page.addInitScript(() => {
+      Math.random = () => 0;
+    });
+    await page.clock.install();
+    await page.goto("/");
+    await page.clock.runFor(5000);
+    await expect(page.locator(".island-map .chicken")).toHaveCount(1);
+  });
+
+  test("sound starts off, and the toggle is remembered", async ({ page }) => {
+    await page.goto("/");
+    const toggle = page.getByRole("button", { name: "Sound", exact: true });
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await page.reload();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    const box = await toggle.boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   });
 
   test("a printed page ends with the sheet title block", async ({ page }) => {
