@@ -359,6 +359,11 @@ const nowExcerpt = firstSections(await nowHtml(), 2);
     border-top: 1px solid var(--hairline);
   }
 
+  /* The list already ends on a rule, so the links under it need no second one. */
+  .post-list + .more {
+    border-top: 0;
+  }
+
   .more a {
     display: inline-flex;
     align-items: center;
