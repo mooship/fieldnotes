@@ -2,7 +2,7 @@
 /* Day, on paper #f4f1ea: ink #1c1b22 15.3, ink-soft #3a3743 10.6, muted #5a5666 6.3, link #4a2f8a 9.0. White-on-button: paper on #4a2f8a 9.0. */
 /* Night, on paper #17141f: ink #ece8f4, ink-soft #cfc9dc, muted #b3acc4, link #cdbcf5. Ratios are asserted in src/lib/contrast.test.ts. */
 /* Code blocks keep one light surface in both schemes (--code-bg #e9e3d7), so the syntax colours in src/lib/code-theme.ts are measured against it once: text #26231f 12.24, comment #5f584b 5.51, keyword #a3201a 5.91, string #1e6b2e 5.14, constant #1d4f91 6.37, function #6a3aa8 5.90, parameter #8a4b00 5.32. */
-/* The island map: sea, seven land tints from the coast to the summit, brown contours and survey-red pins, the one place red appears. Labels sit on paper plates, so the tints carry no text. */
+/* The island map: sea, seven land tints from the coast to the summit, brown contours and jacaranda pictograms. Labels sit on paper plates, so the tints carry no text. */
 /* Spacing runs on a 4px unit. Controls are at least 44px tall. */
 :root {
   color-scheme: light dark;
@@ -20,7 +20,7 @@
   --contour: #4a2f8a;
   --selection-bg: #d9cdf2;
   --selection-fg: #1c1b22;
-  --pin: #c2381f;
+  --pin: #4a2f8a;
   --sea: #dde6e4;
   --sea-line: #a9bcbc;
   --land-1: #e4e6c9;
@@ -68,7 +68,7 @@
     --contour: #8e78c4;
     --selection-bg: #4a3d73;
     --selection-fg: #ffffff;
-    --pin: #ff7a5c;
+    --pin: #cdbcf5;
     --sea: #131a24;
     --sea-line: #2c3a48;
     --land-1: #232c26;

@@ -64,11 +64,6 @@ const places = LANDMARKS.map((landmark) => {
   </div>
 
   <div class="island-plate">
-    <section
-      class="island-scroll"
-      aria-label="Island map. On a narrow screen it scrolls sideways."
-      data-island-scroll
-    >
     <div class="island-stage" data-island-stage>
       <svg
         class="island-map"
@@ -173,26 +168,26 @@ const places = LANDMARKS.map((landmark) => {
 
       <ul class="island-labels" aria-hidden="true">
         {places.map((place) => (
-          <li style={`--left: ${place.left}; --top: ${place.top}`} data-place={place.id}>
-            <a href={place.href} tabindex="-1">
-              <span class="pin"></span>
-              <span class="plate">
-                <span class="plate-name">{place.name}</span>
-                <span class="plate-label">{place.label}</span>
-              </span>
+          <li
+            style={`--left: ${place.left}; --top: ${place.top}`}
+            data-place={place.id}
+            data-side={place.side}
+          >
+            <a href={place.href} tabindex="-1" class="plate">
+              <span class="plate-short">{place.short}</span>
+              <span class="plate-name">{place.name}</span>
+              <span class="plate-label">{place.label}</span>
             </a>
           </li>
         ))}
       </ul>
     </div>
-    </section>
 
     <div class="island-legend">
       <p class="cartouche">
         <span class="meta-label">Sheet 1 · The island</span>
         <span>Fictional. Any resemblance to a real coastline is a coincidence.</span>
       </p>
-      <p class="pan-hint meta-label no-print">Swipe the map to see the whole island</p>
       <p class="explored meta-label" data-explored hidden>{exploredLabel(new Set())}</p>
       <button type="button" class="island-raise app-button no-print" data-island-raise hidden>
         Raise the island
@@ -248,16 +243,17 @@ const places = LANDMARKS.map((landmark) => {
     background: var(--paper);
   }
 
-  .island-scroll {
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    border: 1px solid var(--hairline);
+  @media (max-width: 640px) {
+    .island-plate {
+      padding: var(--s1);
+    }
   }
 
   .island-stage {
     position: relative;
-    min-width: 640px;
+    container-type: inline-size;
     aspect-ratio: 800 / 560;
+    border: 1px solid var(--hairline);
     overflow: hidden;
     background: var(--sea);
   }
@@ -436,40 +432,70 @@ const places = LANDMARKS.map((landmark) => {
     padding: 0;
   }
 
+  /*
+  Each plate sits on the side of its pictogram that island.ts picked, and
+  island.test.ts checks that every plate stays on land and clear of the
+  others. --clear is the pictogram's half-width (MARK_RADIUS, 2.25% of the
+  map's width) plus PLATE_GAP. Below FULL_PLATE_WIDTH the plate shows one
+  short word; from there up, the name and what it opens.
+  */
   .island-labels li {
+    --clear: calc(2.25cqw + 4px);
     position: absolute;
     left: var(--left);
     top: var(--top);
-    transform: translate(-50%, 18px);
-  }
-
-  .island-labels a {
-    display: flex;
-    align-items: center;
-    gap: var(--s1);
-    min-height: var(--target);
-    text-decoration: none;
-    color: var(--ink);
-  }
-
-  .pin {
-    flex: 0 0 auto;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--pin);
-    border: 2px solid var(--paper);
+    width: 0;
+    height: 0;
   }
 
   .plate {
+    position: absolute;
     display: flex;
     flex-direction: column;
-    padding: 2px var(--s2);
+    padding: 2px var(--s1);
     background: var(--paper);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
     line-height: 1.15;
     white-space: nowrap;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  /* A finger-sized target around a small plate. */
+  .plate::before {
+    content: "";
+    position: absolute;
+    inset: -11px -2px;
+  }
+
+  [data-side="below"] .plate {
+    transform: translate(-50%, var(--clear));
+  }
+
+  [data-side="above"] .plate {
+    transform: translate(-50%, calc(-100% - var(--clear)));
+  }
+
+  [data-side="right"] .plate {
+    transform: translate(var(--clear), -50%);
+  }
+
+  [data-side="left"] .plate {
+    transform: translate(calc(-100% - var(--clear)), -50%);
+  }
+
+  .plate-short,
+  .plate-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: var(--letter-spacing-meta);
+    text-transform: uppercase;
+  }
+
+  .plate-name,
+  .plate-label {
+    display: none;
   }
 
   .plate-name {
@@ -478,15 +504,26 @@ const places = LANDMARKS.map((landmark) => {
   }
 
   .plate-label {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: var(--letter-spacing-meta);
-    text-transform: uppercase;
     color: var(--muted);
   }
 
-  .island-labels a:hover .plate,
-  .island-labels a:focus-visible .plate {
+  @container (min-width: 720px) {
+    .plate {
+      padding: 2px var(--s2);
+    }
+
+    .plate-short {
+      display: none;
+    }
+
+    .plate-name,
+    .plate-label {
+      display: block;
+    }
+  }
+
+  .plate:hover,
+  .plate:focus-visible {
     border-color: var(--link);
     color: var(--link);
   }
@@ -568,19 +605,8 @@ const places = LANDMARKS.map((landmark) => {
     color: var(--muted);
   }
 
-  .pan-hint {
-    display: none;
-  }
-
-  @media (max-width: 720px) {
-    .pan-hint {
-      display: block;
-      margin: var(--s2) 0 0;
-    }
-  }
-
   @media (forced-colors: active) {
-    .pin {
+    .plate {
       border-color: CanvasText;
     }
   }

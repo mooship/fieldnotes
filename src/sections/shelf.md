@@ -18,4 +18,4 @@ The life simulation series, from building the house to living in it. *The Sims 4
 
 <h2 id="gardening">Gardening</h2>
 
-One of my hobbies. I keep the details to myself, but things are growing.
+Mostly a negotiation with the weather. The plants are winning.

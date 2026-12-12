@@ -1,17 +1,24 @@
 import { describe, expect, it } from "vitest";
 import {
+  type Box,
+  boxesOverlap,
   contourPaths,
   DEPTHS,
   exploredLabel,
   heightAt,
   ISLAND_DEPTH,
   LANDMARKS,
+  type Landmark,
   LEVELS,
   landmarkForPath,
+  landShare,
   MAP_HEIGHT,
   MAP_WIDTH,
   MINOR_LEVELS,
+  markBox,
+  type PlateLayout,
   parseVisited,
+  plateBox,
   recordVisit,
   ringPath,
   saddlePairs,
@@ -138,6 +145,65 @@ describe("landmarks", () => {
     expect(landmarkForPath("/shelf")).toBeUndefined();
     expect(landmarkForPath("/")).toBeUndefined();
     expect(landmarkForPath("/workshop")).toBeUndefined();
+  });
+});
+
+describe("landmarks on the map", () => {
+  const layouts: PlateLayout[] = ["compact", "full"];
+  const inside = (box: Box) =>
+    box.left >= -1 &&
+    box.right <= 1 &&
+    box.top >= -ISLAND_DEPTH &&
+    box.bottom <= ISLAND_DEPTH;
+
+  it("sit wholly on land, pictogram and all", () => {
+    for (const landmark of LANDMARKS) {
+      expect(landShare(markBox(landmark)), landmark.id).toBe(1);
+    }
+  });
+
+  it("keep their name plates on land at every map width", () => {
+    for (const layout of layouts) {
+      for (const landmark of LANDMARKS) {
+        const box = plateBox(landmark, layout);
+        expect(inside(box), `${landmark.id} ${layout}`).toBe(true);
+        expect(
+          landShare(box),
+          `${landmark.id} ${layout}`
+        ).toBeGreaterThanOrEqual(0.95);
+      }
+    }
+  });
+
+  it("never cover another landmark or another plate", () => {
+    for (const layout of layouts) {
+      LANDMARKS.forEach((landmark, index) => {
+        const plate = plateBox(landmark, layout);
+        LANDMARKS.forEach((other, otherIndex) => {
+          if (otherIndex === index) return;
+          expect(
+            boxesOverlap(plate, markBox(other)),
+            `${landmark.id} on ${other.id}`
+          ).toBe(false);
+          expect(
+            boxesOverlap(plate, plateBox(other, layout)),
+            `${landmark.id} and ${other.id}`
+          ).toBe(false);
+          expect(boxesOverlap(markBox(landmark), markBox(other))).toBe(false);
+        });
+      });
+    }
+  });
+
+  it("place a plate on whichever side it is given", () => {
+    const base = LANDMARKS[0] as Landmark;
+    const at = (side: Landmark["side"]) =>
+      plateBox({ ...base, side }, "compact");
+    expect(at("below").top).toBeGreaterThan(base.y);
+    expect(at("above").bottom).toBeLessThan(base.y);
+    expect(at("right").left).toBeGreaterThan(base.x);
+    expect(at("left").right).toBeLessThan(base.x);
+    expect(landShare({ left: 0.95, right: 1, top: 0.6, bottom: 0.65 })).toBe(0);
   });
 });
 

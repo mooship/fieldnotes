@@ -261,11 +261,17 @@ export interface Landmark {
   label: string;
   /** One line for the list under the map. */
   blurb: string;
+  /** One or two words for the plate on a phone, where the full plate won't fit. */
+  short: string;
   href: string;
   icon: LandmarkIcon;
   x: number;
   y: number;
+  /** Which side of the pictogram the name plate sits on. */
+  side: LabelSide;
 }
+
+export type LabelSide = "below" | "above" | "right" | "left";
 
 export const LANDMARKS: readonly Landmark[] = [
   {
@@ -273,92 +279,220 @@ export const LANDMARKS: readonly Landmark[] = [
     name: "The harbour",
     label: "Work",
     blurb: "Where I've worked, what I can do and how to reach me.",
+    short: "Work",
     href: "/work",
     icon: "lighthouse",
-    x: -0.8,
-    y: 0.3,
+    x: -0.7,
+    y: 0.26,
+    side: "right",
   },
   {
     id: "library",
     name: "The library",
     label: "Writing",
     blurb: "The blog: maps, games, books and whatever else won't leave me be.",
+    short: "Writing",
     href: "/blog",
     icon: "library",
-    x: -0.44,
-    y: 0.04,
+    x: -0.32,
+    y: -0.16,
+    side: "below",
   },
   {
     id: "workshop",
     name: "The workshop",
     label: "Projects",
     blurb: "MapCairn and geolint, my open-source mapping tools.",
+    short: "Projects",
     href: "/projects",
     icon: "workshop",
-    x: -0.14,
-    y: 0.12,
+    x: -0.02,
+    y: -0.04,
+    side: "above",
   },
   {
     id: "observatory",
     name: "The observatory",
     label: "Science fiction",
     blurb: "Three-Body, The Expanse and Altered Carbon.",
+    short: "Sci-fi",
     href: "/shelf#science-fiction",
     icon: "observatory",
-    x: 0.06,
-    y: -0.1,
+    x: 0.1,
+    y: -0.34,
+    side: "left",
   },
   {
     id: "camp",
     name: "Base camp",
     label: "Now",
     blurb: "What I'm doing, reading and playing at the moment.",
+    short: "Now",
     href: "/now",
     icon: "camp",
     x: 0.28,
-    y: 0.1,
+    y: -0.2,
+    side: "above",
   },
   {
     id: "ruins",
-    name: "The Old Republic ruins",
+    name: "The ruins",
     label: "Star Wars",
     blurb: "Star Wars, a few thousand years before the films.",
+    short: "Star Wars",
     href: "/shelf#old-republic",
     icon: "ruins",
-    x: 0.52,
-    y: -0.2,
+    x: 0.5,
+    y: -0.18,
+    side: "below",
   },
   {
     id: "house",
     name: "The house",
     label: "The Sims",
     blurb: "The Sims, in all its small domestic chaos.",
+    short: "The Sims",
     href: "/shelf#the-sims",
     icon: "house",
-    x: 0.14,
-    y: 0.36,
+    x: 0.18,
+    y: 0.34,
+    side: "left",
   },
   {
     id: "keep",
-    name: "The strategy table",
+    name: "The keep",
     label: "Strategy games",
     blurb: "Age of Empires II and other games about long plans.",
+    short: "Strategy",
     href: "/shelf#strategy",
     icon: "keep",
-    x: 0.64,
-    y: 0.14,
+    x: 0.74,
+    y: 0.12,
+    side: "left",
   },
   {
     id: "greenhouse",
     name: "The greenhouse",
     label: "Gardening",
     blurb: "The garden, slowly and with mixed results.",
+    short: "Garden",
     href: "/shelf#gardening",
     icon: "greenhouse",
-    x: -0.3,
-    y: 0.34,
+    x: -0.24,
+    y: 0.14,
+    side: "right",
   },
 ];
+
+/**
+How a landmark's name plate is drawn: the full plate (name and what it opens)
+once the map is at least FULL_PLATE_WIDTH pixels wide, the short one below that.
+*/
+export type PlateLayout = "compact" | "full";
+
+export const FULL_PLATE_WIDTH = 720;
+/** The narrowest map each layout is drawn at, in CSS pixels. */
+const NARROWEST: Record<PlateLayout, number> = {
+  compact: 310,
+  full: FULL_PLATE_WIDTH,
+};
+/** Half a pictogram's width and height, in island units. */
+export const MARK_RADIUS = 0.045;
+/** Gap between a pictogram's edge and its plate, in CSS pixels. */
+export const PLATE_GAP = 4;
+
+/** A rough size for a name plate in CSS pixels, from its text. */
+export function plateSize(
+  { name, label, short }: Pick<Landmark, "name" | "label" | "short">,
+  layout: PlateLayout
+): { width: number; height: number } {
+  return layout === "full"
+    ? {
+        width: Math.max(name.length * 7.6, label.length * 7.4) + 20,
+        height: 38,
+      }
+    : { width: short.length * 7.4 + 12, height: 22 };
+}
+
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/**
+The box a landmark's plate covers, in island units, at the narrowest map that
+layout is drawn at. The plate keeps its pixel size as the map grows, so a plate
+that fits there fits at every wider size.
+*/
+export function plateBox(landmark: Landmark, layout: PlateLayout): Box {
+  const units = 2 / NARROWEST[layout];
+  const size = plateSize(landmark, layout);
+  const width = size.width * units;
+  const height = size.height * units;
+  const gap = PLATE_GAP * units + MARK_RADIUS;
+  const { x, y } = landmark;
+  switch (landmark.side) {
+    case "below":
+      return {
+        left: x - width / 2,
+        right: x + width / 2,
+        top: y + gap,
+        bottom: y + gap + height,
+      };
+    case "above":
+      return {
+        left: x - width / 2,
+        right: x + width / 2,
+        top: y - gap - height,
+        bottom: y - gap,
+      };
+    case "right":
+      return {
+        left: x + gap,
+        right: x + gap + width,
+        top: y - height / 2,
+        bottom: y + height / 2,
+      };
+    case "left":
+      return {
+        left: x - gap - width,
+        right: x - gap,
+        top: y - height / 2,
+        bottom: y + height / 2,
+      };
+  }
+}
+
+/** The square a landmark's pictogram covers, in island units. */
+export function markBox({ x, y }: Pick<Landmark, "x" | "y">): Box {
+  return {
+    left: x - MARK_RADIUS,
+    right: x + MARK_RADIUS,
+    top: y - MARK_RADIUS,
+    bottom: y + MARK_RADIUS,
+  };
+}
+
+/** The share of a box, sampled on a grid, that is above sea level: 0 to 1. */
+export function landShare(box: Box, steps = 8): number {
+  let land = 0;
+  for (let i = 0; i <= steps; i++) {
+    for (let j = 0; j <= steps; j++) {
+      const x = box.left + ((box.right - box.left) * i) / steps;
+      const y = box.top + ((box.bottom - box.top) * j) / steps;
+      if (heightAt(x, y) > 0) land++;
+    }
+  }
+  return land / (steps + 1) ** 2;
+}
+
+export function boxesOverlap(a: Box, b: Box): boolean {
+  return (
+    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+  );
+}
 
 /**
 The landmark a page belongs to, for the fog of war: a visit to any page under

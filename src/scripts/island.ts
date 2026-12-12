@@ -34,15 +34,6 @@ if (island) {
   }
 
   // On a phone the map is wider than the screen, so start in the middle of the island.
-  // The scroller takes keyboard focus so it can be scrolled with the arrow keys (WCAG 2.1.1).
-  const scroller = island.querySelector<HTMLElement>("[data-island-scroll]");
-  if (scroller) {
-    scroller.tabIndex = 0;
-    if (scroller.scrollWidth > scroller.clientWidth) {
-      scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2;
-    }
-  }
-
   const raise = island.querySelector<HTMLButtonElement>("[data-island-raise]");
   const stage = island.querySelector<HTMLElement>("[data-island-stage]");
   if (raise && stage && webglAvailable()) {
