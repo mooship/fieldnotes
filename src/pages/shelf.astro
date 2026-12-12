@@ -18,7 +18,8 @@ const landmarks = pageLandmarks("/shelf");
   <div class="page">
     <PageHead title="The shelf" />
     <nav class="shelf-map wide no-print" aria-label="On the shelf">
-      <ul>
+      {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
+      <ul role="list">
         {landmarks.map((landmark) => (
           <li>
             <a href={landmark.href}>

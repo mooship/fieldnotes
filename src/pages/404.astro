@@ -10,9 +10,16 @@ import { SITE_TITLE } from "../lib/blog";
     <p>Nothing lives at this address.</p>
     <p data-role="404-message" hidden></p>
     <nav class="links" aria-label="Suggested pages">
-      <ul>
+      {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
+      <ul role="list">
         <li>
           <a href="/">Home</a>
+        </li>
+        <li>
+          <a href="/work">Work</a>
+        </li>
+        <li>
+          <a href="/projects">Projects</a>
         </li>
         <li>
           <a href="/blog">Writing</a>
@@ -60,7 +67,7 @@ import { SITE_TITLE } from "../lib/blog";
   } from "../lib/easter-eggs";
 
   const messages = [
-    "This page doesn't exist. It must have been collectivised.",
+    "This URL has wandered off the edge of the map.",
     "Gone again? That's starting to look deliberate.",
     "Still not here. Maybe try the sitemap, or acceptance.",
     "I have a bad feeling about this URL.",
@@ -72,13 +79,12 @@ import { SITE_TITLE } from "../lib/blog";
     "You must construct additional pages.",
     "The Bene Gesserit foresaw this 404 and told no one.",
     "This page is stuck in a corner, still working out how to walk around a chair.",
-    "This URL has wandered off the edge of the map.",
+    "This page doesn't exist. It must have been collectivised.",
     "The eagles could have fetched this page. Nobody asked them.",
     "These aren't the pages you're looking for. Move along.",
     "Sul sul. There is no page here. Dag dag.",
     "This page is in another zone, and there is no flight path.",
     "In the Federation this page would be freely available. This is not the Federation.",
-    "Einstein went back in time and erased this page. Nobody asked him to.",
     "Wololo. A passing monk has converted this page and taken it elsewhere.",
     "This page is between sleeves. Please hold.",
     "This page is out of mana. Check back after a long rest.",

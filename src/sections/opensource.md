@@ -1,4 +1,4 @@
-<ul class="app-cards">
+<ul class="app-cards" role="list">
   <li class="app-card">
     <h3>MapCairn</h3>
     <p class="project-desc">

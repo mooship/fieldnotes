@@ -79,7 +79,8 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
       <h2 id="h-writing">Writing</h2>
     </div>
     <div class="sheet-body">
-      <ul class="post-list">
+      {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
+      <ul class="post-list" role="list">
         {latest.map((post) => (
           <PostListItem post={post} />
         ))}
@@ -108,7 +109,8 @@ const nowDate = new Date(nowFrontmatter.lastUpdated as string);
   </section>
   <section class="badges no-print" aria-labelledby="h-badges">
     <h2 id="h-badges" class="meta-label">Buttons</h2>
-    <ul>
+    {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
+    <ul role="list">
       <li><a class="badge" href="/rss.xml"><span>RSS</span><span>feed</span></a></li>
       <li><a class="badge" href="/uses#colophon"><span>Built</span><span>with Astro</span></a></li>
       <li><span class="badge"><span>No</span><span>cookies</span></span></li>
