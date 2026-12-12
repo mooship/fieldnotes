@@ -8,6 +8,27 @@ Beside it on the shelf sits *The Expanse*. It looks like a future that could be 
 
 Then there's *Altered Carbon*, where a mind can be stored and moved into a new body.
 
+<div class="three-body no-print" data-three-body>
+<figure>
+<div class="three-body-stage" data-three-body-stage>
+<svg class="three-body-sketch" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+<g class="orbits">
+<ellipse cx="160" cy="100" rx="96" ry="34" />
+<ellipse cx="160" cy="100" rx="96" ry="34" transform="rotate(60 160 100)" />
+<ellipse cx="160" cy="100" rx="96" ry="34" transform="rotate(120 160 100)" />
+</g>
+<g class="suns">
+<circle cx="253" cy="91" r="6" />
+<circle cx="104" cy="36" r="6" />
+<circle cx="142" cy="175" r="6" />
+</g>
+</svg>
+</div>
+<figcaption>Three suns pulling on one another under Newton's gravity.</figcaption>
+</figure>
+<button type="button" class="app-button" data-three-body-toggle hidden>Watch three suns</button>
+</div>
+
 <h2 id="old-republic">Star Wars: the Old Republic</h2>
 
 *Star Wars: Knights of the Old Republic* is my favourite game of all time. I played it as a kid through the early and mid 2000s, before I'd even seen all six films, so it's the Star Wars I grew up with. Taris will always feel like my childhood, and Bastila Shan was my first crush.

@@ -1,4 +1,5 @@
 import { exploredLabel, parseVisited, VISITS_KEY } from "../lib/island";
+import { webglAvailable } from "./webgl";
 
 const island = document.querySelector<HTMLElement>("[data-island]");
 
@@ -7,14 +8,6 @@ function readVisits(): Set<string> {
     return parseVisited(localStorage.getItem(VISITS_KEY));
   } catch {
     return new Set();
-  }
-}
-
-function webglAvailable(): boolean {
-  try {
-    return document.createElement("canvas").getContext("webgl2") !== null;
-  } catch {
-    return false;
   }
 }
 

@@ -37,6 +37,10 @@ const landmarks = pageLandmarks("/shelf");
   </div>
 </Layout>
 
+<script>
+  import "../scripts/three-body";
+</script>
+
 <style>
   .shelf-map ul {
     display: grid;
@@ -90,5 +94,55 @@ const landmarks = pageLandmarks("/shelf");
   .shelf-map .meta-label {
     color: var(--muted);
     font-size: 0.75rem;
+  }
+
+  /* .app-button sets display, which would otherwise beat the hidden attribute without scripts. */
+  :global(.three-body [data-three-body-toggle][hidden]) {
+    display: none;
+  }
+
+  :global(.three-body) {
+    margin: 0 0 var(--s8) 0;
+  }
+
+  :global(.three-body figure) {
+    margin: 0 0 var(--s3) 0;
+  }
+
+  /* The box is the canvas's size before anything loads, so starting the suns moves nothing. */
+  :global(.three-body-stage) {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--hairline);
+    background: var(--paper);
+    overflow: hidden;
+  }
+
+  :global(.three-body-sketch) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  :global(.three-body-stage[data-running]) :global(.three-body-sketch) {
+    visibility: hidden;
+  }
+
+  :global(.three-body-sketch .orbits) {
+    fill: none;
+    stroke: var(--sun-rim);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 4;
+  }
+
+  :global(.three-body-sketch .suns) {
+    fill: var(--sun-core);
+  }
+
+  :global(.three-body-canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
 </style>
