@@ -83,7 +83,14 @@ function buildDialog(planets: readonly Planet[]): HTMLDialogElement {
 
   dialog.append(head, sky, nav);
   dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    const inside =
+      event.clientX >= box.left &&
+      event.clientX <= box.right &&
+      event.clientY >= box.top &&
+      event.clientY <= box.bottom;
+    if (!inside) dialog.close();
   });
   return dialog;
 }
@@ -267,7 +274,10 @@ export function openStarMap(still: boolean): void {
   } catch {
     dialog.toggleAttribute("data-flat", true);
   }
+  const leave = () => dialog.close();
+  window.addEventListener("pagehide", leave, { once: true });
   dialog.addEventListener("close", () => {
+    window.removeEventListener("pagehide", leave);
     stop?.();
     dialog.remove();
   });

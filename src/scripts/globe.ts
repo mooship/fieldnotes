@@ -31,8 +31,8 @@ Shows the old globe in the middle of the screen for a few seconds, turning
 slowly unless motion is reduced. Escape or a click puts it away sooner. It is
 a drawing only, hidden from assistive technology; the toast says what it is.
 */
-export function showGlobe(still: boolean): void {
-  if (document.querySelector(".old-globe")) return;
+export function showGlobe(still: boolean): boolean {
+  if (document.querySelector(".old-globe, .star-map[open]")) return false;
   const plate = document.createElement("div");
   plate.className = "old-globe no-print";
   plate.setAttribute("aria-hidden", "true");
@@ -105,4 +105,5 @@ export function showGlobe(still: boolean): void {
   }
   document.addEventListener("keydown", onKey);
   document.addEventListener("click", close);
+  return true;
 }

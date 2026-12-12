@@ -532,6 +532,7 @@ test.describe("easter eggs", () => {
   test("typing 1989 shows grandpa's globe for a while, and no taunt", async ({
     page,
   }) => {
+    await page.clock.install();
     await page.goto("/now");
     await page.keyboard.type("1989");
     const globe = page.locator(".old-globe");
@@ -546,10 +547,11 @@ test.describe("easter eggs", () => {
     );
     expect(await scan(page)).toEqual([]);
     // The taunt number would have shown 700ms after the last digit.
-    await page.waitForTimeout(1000);
+    await page.clock.runFor(1000);
     await expect(page.locator(".egg-toast")).toContainText("The world in 1989");
     await expect(page.locator(".egg-toast")).not.toContainText("Taunt");
-    await expect(globe).toHaveCount(0, { timeout: 8000 });
+    await page.clock.runFor(7000);
+    await expect(globe).toHaveCount(0);
     await page.keyboard.type("1989");
     await expect(globe).toBeVisible();
     await page.keyboard.press("Escape");
@@ -560,6 +562,8 @@ test.describe("easter eggs", () => {
     page,
   }) => {
     await page.goto("/now");
+    const back = page.locator("main a").first();
+    await back.focus();
     const enter = async () => {
       for (const key of KONAMI) {
         await page.keyboard.press(
@@ -577,6 +581,12 @@ test.describe("easter eggs", () => {
     await expect(links).toHaveCount(LANDMARKS.length);
     expect(await scan(page)).toEqual([]);
     await page.keyboard.press("Escape");
+    await expect(map).toHaveCount(0);
+    await expect(back).toBeFocused();
+    await enter();
+    await map.getByRole("heading", { name: "Star map" }).click();
+    await expect(map).toBeVisible();
+    await page.mouse.click(2, 2);
     await expect(map).toHaveCount(0);
     await enter();
     await map.getByRole("link", { name: "Writing", exact: true }).click();

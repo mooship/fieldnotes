@@ -94,15 +94,18 @@ describe("advanceSequence", () => {
 
   it("finishes the Konami code after an extra press of up", () => {
     let progress = 0;
-    for (const key of ["ArrowUp", ...KONAMI.map((k) => k)]) {
+    for (const key of ["ArrowUp", ...KONAMI]) {
       progress = advanceSequence(progress, key, KONAMI);
     }
     expect(progress).toBe(KONAMI.length);
   });
 
   it("matches the arrow keys of the Konami code whatever their case", () => {
-    expect(advanceSequence(0, "ArrowUp", KONAMI)).toBe(1);
-    expect(KONAMI).toHaveLength(10);
+    let progress = 0;
+    for (const key of ["ArrowUp", "arrowup", "ARROWDOWN", "ArrowDown"]) {
+      progress = advanceSequence(progress, key, KONAMI);
+    }
+    expect(progress).toBe(4);
   });
 });
 

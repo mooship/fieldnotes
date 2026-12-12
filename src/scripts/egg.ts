@@ -33,6 +33,7 @@ function relabel(text: string, ms: number): void {
 
 let plotTimer: number | undefined;
 let hkCount = 0;
+let voxelWait: MutationObserver | undefined;
 
 const WORDS: Record<string, () => void> = {
   survey() {
@@ -56,8 +57,10 @@ const WORDS: Record<string, () => void> = {
     play("droid");
   },
   1989() {
-    void import("./globe").then(({ showGlobe }) => showGlobe(still));
-    void import("./toast").then(({ say }) => say("The world in 1989"));
+    void import("./globe").then(({ showGlobe }) => {
+      if (!showGlobe(still)) return;
+      void import("./toast").then(({ say }) => say("The world in 1989"));
+    });
   },
   voxel() {
     const stage = document.querySelector<HTMLElement>("[data-island-stage]");
@@ -70,11 +73,20 @@ const WORDS: Record<string, () => void> = {
       flip();
       return;
     }
-    new MutationObserver((_, watch) => {
+    if (voxelWait) return;
+    voxelWait = new MutationObserver(() => {
+      if (raise.hidden) {
+        voxelWait?.disconnect();
+        voxelWait = undefined;
+        return;
+      }
       if (!stage.hasAttribute("data-raised")) return;
-      watch.disconnect();
+      voxelWait?.disconnect();
+      voxelWait = undefined;
       flip();
-    }).observe(stage, { attributeFilter: ["data-raised"] });
+    });
+    voxelWait.observe(stage, { attributeFilter: ["data-raised"] });
+    voxelWait.observe(raise, { attributeFilter: ["hidden"] });
     raise.click();
   },
 };

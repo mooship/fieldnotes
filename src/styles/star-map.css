@@ -10,6 +10,10 @@
   box-shadow: 4px 4px 0 var(--hairline);
 }
 
+:root:has(.star-map[open]) {
+  overflow: hidden;
+}
+
 .star-map::backdrop {
   background: var(--star-sky);
   opacity: 0.6;

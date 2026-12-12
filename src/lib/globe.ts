@@ -237,7 +237,7 @@ export const OLD_NAMES: readonly OldName[] = [
     anchor: "start",
   },
   {
-    lines: ["South West Africa", "(S. Afr.)"],
+    lines: ["South West Africa"],
     lon: 17,
     lat: -22,
     dx: -12,
