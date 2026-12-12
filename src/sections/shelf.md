@@ -32,7 +32,11 @@ I play *The Sims* for the fun of it, plain and simple, and it's very easy to los
 
 I started playing PC games when I was four. My first PC ran Windows 95, and my first console was the original PlayStation, with the first controller: a D-pad and no joysticks at all.
 
-A few games from those years have stayed with me. I loved NovaLogic's games: I played every *Delta Force* game, and *Comanche 4*, the helicopter one, is a strong memory. So is *Operation Flashpoint: Cold War Crisis*, which was remarkably immersive for its day.
+We didn't have reliable internet until we got ADSL when I was 14, so most of my childhood gaming was offline or over LAN. I loved NovaLogic's games: I played every *Delta Force* game, and *Comanche 4*, the helicopter one, is a strong memory. So is *Operation Flashpoint: Cold War Crisis*, which was remarkably immersive for its day.
+
+The original *Warcraft III*, before the remaster, had great campaigns. I played it over LAN plenty, but mostly I took on the AI in single-player skirmishes.
+
+I spent hundreds of hours in *Spore*, building my own creatures and playing through the stages. It needed the internet to install, which is what got my parents to buy the family a 3G modem.
 
 <h2 id="gardening">Gardening</h2>
 
